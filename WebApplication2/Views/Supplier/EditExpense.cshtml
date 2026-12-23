@@ -1,0 +1,140 @@
+@model Eng360Web.Models.ViewModel.ExpenseViewModel
+@{
+    Layout = null;
+}
+<script src="~/Scripts/moment.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.js"></script>
+<link href="~/Content/bootstrap-datetimepicker.css" rel="stylesheet" />
+<style>
+    .required::after { content: "*"; font-weight: bold; color: #DC2626; margin-left: 3px; }
+    .sts-emodal-wrap { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .sts-emodal-head {
+        background: linear-gradient(135deg, #00307B 0%, #163C68 100%);
+        color: #FFFFFF; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between;
+        border-radius: 10px 10px 0 0;
+    }
+    .sts-emodal-title { margin: 0; font-size: 17px; font-weight: 700; color: #FFFFFF; }
+    .sts-emodal-sub { margin: 2px 0 0; font-size: 12px; color: #CBD5E1; }
+    .sts-emodal-close {
+        background: rgba(255,255,255,0.14); border: none; color: #FFFFFF;
+        width: 30px; height: 30px; border-radius: 8px; font-size: 18px; line-height: 1;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .sts-emodal-close:hover { background: rgba(255,255,255,0.25); }
+    .sts-emodal-body { padding: 20px 22px; background: #FFFFFF; }
+    .sts-emodal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+    .sts-emodal-full { grid-column: 1 / -1; }
+    .sts-emodal-field label.control-label {
+        display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 6px;
+    }
+    .sts-emodal-field .form-control {
+        height: 38px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 13px;
+        color: #0F172A; box-shadow: none; width: 100%;
+    }
+    .sts-emodal-field .form-control:focus {
+        border-color: #00307B; box-shadow: 0 0 0 2px rgba(0, 48, 123, 0.14);
+    }
+    .sts-emodal-footer {
+        padding: 14px 22px; background: #F8FAFC; border-top: 1px solid #E2E8F0;
+        display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+        border-radius: 0 0 10px 10px;
+    }
+    .sts-emodal-btn-cancel {
+        padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+        background: #FFFFFF; color: #475569; border: 1px solid #CBD5E1; cursor: pointer;
+    }
+    .sts-emodal-btn-cancel:hover { background: #F1F5F9; }
+    .sts-emodal-btn-save {
+        padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #FFFFFF; border: none; cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25);
+    }
+    .sts-emodal-btn-save:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); }
+</style>
+<div class="sts-emodal-wrap inner-page--container">
+    <div class="sts-emodal-head">
+        <div>
+            <h4 class="sts-emodal-title"><i class="fa fa-pencil-square-o" style="margin-right:8px;"></i>Edit Expense Claim</h4>
+            <p class="sts-emodal-sub">Update expense details or attach updated receipts</p>
+        </div>
+        <button type="button" class="sts-emodal-close" data-dismiss="modal" aria-hidden="true">&times;</button>
+    </div>
+
+    <div class="sts-emodal-body">
+        @using (Html.BeginForm("EditExpense", "Supplier", FormMethod.Post, new { role = "form", id = "expenseEditForm", enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            @Html.HiddenFor(a => a.ExpenseID)
+            @Html.HiddenFor(a => a.Expense_status)
+            @Html.HiddenFor(a => a.Expense_Date)
+
+            <div class="sts-emodal-grid">
+                <div class="sts-emodal-field">
+                    @Html.LabelFor(model => model.Expense_type, htmlAttributes: new { @class = "control-label required" })
+                    <div>
+                        @Html.DropDownListFor(m => m.Expense_type, new List<SelectListItem>
+                        {
+                            new SelectListItem{Text="Birthday Cake", Value="Birthday Cake"},
+                            new SelectListItem{Text="Hotel", Value="Hotel" },
+                            new SelectListItem{Text="Office Accessories", Value="Office Accessories" },
+                            new SelectListItem{Text="Transport", Value="Transport" },
+                            new SelectListItem{Text="Others", Value="Others" }
+                        }, "-Select-", htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Expense_type, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="sts-emodal-field">
+                    @Html.LabelFor(model => model.Expense_Date, htmlAttributes: new { @class = "control-label required" })
+                    <div>
+                        @Html.EditorFor(model => model.Expense_Date, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Expense_Date, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="sts-emodal-field">
+                    @Html.LabelFor(model => model.Expense_amount, htmlAttributes: new { @class = "control-label required" })
+                    <div>
+                        @Html.EditorFor(model => model.Expense_amount, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Expense_amount, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="sts-emodal-field">
+                    @Html.LabelFor(model => model.Description, htmlAttributes: new { @class = "control-label" })
+                    <div>
+                        @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="sts-emodal-field sts-emodal-full">
+                    @Html.LabelFor(model => model.files, htmlAttributes: new { @class = "control-label" })
+                    <div>
+                        @Html.TextBoxFor(model => model.files, "", new { @type = "file", @multiple = "multiple", @accept = "image/jpg, image/jpeg, image/png", @class = "form-control", @style = "padding:6px 10px;" })
+                        @Html.ValidationMessageFor(model => model.files, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="sts-emodal-footer">
+        <button type="button" class="sts-emodal-btn-cancel" data-dismiss="modal" aria-hidden="true">Cancel</button>
+        <button type="button" id="create-expense-dialog-ExpenseEdit" class="sts-emodal-btn-save">Save Changes</button>
+    </div>
+</div>
+<script>
+  
+
+    $('#Expense_Date').datetimepicker({ format: 'DD/MM/YYYY'});
+  
+    $("form").removeData("validator");
+    $("form").removeData("unobtrusiveValidation");
+    $.validator.unobtrusive.parse("form");
+
+
+
+</script>

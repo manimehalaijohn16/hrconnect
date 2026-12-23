@@ -1,0 +1,337 @@
+@{
+    Layout = null;
+}
+
+<style>
+    .sts-help-wrap {
+        --sts-navy-deep: #00307B;
+        --sts-navy: #00307B;
+        --sts-blue: #00307B;
+        --sts-blue-hover: #00245F;
+        --sts-surface: #ffffff;
+        --sts-bg: #ffffff;
+        --sts-text: #1e293b;
+        --sts-muted: #64748b;
+        --sts-border: #e2e8f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--sts-text);
+        padding: 20px 24px 32px;
+        background: var(--sts-bg);
+        min-height: calc(100vh - 64px);
+    }
+
+    .sts-help-container {
+        max-width: 960px;
+        margin: 0 auto;
+    }
+
+    /* Page Header */
+    .sts-help-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .sts-help-header-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #EDF3FC;
+        border: 1px solid #C7D8F4;
+        color: var(--sts-blue);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-help-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    .sts-help-subtitle {
+        margin: 5px 0 0;
+        font-size: 13.5px;
+        color: var(--sts-muted);
+    }
+
+    /* Welcome / Introduction Card */
+    .sts-help-welcome-card {
+        background: linear-gradient(135deg, #EDF3FC 0%, #f8fafc 100%);
+        border: 1px solid #C7D8F4;
+        border-top: 3px solid var(--sts-blue);
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-help-welcome-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        background: #ffffff;
+        border: 1px solid #C7D8F4;
+        color: #00245F;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 10px;
+    }
+
+    .sts-help-welcome-title {
+        margin: 0 0 8px;
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+        letter-spacing: -0.01em;
+    }
+
+    .sts-help-welcome-text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #475569;
+        max-width: 720px;
+    }
+
+    /* Main User Manual Download Card */
+    .sts-help-manual-card {
+        background: var(--sts-surface);
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sts-help-manual-card:hover {
+        border-color: #93c5fd;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    .sts-help-manual-left {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        flex: 1 1 380px;
+    }
+
+    .sts-help-pdf-badge {
+        width: 54px;
+        height: 54px;
+        border-radius: 13px;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        color: #e11d48;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .sts-help-manual-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+    }
+
+    .sts-help-manual-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-help-type-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 9999px;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        color: #be123c;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .sts-help-manual-desc {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--sts-muted);
+    }
+
+    .sts-help-download-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        height: 42px;
+        padding: 0 20px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        border: 1px solid transparent;
+        box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25);
+        text-decoration: none !important;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+
+    .sts-help-download-btn:hover,
+    .sts-help-download-btn:focus {
+        background: linear-gradient(135deg, #00245F 0%, #00245F 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 48, 123, 0.32);
+        color: #ffffff !important;
+    }
+
+    /* Additional Info Card */
+    .sts-help-info-card {
+        background: var(--sts-surface);
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-help-info-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #f0fdfa;
+        border: 1px solid #99f6e4;
+        color: #0d9488;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .sts-help-info-title {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-help-info-text {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--sts-muted);
+    }
+
+    @@media (max-width: 640px) {
+        .sts-help-wrap { padding: 14px; }
+        .sts-help-manual-card { padding: 18px; }
+        .sts-help-download-btn { width: 100%; }
+    }
+</style>
+
+<div class="sts-help-wrap" id="stsHelpPage">
+    <div class="sts-help-container">
+        <!-- Page Header -->
+        <div class="sts-help-header">
+            <div class="sts-help-header-icon">
+                <i class="fa fa-question-circle"></i>
+            </div>
+            <div>
+                <h1 class="sts-help-title">Help &amp; Support</h1>
+                <p class="sts-help-subtitle">Everything you need to get started with HR Connect.</p>
+            </div>
+        </div>
+
+        <!-- Welcome / Introduction Section -->
+        <div class="sts-help-welcome-card">
+            <div class="sts-help-welcome-eyebrow">
+                <i class="fa fa-book"></i>
+                <span>Documentation</span>
+            </div>
+            <h2 class="sts-help-welcome-title">HR Connect User Guide</h2>
+            <p class="sts-help-welcome-text">
+                Learn how to navigate HR Connect, manage your activities and use its features effectively with our user guide.
+            </p>
+        </div>
+
+        <!-- User Manual Download Section -->
+        <div class="sts-help-manual-card">
+            <div class="sts-help-manual-left">
+                <div class="sts-help-pdf-badge">
+                    <i class="fa fa-file-pdf-o"></i>
+                </div>
+                <div>
+                    <div class="sts-help-manual-title-row">
+                        <h3 class="sts-help-manual-title">HR Connect User Manual</h3>
+                        <span class="sts-help-type-pill">PDF</span>
+                    </div>
+                    <p class="sts-help-manual-desc">
+                        Download the complete user guide to understand and use HR Connect.
+                    </p>
+                </div>
+            </div>
+
+            <div>
+                <a href="@Url.Action("DownloadManual", "Supplier")"
+                   download="HR_Connect_User_Guide.pdf"
+                   id="stsHelpDownloadBtn"
+                   class="sts-help-download-btn">
+                    <i class="fa fa-download"></i>
+                    <span>Download User Manual</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="sts-help-info-card">
+            <div class="sts-help-info-icon">
+                <i class="fa fa-info-circle"></i>
+            </div>
+            <div>
+                <h3 class="sts-help-info-title">Need Help Using HR Connect?</h3>
+                <p class="sts-help-info-text">
+                    Refer to the user manual for guidance on navigating the system and understanding its features.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('Help', 'Help & Support');
+        }
+    })();
+</script>

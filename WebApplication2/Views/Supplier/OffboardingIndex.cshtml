@@ -1,0 +1,414 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.OffboardingViewModel>
+@{
+    Layout = null;
+    var items = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.OffboardingViewModel>();
+    var totalCount = items.Count;
+    var inProgressCount = items.Count(x => string.Equals(x.Status, "In Progress", StringComparison.OrdinalIgnoreCase));
+    var doneCount = items.Count(x => string.Equals(x.Status, "Done", StringComparison.OrdinalIgnoreCase));
+    var approvedCount = items.Count(x => string.Equals(x.Status, "Approved", StringComparison.OrdinalIgnoreCase));
+}
+
+<style>
+    .sts-ob-wrap {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+        padding: 20px 24px 32px;
+        background: #FFFFFF;
+        min-height: calc(100vh - 64px);
+    }
+    .sts-ob-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .sts-ob-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-ob-title { font-size: 22px; font-weight: 700; color: #00307B; margin: 0; letter-spacing: -0.02em; }
+    .sts-ob-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EDF3FC; color: #00245F; border: 1px solid #C7D8F4; }
+    .sts-ob-subtitle { font-size: 13px; color: #64748B; margin: 4px 0 0 0; }
+    .sts-ob-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sts-ob-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        text-decoration: none !important;
+        white-space: nowrap;
+    }
+    .sts-ob-btn--primary { background: #00307B; border-color: #00307B; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); }
+    .sts-ob-btn--primary:hover { background: #00245F; border-color: #00245F; }
+    .sts-ob-btn--outline { background: #FFFFFF; border-color: #CBD5E1; color: #00307B !important; }
+    .sts-ob-btn--outline:hover { background: #F8FAFC; border-color: #94A3B8; }
+
+    .sts-export-dropdown { position: relative; display: inline-block; }
+    .sts-export-menu {
+        min-width: 170px;
+        border-radius: 10px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 10px 25px rgba(0, 48, 123, 0.12);
+        padding: 6px;
+        margin-top: 6px;
+        z-index: 1050;
+    }
+    .sts-export-menu > li > a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #0F172A;
+    }
+    .sts-export-menu > li > a:hover { background: #EDF3FC; color: #00245F; }
+
+    .sts-ob-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .sts-ob-kpi {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sts-ob-kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 48, 123, 0.08); }
+    .sts-ob-kpi--blue { border-top: 3px solid #00307B; background: linear-gradient(135deg, #FFFFFF 0%, #EDF3FC 100%); }
+    .sts-ob-kpi--amber { border-top: 3px solid #D97706; background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%); }
+    .sts-ob-kpi--indigo { border-top: 3px solid #4F46E5; background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%); }
+    .sts-ob-kpi--green { border-top: 3px solid #059669; background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%); }
+    .sts-ob-kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748B; margin-bottom: 4px; }
+    .sts-ob-kpi-value { font-size: 26px; font-weight: 700; color: #0F172A; line-height: 1.1; }
+    .sts-ob-kpi-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.08); }
+    .sts-ob-kpi--blue .sts-ob-kpi-icon { color: #00307B; }
+    .sts-ob-kpi--amber .sts-ob-kpi-icon { color: #D97706; }
+    .sts-ob-kpi--indigo .sts-ob-kpi-icon { color: #4F46E5; }
+    .sts-ob-kpi--green .sts-ob-kpi-icon { color: #059669; }
+
+    .sts-ob-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        overflow: hidden;
+    }
+    .sts-ob-toolbar {
+        padding: 14px 18px;
+        border-bottom: 1px solid #E2E8F0;
+        background: #F8FAFC;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: nowrap;
+    }
+    .sts-ob-search-box { position: relative; min-width: 240px; max-width: 380px; flex: 1; }
+    .sts-ob-search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748B; font-size: 13px; }
+    .sts-ob-search-input {
+        width: 100% !important;
+        height: 36px;
+        padding: 6px 12px 6px 34px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF;
+        outline: none;
+    }
+    .sts-ob-search-input:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-ob-filter-select {
+        width: 190px !important;
+        flex: 0 0 190px !important;
+        display: inline-block !important;
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF !important;
+        outline: none;
+        cursor: pointer;
+    }
+    .sts-ob-filter-select:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+
+    .sts-ob-table-wrap { padding: 14px 18px 18px; overflow-x: auto; }
+    .sts-ob-table { width: 100% !important; border-collapse: collapse !important; font-size: 13px; margin-bottom: 0; }
+    .sts-ob-table thead th {
+        background-color: #00307B !important;
+        color: #FFFFFF !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 12px 14px !important;
+        border: none !important;
+        white-space: nowrap;
+    }
+    .sts-ob-table tbody td {
+        padding: 12px 14px !important;
+        vertical-align: middle !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+        color: #0F172A;
+    }
+    .sts-ob-table tbody tr:hover { background-color: #F8FAFC !important; }
+
+    .sts-ob-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    }
+    .sts-ob-badge--progress { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+    .sts-ob-badge--done { background: #EDF3FC; color: #00245F; border: 1px solid #C7D8F4; }
+    .sts-ob-badge--approved { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+    .sts-ob-badge--rejected { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+
+    .sts-ob-act {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 30px; height: 30px; border-radius: 7px;
+        border: 1px solid #E2E8F0; background: #FFFFFF; cursor: pointer;
+        font-size: 13px; transition: all 0.15s ease; text-decoration: none !important; margin-right: 4px;
+    }
+    .sts-ob-act:hover { background: #F8FAFC; border-color: #CBD5E1; transform: translateY(-1px); }
+    .sts-ob-act--edit { color: #00307B; }
+    .sts-ob-act--view { color: #00307B; }
+    .sts-ob-act--approve { color: #059669; }
+    .sts-ob-act--reject { color: #DC2626; }
+
+    .sts-ob-table-wrap .dataTables_filter { display: none; }
+    .sts-ob-table-wrap .dt-buttons { display: none !important; }
+
+    @@media (max-width: 992px) { .sts-ob-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 768px) {
+        .sts-ob-toolbar { flex-wrap: wrap; }
+        .sts-ob-filter-select { width: 100% !important; flex: 1 1 100% !important; }
+    }
+    @@media (max-width: 576px) { .sts-ob-kpi-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-ob-wrap">
+    <div class="sts-ob-header">
+        <div>
+            <div class="sts-ob-title-row">
+                <h2 class="sts-ob-title">Employee Offboarding</h2>
+                <span class="sts-ob-pill">@totalCount Records</span>
+            </div>
+            <p class="sts-ob-subtitle">Manage employee exits, track clearance progress and complete offboarding activities.</p>
+        </div>
+
+        <div class="sts-ob-actions">
+            <div class="dropdown sts-export-dropdown">
+                <button type="button" class="sts-ob-btn sts-ob-btn--outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Export Offboarding Records">
+                    <i class="fa fa-download"></i>
+                    <span>Export</span>
+                    <i class="fa fa-chevron-down" style="font-size: 11px; margin-left: 2px;"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right sts-export-menu">
+                    <li><a href="javascript:void(0)" onclick="triggerOffboardingExport('copy')"><i class="fa fa-files-o"></i> Copy</a></li>
+                    <li><a href="javascript:void(0)" onclick="triggerOffboardingExport('excel')"><i class="fa fa-file-excel-o"></i> Download Excel</a></li>
+                    <li><a href="javascript:void(0)" onclick="triggerOffboardingExport('csv')"><i class="fa fa-file-text-o"></i> Download CSV</a></li>
+                    <li><a href="javascript:void(0)" onclick="triggerOffboardingExport('pdf')"><i class="fa fa-file-pdf-o"></i> Download PDF</a></li>
+                </ul>
+            </div>
+            <button type="button" class="sts-ob-btn sts-ob-btn--primary" onclick="CreateOffboarding();" title="Add New Offboarding">
+                <i class="fa fa-plus"></i>
+                <span>Add Offboarding</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="sts-ob-kpi-grid">
+        <div class="sts-ob-kpi sts-ob-kpi--blue" onclick="filterOffboardingStatus('');" title="Show all offboarding records">
+            <div>
+                <div class="sts-ob-kpi-label">Total Offboarding</div>
+                <div class="sts-ob-kpi-value">@totalCount</div>
+            </div>
+            <div class="sts-ob-kpi-icon"><i class="fa fa-users"></i></div>
+        </div>
+        <div class="sts-ob-kpi sts-ob-kpi--amber" onclick="filterOffboardingStatus('In Progress');" title="Filter In Progress">
+            <div>
+                <div class="sts-ob-kpi-label">In Progress</div>
+                <div class="sts-ob-kpi-value">@inProgressCount</div>
+            </div>
+            <div class="sts-ob-kpi-icon"><i class="fa fa-clock-o"></i></div>
+        </div>
+        <div class="sts-ob-kpi sts-ob-kpi--indigo" onclick="filterOffboardingStatus('Done');" title="Filter Completed (Done)">
+            <div>
+                <div class="sts-ob-kpi-label">Completed</div>
+                <div class="sts-ob-kpi-value">@doneCount</div>
+            </div>
+            <div class="sts-ob-kpi-icon"><i class="fa fa-check-square-o"></i></div>
+        </div>
+        <div class="sts-ob-kpi sts-ob-kpi--green" onclick="filterOffboardingStatus('Approved');" title="Filter Approved">
+            <div>
+                <div class="sts-ob-kpi-label">Approved</div>
+                <div class="sts-ob-kpi-value">@approvedCount</div>
+            </div>
+            <div class="sts-ob-kpi-icon"><i class="fa fa-check-circle-o"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-ob-card">
+        <div class="sts-ob-toolbar">
+            <div class="sts-ob-search-box">
+                <i class="fa fa-search"></i>
+                <input type="text" id="stsOffSearch" class="sts-ob-search-input" placeholder="Search employee, client, resignation date..." />
+            </div>
+            <select id="stsOffStatusFilter" class="sts-ob-filter-select" onchange="filterOffboardingStatus(this.value);">
+                <option value="">All Status</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+            <button type="button" class="sts-ob-btn sts-ob-btn--outline" onclick="resetOffboardingFilters();" title="Reset Filters">
+                <i class="fa fa-refresh"></i> Reset
+            </button>
+        </div>
+
+        <div class="sts-ob-table-wrap">
+            <table class="table table-striped table-bordered sts-ob-table" id="offboardingTable">
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Client Details</th>
+                        <th>Resignation Mail Date</th>
+                        <th>Notice Period Duration</th>
+                        <th>Actions</th>
+                        <th>Status</th>
+                        <th>Approve / Reject</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in items)
+                    {
+                        var st = item.Status ?? "";
+                        var badgeClass = st == "Approved" ? "sts-ob-badge--approved"
+                            : (st == "Done" ? "sts-ob-badge--done"
+                            : (st == "Rejected" ? "sts-ob-badge--rejected" : "sts-ob-badge--progress"));
+                        <tr>
+                            <td>@(string.IsNullOrWhiteSpace(item.EmployeeName) ? "-" : item.EmployeeName)</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.ConsultantDetails) ? "-" : item.ConsultantDetails)</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.ResignationDate) ? "-" : item.ResignationDate)</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.NoticePeriod) ? "-" : item.NoticePeriod)</td>
+                            <td>
+                                @if (item.Status == "In Progress" || item.Status == "Done")
+                                {
+                                    <a class="sts-ob-act sts-ob-act--edit" title="Edit Offboarding" onclick="EditOffboarding(@item.OffboardingID)">
+                                        <i class="fa fa-pencil"></i>
+                                    </a>
+                                    <a class="sts-ob-act sts-ob-act--view" title="View Offboarding Details" onclick="ViewOffboarding(@item.OffboardingID)">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                }
+                                @if (item.Status == "Rejected" || item.Status == "Approved")
+                                {
+                                    <a class="sts-ob-act sts-ob-act--view" title="View Offboarding Details" onclick="ViewOffboarding(@item.OffboardingID)">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                }
+                            </td>
+                            <td>
+                                <span class="sts-ob-badge @badgeClass">@st</span>
+                            </td>
+                            <td>
+                                @if (item.Status == "In Progress")
+                                {
+                                    <a class="sts-ob-act sts-ob-act--approve" title="Approve &amp; Deactivate Employee" onclick="DeactivateOffEmployee(@item.EmpID)">
+                                        <i class="fa fa-check"></i>
+                                    </a>
+                                    <a class="sts-ob-act sts-ob-act--reject" title="Reject Offboarding" onclick="RejectOffboarding(@item.OffboardingID)">
+                                        <i class="fa fa-times"></i>
+                                    </a>
+                                }
+                                @if (item.Status == "Done")
+                                {
+                                    <a class="sts-ob-act sts-ob-act--approve" title="Approve &amp; Deactivate Employee" onclick="DeactivateOffEmployee(@item.EmpID)">
+                                        <i class="fa fa-check"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var stsOffboardingTable;
+    $(document).ready(function () {
+        if ($.fn.DataTable.isDataTable('#offboardingTable')) {
+            $('#offboardingTable').DataTable().destroy();
+        }
+
+        stsOffboardingTable = $('#offboardingTable').DataTable({
+            "autoWidth": false,
+            "order": [],
+            "language": {
+                "emptyTable": "No offboarding records found."
+            },
+            dom: 'Bfrtipl',
+            buttons: [
+                {
+                    extend: 'copyHtml5',
+                    text: '<i class="fa fa-files-o"></i> Copy',
+                    titleAttr: 'Copy'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="fa fa-file-excel-o"></i> Excel',
+                    titleAttr: 'Excel'
+                },
+                {
+                    extend: 'csvHtml5',
+                    text: '<i class="fa fa-file-text-o"></i> CSV',
+                    titleAttr: 'CSV'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="fa fa-file-pdf-o"></i> PDF',
+                    titleAttr: 'PDF'
+                }
+            ]
+        });
+
+        $('.dt-button').removeClass('dt-button');
+
+        $('#stsOffSearch').on('keyup change', function () {
+            stsOffboardingTable.search(this.value).draw();
+        });
+    });
+
+    function triggerOffboardingExport(type) {
+        if (!stsOffboardingTable) return;
+        stsOffboardingTable.button('.buttons-' + type).trigger();
+    }
+
+    function filterOffboardingStatus(status) {
+        $('#stsOffStatusFilter').val(status);
+        if (!stsOffboardingTable) return;
+        stsOffboardingTable.column(5).search(status ? '^' + $.fn.dataTable.util.escapeRegex(status) + '$' : '', true, false).draw();
+    }
+
+    function resetOffboardingFilters() {
+        $('#stsOffSearch').val('');
+        $('#stsOffStatusFilter').val('');
+        if (stsOffboardingTable) {
+            stsOffboardingTable.search('').column(5).search('').draw();
+        }
+    }
+</script>

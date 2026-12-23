@@ -1,0 +1,1001 @@
+@model Eng360Web.Models.ViewModel.OfficeLocationViewModel
+
+<style>
+    #officeLocationModal .modal-dialog {
+        width: 94% !important;
+        max-width: 860px !important;
+        margin: 28px auto !important;
+    }
+    #officeLocationModal .modal-content {
+        border-radius: 16px;
+        border: none;
+        overflow: hidden;
+        box-shadow: 0 22px 50px rgba(0, 48, 123, 0.24);
+    }
+    .loc-modal-body {
+        max-height: 75vh;
+        overflow-y: auto;
+        background-color: #F8FAFC;
+        padding: 20px 24px;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .loc-section-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.04);
+    }
+    .loc-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #00307B;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-left: 3px solid #00307B;
+        padding-left: 9px;
+    }
+    .type-segment-group {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+    .type-segment-btn {
+        flex: 1;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .type-segment-btn:hover {
+        background-color: #f1f5f9;
+        text-decoration: none;
+        color: #1e293b;
+    }
+    .type-segment-btn.active.btn-type-office {
+        background-color: #00307B;
+        border-color: #00307B;
+        color: #ffffff;
+        box-shadow: 0 2px 4px rgba(0,48,123,0.25);
+    }
+    .type-segment-btn.active.btn-type-client {
+        background-color: #d97706;
+        border-color: #d97706;
+        color: #ffffff;
+        box-shadow: 0 2px 4px rgba(217,119,6,0.25);
+    }
+    .import-tool-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 12px;
+    }
+    .import-tool-header {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .text-whatsapp {
+        color: #16a34a;
+    }
+    .text-gps {
+        color: #0284c7;
+    }
+    #locationMapEdit {
+        height: 250px;
+        width: 100%;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        margin-bottom: 10px;
+    }
+    .map-coords-bar {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 8px 12px;
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+        font-size: 11.5px;
+    }
+    .map-coords-item strong {
+        display: block;
+        font-size: 12px;
+        color: #1e293b;
+        margin-top: 2px;
+    }
+    .required-star {
+        color: #ef4444;
+        font-weight: bold;
+    }
+    .switch-attendance {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        vertical-align: middle;
+        margin-right: 8px;
+    }
+    .switch-attendance input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .slider-attendance {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #cbd5e1;
+        transition: .3s;
+        border-radius: 24px;
+    }
+    .slider-attendance:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .3s;
+        border-radius: 50%;
+    }
+    input:checked + .slider-attendance {
+        background-color: #00307B;
+    }
+    input:checked + .slider-attendance:before {
+        transform: translateX(20px);
+    }
+    .validation-alert-box {
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 10px 14px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+</style>
+
+<div class="modal-header" style="background: linear-gradient(135deg, #00307B 0%, #00307B 100%); color: #ffffff; border-bottom: none; padding: 18px 24px;">
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true" style="color: #ffffff; opacity: 0.85; text-shadow: none;">&times;</button>
+    <h4 class="modal-title" style="font-weight: 700; color: #ffffff;">
+        <i class="fa fa-pencil"></i> Edit Location
+    </h4>
+    <small style="color: rgba(255,255,255,0.78);">Modify geofenced Office or Client location parameters.</small>
+</div>
+
+@using (Html.BeginForm("Edit", "OfficeLocation", FormMethod.Post, new { id = "editOfficeLocationForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.LocationID)
+    @Html.HiddenFor(m => m.IsActive)
+    @Html.HiddenFor(m => m.LocationType, new { id = "selectedLocationTypeEdit" })
+
+    <div class="modal-body loc-modal-body">
+
+        <!-- Validation Summary Alert (shown when invalid) -->
+        <div id="locEditFormAlert" class="validation-alert-box" style="display: none;">
+            <i class="fa fa-exclamation-circle" style="font-size: 16px;"></i>
+            <span id="locEditFormAlertMsg">Please fill all mandatory fields correctly to enable Save.</span>
+        </div>
+
+        <!-- 1. Location Details Card -->
+        <div class="loc-section-card">
+            <label class="control-label" style="font-weight: 600; font-size: 13px;">Location Type <span class="required-star">*</span></label>
+            <div class="type-segment-group">
+                <a href="javascript:void(0);" class="type-segment-btn btn-type-office @(Model.LocationType == "Office" ? "active" : "")" data-val="Office" id="btnTypeOfficeEdit">
+                    <i class="fa fa-building-o"></i> Office
+                </a>
+                <a href="javascript:void(0);" class="type-segment-btn btn-type-client @(Model.LocationType == "Client" ? "active" : "")" data-val="Client" id="btnTypeClientEdit">
+                    <i class="fa fa-briefcase"></i> Client
+                </a>
+            </div>
+
+            <div class="row">
+                <div class="col-md-7 form-group">
+                    <label class="control-label" style="font-weight: 600;">Location Name <span class="required-star">*</span></label>
+                    @Html.TextBoxFor(m => m.LocationName, new { @class = "form-control", placeholder = "Enter location name", id = "locNameInputEdit", maxlength = "150" })
+                    <span class="text-danger small" id="valLocNameEdit"></span>
+                </div>
+                <div class="col-md-5 form-group">
+                    <label class="control-label">Office Code (Optional)</label>
+                    @Html.TextBoxFor(m => m.OfficeCode, new { @class = "form-control", placeholder = "e.g. OFF-001", id = "locCodeInputEdit", maxlength = "50" })
+                </div>
+            </div>
+
+            <div class="row" id="clientNameGroupEdit" style="@(Model.LocationType == "Client" ? "" : "display: none;")">
+                <div class="col-md-12 form-group">
+                    <label class="control-label" style="font-weight: 600; color: #b45309;">Client Name <span class="required-star">*</span></label>
+                    @Html.TextBoxFor(m => m.ClientName, new { @class = "form-control", placeholder = "Enter client company or customer name", id = "clientNameInputEdit", maxlength = "150" })
+                    <span class="text-danger small" id="valClientNameEdit"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. WhatsApp & Live GPS Tools -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="import-tool-card">
+                    <div class="import-tool-header text-whatsapp">
+                        <i class="fa fa-whatsapp" style="font-size: 16px;"></i> Import Shared WhatsApp Location
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="whatsAppLinkInputEdit" class="form-control input-sm" placeholder="Paste WhatsApp location link or coords..." />
+                        <span class="input-group-btn">
+                            <button class="btn btn-primary btn-sm" type="button" id="btnExtractWhatsAppEdit" style="font-weight: 600;">
+                                <i class="fa fa-magic"></i> Extract
+                            </button>
+                        </span>
+                    </div>
+                    <div id="whatsAppStatusEdit" style="font-size: 11px; margin-top: 5px; display: none;"></div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="import-tool-card">
+                    <div class="import-tool-header text-gps">
+                        <i class="fa fa-crosshairs" style="font-size: 16px;"></i> Capture Live Location
+                    </div>
+                    <div class="input-group">
+                        <input type="text" class="form-control input-sm" readonly value="Fetch live GPS coordinates & address" style="background-color: #f8fafc;" />
+                        <span class="input-group-btn">
+                            <button class="btn btn-info btn-sm" type="button" id="btnCaptureGpsEdit" style="font-weight: 600; background-color: #0284c7;">
+                                <i class="fa fa-location-arrow"></i> Capture
+                            </button>
+                        </span>
+                    </div>
+                    <div id="gpsStatusEdit" style="font-size: 11px; margin-top: 5px; display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Visual Map Pin Card -->
+        <div class="loc-section-card">
+            <div class="loc-section-title">
+                <span><i class="fa fa-map-marker text-primary"></i> Visual Map Pin</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <a href="javascript:void(0);" id="btnRecenterMapEdit" class="btn btn-default btn-xs" title="Recenter marker">
+                        <i class="fa fa-crosshairs"></i> Recenter
+                    </a>
+                    <a href="https://maps.google.com?q=@Model.Latitude,@Model.Longitude" target="_blank" id="btnOpenMapsLinkEdit" class="btn btn-default btn-xs text-primary" style="font-weight: 600;">
+                        <i class="fa fa-external-link"></i> Open in Maps
+                    </a>
+                </div>
+            </div>
+
+            <div id="locationMapEdit"></div>
+
+            <div class="map-coords-bar">
+                <div class="map-coords-item">
+                    <span class="text-muted">LATITUDE</span>
+                    <strong id="displayLatEdit">@(Model.Latitude.HasValue ? Model.Latitude.Value.ToString("F5") : "Not Set")</strong>
+                </div>
+                <div class="map-coords-item">
+                    <span class="text-muted">LONGITUDE</span>
+                    <strong id="displayLonEdit">@(Model.Longitude.HasValue ? Model.Longitude.Value.ToString("F5") : "Not Set")</strong>
+                </div>
+                <div class="map-coords-item">
+                    <span class="text-muted">GEOFENCE RADIUS</span>
+                    <strong id="displayRadiusEdit" class="text-primary">@Model.AllowedRadius meters</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Address Details Card -->
+        <div class="loc-section-card">
+            <div class="loc-section-title">
+                <span><i class="fa fa-building text-primary"></i> Address Details</span>
+                <button type="button" id="btnAutoDetectFromAddressEdit" class="btn btn-default btn-xs text-primary" style="font-weight: 600;">
+                    <i class="fa fa-crosshairs"></i> Auto-Detect
+                </button>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label class="control-label" style="font-weight: 600;">Address Line 1 <span class="required-star">*</span></label>
+                    @Html.TextBoxFor(m => m.AddressLine1, new { @class = "form-control", placeholder = "Enter street address or building", id = "addrLine1Edit", maxlength = "250" })
+                    <span class="text-danger small" id="valAddrLine1Edit"></span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label class="control-label">Address Line 2 (Optional)</label>
+                    @Html.TextBoxFor(m => m.AddressLine2, new { @class = "form-control", placeholder = "Area, landmark or suite (optional)", id = "addrLine2Edit", maxlength = "250" })
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 form-group">
+                    <label class="control-label" style="font-weight: 600;">City <span class="required-star">*</span></label>
+                    @Html.TextBoxFor(m => m.City, new { @class = "form-control", placeholder = "Enter city", id = "addrCityEdit", maxlength = "100" })
+                    <span class="text-danger small" id="valAddrCityEdit"></span>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label class="control-label" style="font-weight: 600;">State <span class="required-star">*</span></label>
+                    @Html.TextBoxFor(m => m.State, new { @class = "form-control", placeholder = "Enter state", id = "addrStateEdit", maxlength = "100" })
+                    <span class="text-danger small" id="valAddrStateEdit"></span>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label class="control-label" style="font-weight: 600;">Country <span class="required-star">*</span></label>
+                    @Html.TextBoxFor(m => m.Country, new { @class = "form-control", placeholder = "Country", id = "addrCountryEdit", maxlength = "100" })
+                </div>
+                <div class="col-md-3 form-group">
+                    <label class="control-label" style="font-weight: 600;">Postal Code <span class="required-star">*</span></label>
+                    @Html.TextBoxFor(m => m.PostalCode, new { @class = "form-control", placeholder = "Postal code", id = "addrPostalEdit", maxlength = "50" })
+                    <span class="text-danger small" id="valAddrPostalEdit"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Geofence Coordinates & Radius Card -->
+        <div class="loc-section-card">
+            <div class="loc-section-title">
+                <span><i class="fa fa-bullseye text-primary"></i> Geofence Coordinates</span>
+                <button type="button" id="btnAutoDetectCoordEdit" class="btn btn-default btn-xs text-primary" style="font-weight: 600;">
+                    <i class="fa fa-crosshairs"></i> Auto-Detect
+                </button>
+            </div>
+            <div id="autoDetectStatusEdit" style="font-size: 11.5px; margin-top: -6px; margin-bottom: 10px; display: none;"></div>
+
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label class="control-label" style="font-weight: 600;">Latitude <span class="required-star">*</span></label>
+                    @Html.TextBoxFor(m => m.Latitude, new { @class = "form-control", placeholder = "Enter latitude (-90 to 90)", id = "coordLatEdit", type = "number", step = "any" })
+                    <span class="text-danger small" id="valCoordLatEdit"></span>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label class="control-label" style="font-weight: 600;">Longitude <span class="required-star">*</span></label>
+                    @Html.TextBoxFor(m => m.Longitude, new { @class = "form-control", placeholder = "Enter longitude (-180 to 180)", id = "coordLonEdit", type = "number", step = "any" })
+                    <span class="text-danger small" id="valCoordLonEdit"></span>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label class="control-label" style="font-weight: 600;">Allowed Radius <span class="required-star">*</span></label>
+                    <select id="allowedRadiusSelectEdit" name="AllowedRadius" class="form-control">
+                        <option value="50" @(Model.AllowedRadius == 50 ? "selected=\"selected\"" : "")>50 meters</option>
+                        <option value="100" @(Model.AllowedRadius == 100 ? "selected=\"selected\"" : "")>100 meters</option>
+                        <option value="200" @(Model.AllowedRadius == 200 ? "selected=\"selected\"" : "")>200 meters</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12" style="margin-top: 4px;">
+                    <label class="control-label" style="font-weight: 600; display: block; margin-bottom: 2px;">Attendance Settings</label>
+                    <label class="switch-attendance">
+                        @Html.CheckBoxFor(m => m.AttendanceEnabled, new { id = "checkAttendanceEdit" })
+                        <span class="slider-attendance"></span>
+                    </label>
+                    <span style="font-size: 13px; color: #475569;">
+                        Enable geofenced attendance check-in for this location.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-footer" style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn btn-default" data-dismiss="modal" style="font-weight: 600;">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnUpdateOfficeLocation" style="font-weight: 600; min-width: 130px;">
+            <i class="fa fa-save"></i> Update Location
+        </button>
+    </div>
+}
+
+<script>
+    (function () {
+        var map = null;
+        var marker = null;
+        var circle = null;
+
+        var activeDetectionSeq = 0;
+        var activeXhr = null;
+        var reverseGeocodeDebounceTimer = null;
+
+        var initialLat = parseFloat('@(Model.Latitude.HasValue ? Model.Latitude.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture) : "11.0168")');
+        var initialLon = parseFloat('@(Model.Longitude.HasValue ? Model.Longitude.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture) : "76.9558")');
+
+        // 1. Location Type Segmented Toggle
+        $('.type-segment-btn').on('click', function () {
+            var selectedType = $(this).data('val');
+            $('.type-segment-btn').removeClass('active');
+            $(this).addClass('active');
+            $('#selectedLocationTypeEdit').val(selectedType);
+
+            if (selectedType === 'Client') {
+                $('#clientNameGroupEdit').slideDown(150);
+            } else {
+                $('#clientNameGroupEdit').slideUp(150);
+                $('#valClientNameEdit').text('');
+            }
+        });
+
+        // 2. Synchronize Coordinates & Visual Map Marker
+        function setCoordinatesEdit(lat, lon, moveMap, updateInputs) {
+            lat = parseFloat(Number(lat).toFixed(6));
+            lon = parseFloat(Number(lon).toFixed(6));
+            var radius = parseInt($('#allowedRadiusSelectEdit').val()) || 100;
+
+            if (updateInputs) {
+                $('#coordLatEdit').val(lat);
+                $('#coordLonEdit').val(lon);
+            }
+
+            $('#displayLatEdit').text(lat.toFixed(5));
+            $('#displayLonEdit').text(lon.toFixed(5));
+            $('#btnOpenMapsLinkEdit').attr('href', 'https://www.google.com/maps?q=' + lat + ',' + lon);
+
+            $('#valCoordLatEdit').text('');
+            $('#valCoordLonEdit').text('');
+
+            if (map) {
+                if (!marker) {
+                    marker = L.marker([lat, lon], { draggable: true }).addTo(map);
+                    marker.on('dragend', function (event) {
+                        var pos = event.target.getLatLng();
+                        onMapPinMovedEdit(pos.lat, pos.lng);
+                    });
+                } else {
+                    marker.setLatLng([lat, lon]);
+                }
+
+                if (!circle) {
+                    circle = L.circle([lat, lon], {
+                        radius: radius,
+                        color: '#00307B',
+                        fillColor: '#00307B',
+                        fillOpacity: 0.15,
+                        weight: 2
+                    }).addTo(map);
+                } else {
+                    circle.setLatLng([lat, lon]);
+                    circle.setRadius(radius);
+                }
+
+                if (moveMap) {
+                    map.setView([lat, lon], 17);
+                }
+            }
+        }
+
+        // 3. Populate Address Fields from Geocoding Response
+        function populateAddressFieldsEdit(addr, options) {
+            options = options || {};
+            var force = options.force !== false;
+
+            if (!addr) return;
+
+            if (force || !$('#addrLine1Edit').val() || $('#addrLine1Edit').val().trim() === '') {
+                if (addr.AddressLine1) {
+                    $('#addrLine1Edit').val(addr.AddressLine1);
+                    $('#valAddrLine1Edit').text('');
+                }
+            }
+
+            if (force || !$('#addrLine2Edit').val() || $('#addrLine2Edit').val().trim() === '') {
+                if (addr.AddressLine2) {
+                    $('#addrLine2Edit').val(addr.AddressLine2);
+                }
+            }
+
+            if (force || !$('#addrCityEdit').val() || $('#addrCityEdit').val().trim() === '') {
+                if (addr.City) {
+                    $('#addrCityEdit').val(addr.City);
+                    $('#valAddrCityEdit').text('');
+                }
+            }
+
+            if (force || !$('#addrStateEdit').val() || $('#addrStateEdit').val().trim() === '') {
+                if (addr.State) {
+                    $('#addrStateEdit').val(addr.State);
+                    $('#valAddrStateEdit').text('');
+                }
+            }
+
+            if (force || !$('#addrPostalEdit').val() || $('#addrPostalEdit').val().trim() === '') {
+                if (addr.PostalCode) {
+                    $('#addrPostalEdit').val(addr.PostalCode);
+                    $('#valAddrPostalEdit').text('');
+                }
+            }
+
+            if (force || !$('#addrCountryEdit').val() || $('#addrCountryEdit').val().trim() === '') {
+                if (addr.Country) {
+                    $('#addrCountryEdit').val(addr.Country);
+                }
+            }
+        }
+
+        // 4. Reverse Geocoding (Coordinates -> Address Fields)
+        function resolveAddressFromCoordsEdit(lat, lon, options) {
+            options = options || {};
+            var statusEl = options.statusEl || $('#autoDetectStatusEdit');
+
+            if (activeXhr) {
+                try { activeXhr.abort(); } catch (e) { }
+                activeXhr = null;
+            }
+
+            activeDetectionSeq++;
+            var seq = activeDetectionSeq;
+
+            if (statusEl && statusEl.length) {
+                statusEl.html('<span class="text-info"><i class="fa fa-spinner fa-spin"></i> Resolving address for coordinates (' + lat.toFixed(4) + ', ' + lon.toFixed(4) + ')...</span>').show();
+            }
+
+            activeXhr = $.ajax({
+                url: '/OfficeLocation/ReverseGeocode',
+                type: 'GET',
+                data: { lat: lat, lon: lon },
+                cache: true,
+                success: function (res) {
+                    if (seq !== activeDetectionSeq) return;
+
+                    if (res && res.Success) {
+                        populateAddressFieldsEdit(res, { force: options.forceOverwrite !== false });
+
+                        var summaryMsg = res.DisplayName || res.AddressLine1 || 'Address details resolved.';
+                        if (statusEl && statusEl.length) {
+                            if (!res.PostalCode) {
+                                statusEl.html('<span class="text-success"><i class="fa fa-check"></i> Address resolved.</span> <span class="text-warning"><i class="fa fa-info-circle"></i> Postal code unavailable from provider; please verify.</span>').show();
+                            } else {
+                                statusEl.html('<span class="text-success"><i class="fa fa-check"></i> Address resolved: ' + summaryMsg + '</span>').show();
+                            }
+                        }
+
+                        if (typeof options.onSuccess === 'function') {
+                            options.onSuccess(res);
+                        }
+                    } else {
+                        if (statusEl && statusEl.length) {
+                            statusEl.html('<span class="text-warning"><i class="fa fa-exclamation-triangle"></i> Coordinates pinned, but address resolution was unavailable. Please enter address manually.</span>').show();
+                        }
+                        if (typeof options.onError === 'function') {
+                            options.onError();
+                        }
+                    }
+                },
+                error: function (xhr, status) {
+                    if (status === 'abort') return;
+                    if (seq !== activeDetectionSeq) return;
+
+                    if (statusEl && statusEl.length) {
+                        statusEl.html('<span class="text-warning"><i class="fa fa-exclamation-triangle"></i> Coordinates pinned. Could not connect to address provider. Please enter address manually.</span>').show();
+                    }
+                    if (typeof options.onError === 'function') {
+                        options.onError();
+                    }
+                },
+                complete: function () {
+                    if (seq === activeDetectionSeq) {
+                        activeXhr = null;
+                    }
+                }
+            });
+        }
+
+        // 5. Forward Geocoding (Address -> Coordinates & Map)
+        function resolveCoordinatesFromAddressEdit(addrObj, statusEl, btnEl) {
+            statusEl = statusEl || $('#autoDetectStatusEdit');
+
+            if (activeXhr) {
+                try { activeXhr.abort(); } catch (e) { }
+                activeXhr = null;
+            }
+
+            activeDetectionSeq++;
+            var seq = activeDetectionSeq;
+
+            if (btnEl && btnEl.length) {
+                btnEl.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Detecting...');
+            }
+
+            if (statusEl && statusEl.length) {
+                statusEl.html('<span class="text-info"><i class="fa fa-spinner fa-spin"></i> Searching coordinates for entered address...</span>').show();
+            }
+
+            activeXhr = $.ajax({
+                url: '/OfficeLocation/ForwardGeocode',
+                type: 'GET',
+                data: addrObj,
+                success: function (res) {
+                    if (seq !== activeDetectionSeq) return;
+
+                    if (res && res.Success && res.Latitude && res.Longitude) {
+                        var lat = parseFloat(res.Latitude);
+                        var lon = parseFloat(res.Longitude);
+
+                        setCoordinatesEdit(lat, lon, true, true);
+
+                        if (res.AddressDetails) {
+                            populateAddressFieldsEdit(res.AddressDetails, { force: false });
+                        }
+
+                        if (statusEl && statusEl.length) {
+                            var disp = res.DisplayName || (lat.toFixed(5) + ', ' + lon.toFixed(5));
+                            statusEl.html('<span class="text-success"><i class="fa fa-check"></i> Detected location: <strong>' + disp + '</strong></span>').show();
+                        }
+                    } else {
+                        if (statusEl && statusEl.length) {
+                            statusEl.html('<span class="text-danger"><i class="fa fa-exclamation-triangle"></i> ' + (res.Message || 'No matching coordinates found for the entered address.') + '</span>').show();
+                        }
+                    }
+                },
+                error: function (xhr, status) {
+                    if (status === 'abort') return;
+                    if (seq !== activeDetectionSeq) return;
+
+                    if (statusEl && statusEl.length) {
+                        statusEl.html('<span class="text-danger"><i class="fa fa-times"></i> Network error detecting coordinates for address.</span>').show();
+                    }
+                },
+                complete: function () {
+                    if (seq === activeDetectionSeq) {
+                        activeXhr = null;
+                        if (btnEl && btnEl.length) {
+                            btnEl.prop('disabled', false).html('<i class="fa fa-crosshairs"></i> Auto-Detect');
+                        }
+                    }
+                }
+            });
+        }
+
+        // 6. Unified Auto-Detect Handler
+        function triggerAutoDetectEdit() {
+            var addr1 = ($('#addrLine1Edit').val() || '').trim();
+            var addr2 = ($('#addrLine2Edit').val() || '').trim();
+            var city = ($('#addrCityEdit').val() || '').trim();
+            var state = ($('#addrStateEdit').val() || '').trim();
+            var postal = ($('#addrPostalEdit').val() || '').trim();
+            var country = ($('#addrCountryEdit').val() || 'India').trim();
+
+            var lat = parseFloat($('#coordLatEdit').val());
+            var lon = parseFloat($('#coordLonEdit').val());
+
+            var hasAddress = Boolean(addr1 || city || postal || state);
+            var hasCoords = (!isNaN(lat) && !isNaN(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180);
+
+            var statusEl = $('#autoDetectStatusEdit');
+            var btnCoord = $('#btnAutoDetectCoordEdit');
+            var btnAddr = $('#btnAutoDetectFromAddressEdit');
+
+            // 1. If administrator entered an address, perform forward geocoding
+            if (hasAddress) {
+                var searchObj = {
+                    address: addr1,
+                    city: city,
+                    state: state,
+                    postalCode: postal,
+                    country: country
+                };
+                resolveCoordinatesFromAddressEdit(searchObj, statusEl, btnCoord);
+                return;
+            }
+
+            // 2. If coordinates are present, perform reverse geocoding
+            if (hasCoords) {
+                btnCoord.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Resolving...');
+                resolveAddressFromCoordsEdit(lat, lon, {
+                    statusEl: statusEl,
+                    forceOverwrite: true,
+                    onSuccess: function () {
+                        btnCoord.prop('disabled', false).html('<i class="fa fa-crosshairs"></i> Auto-Detect');
+                    },
+                    onError: function () {
+                        btnCoord.prop('disabled', false).html('<i class="fa fa-crosshairs"></i> Auto-Detect');
+                    }
+                });
+                return;
+            }
+
+            // 3. If neither address nor coordinates are available
+            statusEl.html('<span class="text-danger"><i class="fa fa-exclamation-circle"></i> Please enter an address (Street, City, or Postal Code) or valid coordinates to Auto-Detect.</span>').show();
+        }
+
+        $('#btnAutoDetectCoordEdit').on('click', triggerAutoDetectEdit);
+        $('#btnAutoDetectFromAddressEdit').on('click', triggerAutoDetectEdit);
+
+        // 7. Capture Device GPS Location
+        function captureDeviceGpsEdit() {
+            var statusEl = $('#gpsStatusEdit');
+            var btn = $('#btnCaptureGpsEdit');
+            statusEl.html('<span class="text-info"><i class="fa fa-spinner fa-spin"></i> Requesting GPS permission...</span>').show();
+            btn.prop('disabled', true);
+
+            if (!navigator.geolocation) {
+                btn.prop('disabled', false);
+                statusEl.html('<span class="text-danger"><i class="fa fa-exclamation-triangle"></i> Geolocation is not supported by your browser.</span>');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    btn.prop('disabled', false);
+                    var lat = position.coords.latitude;
+                    var lon = position.coords.longitude;
+
+                    setCoordinatesEdit(lat, lon, true, true);
+
+                    statusEl.html('<span class="text-info"><i class="fa fa-spinner fa-spin"></i> Live GPS captured (' + lat.toFixed(5) + ', ' + lon.toFixed(5) + '). Resolving address...</span>');
+
+                    resolveAddressFromCoordsEdit(lat, lon, {
+                        statusEl: statusEl,
+                        forceOverwrite: true
+                    });
+                },
+                function (error) {
+                    btn.prop('disabled', false);
+                    var errorMsg = "Unable to retrieve GPS location.";
+                    switch (error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg = "Location permission denied. Please allow location access in your browser or select on map.";
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg = "Location information is unavailable.";
+                            break;
+                        case error.TIMEOUT:
+                            errorMsg = "GPS request timed out. Please retry or click on map.";
+                            break;
+                    }
+                    statusEl.html('<span class="text-danger"><i class="fa fa-exclamation-triangle"></i> ' + errorMsg + '</span>');
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        $('#btnCaptureGpsEdit').on('click', captureDeviceGpsEdit);
+
+        // 8. WhatsApp Extract
+        $('#btnExtractWhatsAppEdit').on('click', function () {
+            var input = $('#whatsAppLinkInputEdit').val();
+            if (!input || input.trim() === '') {
+                $('#whatsAppStatusEdit').html('<span class="text-danger">Please enter a link or coordinate text.</span>').show();
+                return;
+            }
+
+            $('#whatsAppStatusEdit').html('<span class="text-info"><i class="fa fa-spinner fa-spin"></i> Extracting coordinates and address...</span>').show();
+            $('#btnExtractWhatsAppEdit').prop('disabled', true);
+
+            if (activeXhr) {
+                try { activeXhr.abort(); } catch (e) { }
+                activeXhr = null;
+            }
+
+            activeDetectionSeq++;
+            var seq = activeDetectionSeq;
+
+            activeXhr = $.post('/OfficeLocation/ExtractLocation', { input: input }, function (res) {
+                if (seq !== activeDetectionSeq) return;
+                $('#btnExtractWhatsAppEdit').prop('disabled', false);
+
+                if (res && res.Success && res.Latitude && res.Longitude) {
+                    var lat = parseFloat(res.Latitude);
+                    var lon = parseFloat(res.Longitude);
+
+                    setCoordinatesEdit(lat, lon, true, true);
+
+                    if (res.AddressDetails && res.AddressDetails.Success) {
+                        populateAddressFieldsEdit(res.AddressDetails, { force: true });
+                    }
+
+                    $('#whatsAppStatusEdit').html('<span class="text-success"><i class="fa fa-check"></i> ' + (res.Message || 'Coordinates and address extracted successfully.') + '</span>').show();
+                } else {
+                    $('#whatsAppStatusEdit').html('<span class="text-danger"><i class="fa fa-exclamation-triangle"></i> ' + (res.Message || 'Failed to extract coordinates from link.') + '</span>').show();
+                }
+            }).fail(function (xhr, status) {
+                if (status === 'abort') return;
+                if (seq !== activeDetectionSeq) return;
+                $('#btnExtractWhatsAppEdit').prop('disabled', false);
+                $('#whatsAppStatusEdit').html('<span class="text-danger"><i class="fa fa-times"></i> Network error resolving link. Please enter coordinates manually.</span>').show();
+            });
+        });
+
+        // 9. Map Marker Interactions (Click or Drag Marker)
+        function onMapPinMovedEdit(lat, lon) {
+            setCoordinatesEdit(lat, lon, false, true);
+
+            clearTimeout(reverseGeocodeDebounceTimer);
+            reverseGeocodeDebounceTimer = setTimeout(function () {
+                resolveAddressFromCoordsEdit(lat, lon, {
+                    statusEl: $('#autoDetectStatusEdit'),
+                    forceOverwrite: true
+                });
+            }, 350);
+        }
+
+        // Initialize Leaflet Map
+        function initLeafletMapEdit() {
+            var latVal = parseFloat($('#coordLatEdit').val());
+            var lonVal = parseFloat($('#coordLonEdit').val());
+            var hasCoords = (!isNaN(latVal) && !isNaN(lonVal));
+
+            var centerLat = hasCoords ? latVal : initialLat;
+            var centerLon = hasCoords ? lonVal : initialLon;
+            var zoom = hasCoords ? 16 : 14;
+
+            if (map) {
+                map.remove();
+                map = null;
+                marker = null;
+                circle = null;
+            }
+
+            map = L.map('locationMapEdit', {
+                center: [centerLat, centerLon],
+                zoom: zoom,
+                zoomControl: true
+            });
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            if (hasCoords) {
+                setCoordinatesEdit(latVal, lonVal, false, false);
+            }
+
+            map.on('click', function (e) {
+                onMapPinMovedEdit(e.latlng.lat, e.latlng.lng);
+            });
+        }
+
+        // Recenter Map
+        $('#btnRecenterMapEdit').on('click', function () {
+            if (marker && map) {
+                map.panTo(marker.getLatLng());
+            } else if (map) {
+                map.setView([initialLat, initialLon], 14);
+            }
+        });
+
+        // Update Geofence Circle Radius
+        function updateGeofenceCircleRadiusEdit() {
+            var radius = parseInt($('#allowedRadiusSelectEdit').val()) || 100;
+            $('#displayRadiusEdit').text(radius + ' meters');
+            if (circle) {
+                circle.setRadius(radius);
+            }
+        }
+        $('#allowedRadiusSelectEdit').on('change', updateGeofenceCircleRadiusEdit);
+
+        // Coordinate manual typing synchronization
+        $('#coordLatEdit, #coordLonEdit').on('change input', function () {
+            var lat = parseFloat($('#coordLatEdit').val());
+            var lon = parseFloat($('#coordLonEdit').val());
+            if (!isNaN(lat) && !isNaN(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+                setCoordinatesEdit(lat, lon, false, false);
+                if (map) {
+                    map.panTo([lat, lon]);
+                }
+            }
+        });
+
+        // 10. Modal Shown Event
+        $('#officeLocationModal').off('shown.bs.modal.locEdit').on('shown.bs.modal.locEdit', function () {
+            initLeafletMapEdit();
+            setTimeout(function () {
+                if (map) {
+                    map.invalidateSize();
+                }
+            }, 250);
+        });
+
+        // 11. Update Handler
+        $('#btnUpdateOfficeLocation').off('click').on('click', function () {
+            var isValid = true;
+            $('#locEditFormAlert').hide();
+            $('.text-danger.small').text('');
+
+            var locName = ($('#locNameInputEdit').val() || '').trim();
+            if (locName === '') {
+                $('#valLocNameEdit').text('Location Name is required.');
+                isValid = false;
+            }
+
+            var locType = $('#selectedLocationTypeEdit').val() || 'Office';
+            if (locType === 'Client') {
+                var clientName = ($('#clientNameInputEdit').val() || '').trim();
+                if (clientName === '') {
+                    $('#valClientNameEdit').text('Client Name is required when Location Type is Client.');
+                    isValid = false;
+                }
+            }
+
+            var addr1 = ($('#addrLine1Edit').val() || '').trim();
+            if (addr1 === '') {
+                $('#valAddrLine1Edit').text('Address Line 1 is required.');
+                isValid = false;
+            }
+
+            var city = ($('#addrCityEdit').val() || '').trim();
+            if (city === '') {
+                $('#valAddrCityEdit').text('City is required.');
+                isValid = false;
+            }
+
+            var state = ($('#addrStateEdit').val() || '').trim();
+            if (state === '') {
+                $('#valAddrStateEdit').text('State is required.');
+                isValid = false;
+            }
+
+            var postal = ($('#addrPostalEdit').val() || '').trim();
+            if (postal === '') {
+                $('#valAddrPostalEdit').text('Postal Code is required.');
+                isValid = false;
+            }
+
+            var lat = parseFloat($('#coordLatEdit').val());
+            var lon = parseFloat($('#coordLonEdit').val());
+            if (isNaN(lat) || lat < -90 || lat > 90) {
+                $('#valCoordLatEdit').text('Valid Latitude between -90 and 90 is required.');
+                isValid = false;
+            }
+            if (isNaN(lon) || lon < -180 || lon > 180) {
+                $('#valCoordLonEdit').text('Valid Longitude between -180 and 180 is required.');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                $('#locEditFormAlertMsg').text('Please fill all mandatory fields correctly to enable Save.');
+                $('#locEditFormAlert').slideDown(150);
+                $('.loc-modal-body').animate({ scrollTop: 0 }, 200);
+                return;
+            }
+
+            var btn = $('#btnUpdateOfficeLocation');
+            btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Updating...');
+
+            var form = $('#editOfficeLocationForm');
+            $.ajax({
+                url: form.attr('action') || '/OfficeLocation/Edit',
+                type: 'POST',
+                data: form.serialize(),
+                success: function (data) {
+                    btn.prop('disabled', false).html('<i class="fa fa-save"></i> Update Location');
+                    if (data && data.value === 'OK') {
+                        $('#officeLocationModal').modal('hide');
+                        alertDialog('Office/Client Location updated successfully!');
+                        $('.OfficeLocation').click();
+                    } else {
+                        $('#locEditFormAlertMsg').text(data.value || 'Failed to update location.');
+                        $('#locEditFormAlert').slideDown(150);
+                        $('.loc-modal-body').animate({ scrollTop: 0 }, 200);
+                    }
+                },
+                error: function () {
+                    btn.prop('disabled', false).html('<i class="fa fa-save"></i> Update Location');
+                    $('#locEditFormAlertMsg').text('An unexpected error occurred while updating the location.');
+                    $('#locEditFormAlert').slideDown(150);
+                    $('.loc-modal-body').animate({ scrollTop: 0 }, 200);
+                }
+            });
+        });
+
+    })();
+</script>

@@ -1,0 +1,361 @@
+@model Eng360Web.Models.ViewModel.PayrollViewModel
+
+@{
+    Layout = null;
+    DateTime mont = Convert.ToDateTime(Model.MonthYear);
+    var monFull = mont.ToString("MMMM yyyy");
+    var doj = Model.eng_employee_profile != null && Model.eng_employee_profile.DoJ != null ? Convert.ToDateTime(Model.eng_employee_profile.DoJ).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat()) : "-";
+    var paydt = Model.PayDate != null ? Convert.ToDateTime(Model.PayDate).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat()) : "-";
+    var stdt = Model.StartDate != null ? Convert.ToDateTime(Model.StartDate).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat()) : "-";
+    var enddt = Model.EndDate != null ? Convert.ToDateTime(Model.EndDate).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat()) : "-";
+
+    Func<string, decimal> toDec = (raw) =>
+    {
+        decimal val;
+        return decimal.TryParse(string.IsNullOrWhiteSpace(raw) ? "0" : raw, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out val) ? val : 0m;
+    };
+
+    Func<string, string> fmtAmt = (raw) =>
+    {
+        decimal valDec = toDec(raw);
+        if (Model.CurrencyType == 1)
+            return String.Format(new System.Globalization.CultureInfo("hi-IN"), "INR {0:n2}", valDec);
+        if (Model.CurrencyType == 2)
+            return String.Format(new System.Globalization.CultureInfo("hi-IN"), "AED {0:n2}", valDec);
+        if (Model.CurrencyType == 3)
+            return String.Format(new System.Globalization.CultureInfo("en-SG"), "SGD {0:n2}", valDec);
+        return String.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:n2}", valDec);
+    };
+
+    var Netsalary = fmtAmt(Model.NetSalary);
+    var earn1Amt = fmtAmt(Model.EarningAmount1);
+    var earn2Amt = fmtAmt(Model.EarningAmount2);
+    var earn3Amt = fmtAmt(Model.EarningAmount3);
+    var earn1Ytd = fmtAmt(Model.EarningYTD1);
+    var earn2Ytd = fmtAmt(Model.EarningYTD2);
+    var earn3Ytd = fmtAmt(Model.EarningYTD3);
+    var geTotal = toDec(Model.EarningAmount1) + toDec(Model.EarningAmount2) + toDec(Model.EarningAmount3);
+    var GE2 = fmtAmt(Convert.ToString(geTotal, System.Globalization.CultureInfo.InvariantCulture));
+
+    var dec1 = fmtAmt(Model.DeductionAmount1);
+    var dec2 = fmtAmt(Model.DeductionAmount2);
+    var dec3 = fmtAmt(Model.DeductionAmount3);
+    var dec1Ytd = fmtAmt(Model.DeductionYTD1);
+    var dec2Ytd = fmtAmt(Model.DeductionYTD2);
+    var dec3Ytd = fmtAmt(Model.DeductionYTD3);
+    var gdTotal = toDec(Model.DeductionAmount1) + toDec(Model.DeductionAmount2) + toDec(Model.DeductionAmount3);
+    var GD1 = fmtAmt(Convert.ToString(gdTotal, System.Globalization.CultureInfo.InvariantCulture));
+
+    var re1 = fmtAmt(Model.ReimbursementAmount1);
+    var re2 = fmtAmt(Model.ReimbursementAmount2);
+    var re1Ytd = fmtAmt(Model.ReimbursementYTD1);
+    var re2Ytd = fmtAmt(Model.ReimbursementYTD2);
+    var grTotal = toDec(Model.ReimbursementAmount1) + toDec(Model.ReimbursementAmount2);
+    var GR1 = fmtAmt(Convert.ToString(grTotal, System.Globalization.CultureInfo.InvariantCulture));
+}
+
+<style>
+    .sts-ps-doc-wrap {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+    }
+    .sts-ps-standalone-pad { padding: 20px 24px 36px; background: #FFFFFF; min-height: calc(100vh - 60px); }
+    #stsPayslipPreview .sts-ps-standalone-pad { padding: 0; background: transparent; min-height: 0; }
+    .sts-ps-card {
+        max-width: 980px; margin: 0 auto; background: #FFFFFF;
+        border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden;
+        box-shadow: 0 4px 18px rgba(0, 48, 123, 0.06);
+    }
+    .sts-ps-top {
+        background: #00307B;
+        color: #FFFFFF; padding: 22px 28px;
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 16px;
+    }
+    .sts-ps-brand-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .sts-ps-logo-box {
+        background: #FFFFFF; padding: 6px 10px; border-radius: 8px;
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    .sts-ps-logo-box img { height: 38px; width: auto; display: block; }
+    .sts-ps-period-lbl {
+        font-size: 11px; font-weight: 700; color: #93C5FD; text-transform: uppercase;
+        letter-spacing: 0.05em; margin-bottom: 3px;
+    }
+    .sts-ps-period-val { margin: 0; font-size: 21px; font-weight: 700; color: #FFFFFF; line-height: 1.2; }
+    .sts-ps-company { margin: 3px 0 0; font-size: 12.5px; color: #CBD5E1; }
+    .sts-ps-top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sts-ps-paid-badge {
+        display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+        border-radius: 999px; font-size: 12px; font-weight: 600;
+        background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0;
+    }
+    .sts-ps-act-btn {
+        display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+        border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+        text-decoration: none !important; transition: all .15s ease;
+    }
+    .sts-ps-act-sec { background: rgba(255,255,255,0.14); color: #FFFFFF !important; border: 1px solid rgba(255,255,255,0.28); }
+    .sts-ps-act-sec:hover { background: rgba(255,255,255,0.24); }
+    .sts-ps-act-pri {
+        background: #00307B; color: #FFFFFF !important; border: 1px solid #00307B;
+    }
+    .sts-ps-act-pri:hover { background: #00245F; }
+    .sts-ps-body { padding: 22px 28px 26px; }
+
+    .sts-ps-sec-title {
+        font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+        color: #64748B; margin: 0 0 10px;
+    }
+    .sts-ps-meta-grid {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px; margin-bottom: 18px;
+    }
+    .sts-ps-att-grid {
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #E2E8F0;
+    }
+    @@media (max-width: 991px) {
+        .sts-ps-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sts-ps-att-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .sts-ps-meta-item { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 14px; }
+    .sts-ps-meta-lbl { font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .sts-ps-meta-val { font-size: 13.5px; font-weight: 700; color: #00307B; }
+
+    .sts-ps-breakdown {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px; margin-top: 20px;
+    }
+    @@media (max-width: 991px) { .sts-ps-breakdown { grid-template-columns: 1fr; } }
+    .sts-ps-box {
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
+        padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sts-ps-box.is-earn { border-top: 3px solid #059669; }
+    .sts-ps-box.is-ded { border-top: 3px solid #DC2626; }
+    .sts-ps-box.is-reimb { border-top: 3px solid #00307B; }
+    .sts-ps-box-title { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: #00307B; display: flex; align-items: center; gap: 8px; }
+    .sts-ps-comp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .sts-ps-comp-table th { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #64748B; padding: 0 0 6px; border-bottom: 1px solid #E2E8F0; }
+    .sts-ps-comp-table th:not(:first-child), .sts-ps-comp-table td:not(:first-child) { text-align: right; }
+    .sts-ps-comp-table td { padding: 7px 0; color: #334155; border-bottom: 1px solid #F1F5F9; }
+    .sts-ps-comp-table td:nth-child(2) { font-weight: 600; color: #0F172A; }
+    .sts-ps-comp-table td:nth-child(3) { color: #64748B; font-size: 12px; }
+    .sts-ps-total-line {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-top: 12px; padding: 9px 12px; border-radius: 8px;
+        font-size: 13px; font-weight: 700;
+    }
+    .sts-ps-box.is-earn .sts-ps-total-line { background: #ECFDF5; color: #059669; }
+    .sts-ps-box.is-ded .sts-ps-total-line { background: #FEF2F2; color: #DC2626; }
+    .sts-ps-box.is-reimb .sts-ps-total-line { background: #EDF3FC; color: #00245F; }
+
+    .sts-ps-net-banner {
+        margin-top: 20px; padding: 18px 24px; border-radius: 12px;
+        background: #00307B;
+        color: #FFFFFF;
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .sts-ps-net-lbl { font-size: 11.5px; font-weight: 700; color: #93C5FD; text-transform: uppercase; letter-spacing: 0.05em; }
+    .sts-ps-net-sub { font-size: 12.5px; color: #CBD5E1; margin-top: 4px; }
+    .sts-ps-net-amt { font-size: 26px; font-weight: 800; color: #FFFFFF; line-height: 1; }
+
+    .sts-ps-foot-note {
+        margin-top: 14px; font-size: 11.5px; color: #64748B; text-align: center;
+    }
+    @@page { size: A4; margin: 12mm; }
+    @@media print {
+        body * { visibility: hidden; }
+        .sts-ps-doc-wrap, .sts-ps-doc-wrap * { visibility: visible; }
+        .sts-ps-doc-wrap { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; background: #FFFFFF !important; }
+        .sts-no-print { display: none !important; }
+        .sts-ps-card { border: 1px solid #CBD5E1; box-shadow: none; max-width: 100%; }
+    }
+</style>
+
+<div class="sts-ps-doc-wrap sts-ps-standalone-pad inner-page--container view">
+    <div class="sts-ps-card">
+        <div class="sts-ps-top">
+            <div class="sts-ps-brand-row">
+                <div class="sts-ps-logo-box">
+                    <img src="@Url.Content("~/images/CompanyLogo/logo3.jpg")" alt="Company Logo" />
+                </div>
+                <div>
+                    <div class="sts-ps-period-lbl">Payslip Statement &bull; #@Model.PayrollID</div>
+                    <h2 class="sts-ps-period-val">@monFull</h2>
+                    <p class="sts-ps-company">@Model.CompanyName</p>
+                </div>
+            </div>
+            <div class="sts-ps-top-right sts-no-print">
+                <span class="sts-ps-paid-badge"><i class="fa fa-check-circle-o"></i> Processed</span>
+                <button type="button" class="sts-ps-act-btn sts-ps-act-sec" onclick="window.print()">
+                    <i class="fa fa-print"></i> Print
+                </button>
+                @if (Model.IsEmployee == 0)
+                {
+                    <button type="button" class="sts-ps-act-btn sts-ps-act-sec" onclick="sendMail(@Model.PayrollID)">
+                        <i class="fa fa-envelope-o"></i> E-Mail
+                    </button>
+                    <button type="button" class="sts-ps-act-btn sts-ps-act-sec PayslipReport">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </button>
+                }
+                <a href="@Url.Action("DownloadPDF", "Supplier", new { id = Model.PayrollID })" class="sts-ps-act-btn sts-ps-act-pri" target="_blank">
+                    <i class="fa fa-file-pdf-o"></i> Download PDF
+                </a>
+            </div>
+        </div>
+
+        <div class="sts-ps-body">
+            <h5 class="sts-ps-sec-title">Employee Information</h5>
+            <div class="sts-ps-meta-grid">
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Employee Name</div>
+                    <div class="sts-ps-meta-val">@(Model.eng_employee_profile != null ? (Model.eng_employee_profile.FirstName + " " + Model.eng_employee_profile.LastName) : "-")</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Employee ID</div>
+                    <div class="sts-ps-meta-val">@(Model.eng_employee_profile != null ? Model.eng_employee_profile.EmpID : "-")</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Designation</div>
+                    <div class="sts-ps-meta-val">@(Model.eng_employee_profile != null ? Model.eng_employee_profile.Designation : "-")</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Date of Joining</div>
+                    <div class="sts-ps-meta-val">@doj</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Pay Period</div>
+                    <div class="sts-ps-meta-val">@(Model.StartDate == null ? "-" : (stdt + " - " + enddt))</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Pay Date</div>
+                    <div class="sts-ps-meta-val">@paydt</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Client</div>
+                    <div class="sts-ps-meta-val">@(string.IsNullOrWhiteSpace(Model.ClientID) ? "-" : Model.ClientID)</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Currency</div>
+                    <div class="sts-ps-meta-val">@(Model.CurrencyType == 1 ? "INR" : (Model.CurrencyType == 2 ? "AED" : (Model.CurrencyType == 3 ? "SGD" : "-")))</div>
+                </div>
+            </div>
+
+            <h5 class="sts-ps-sec-title">Attendance &amp; Leave Summary</h5>
+            <div class="sts-ps-att-grid">
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Attendance</div>
+                    <div class="sts-ps-meta-val">@(string.IsNullOrWhiteSpace(Model.Attendence) ? "-" : Model.Attendence)</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Paid Days</div>
+                    <div class="sts-ps-meta-val">@(string.IsNullOrWhiteSpace(Model.PaidDays) ? "0" : Model.PaidDays)</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Annual Leave Taken</div>
+                    <div class="sts-ps-meta-val">@(string.IsNullOrWhiteSpace(Model.ALTaken) ? "0" : Model.ALTaken)</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Medical Leave Taken</div>
+                    <div class="sts-ps-meta-val">@(string.IsNullOrWhiteSpace(Model.MLTaken) ? "0" : Model.MLTaken)</div>
+                </div>
+                <div class="sts-ps-meta-item">
+                    <div class="sts-ps-meta-lbl">Loss of Pay (LOP)</div>
+                    <div class="sts-ps-meta-val">@(string.IsNullOrWhiteSpace(Model.LOPDays) ? "0" : Model.LOPDays)</div>
+                </div>
+            </div>
+
+            <div class="sts-ps-breakdown">
+                <div class="sts-ps-box is-earn">
+                    <div>
+                        <h4 class="sts-ps-box-title"><i class="fa fa-plus-circle" style="color:#059669;"></i> Earnings</h4>
+                        <table class="sts-ps-comp-table">
+                            <thead><tr><th>Component</th><th>Amount</th><th>YTD</th></tr></thead>
+                            <tbody>
+                                <tr><td>Earning 1</td><td>@earn1Amt</td><td>@earn1Ytd</td></tr>
+                                <tr><td>Earning 2</td><td>@earn2Amt</td><td>@earn2Ytd</td></tr>
+                                <tr><td>Earning 3</td><td>@earn3Amt</td><td>@earn3Ytd</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sts-ps-total-line">
+                        <span>Total Earnings</span>
+                        <span>@GE2</span>
+                    </div>
+                </div>
+
+                <div class="sts-ps-box is-ded">
+                    <div>
+                        <h4 class="sts-ps-box-title"><i class="fa fa-minus-circle" style="color:#DC2626;"></i> Deductions</h4>
+                        <table class="sts-ps-comp-table">
+                            <thead><tr><th>Component</th><th>Amount</th><th>YTD</th></tr></thead>
+                            <tbody>
+                                <tr><td>Deduction 1</td><td>@dec1</td><td>@dec1Ytd</td></tr>
+                                <tr><td>Deduction 2</td><td>@dec2</td><td>@dec2Ytd</td></tr>
+                                <tr><td>Deduction 3</td><td>@dec3</td><td>@dec3Ytd</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sts-ps-total-line">
+                        <span>Total Deductions</span>
+                        <span>@GD1</span>
+                    </div>
+                </div>
+
+                <div class="sts-ps-box is-reimb">
+                    <div>
+                        <h4 class="sts-ps-box-title"><i class="fa fa-refresh" style="color:#00307B;"></i> Reimbursements</h4>
+                        <table class="sts-ps-comp-table">
+                            <thead><tr><th>Component</th><th>Amount</th><th>YTD</th></tr></thead>
+                            <tbody>
+                                <tr><td>Reimbursement 1</td><td>@re1</td><td>@re1Ytd</td></tr>
+                                <tr><td>Reimbursement 2</td><td>@re2</td><td>@re2Ytd</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sts-ps-total-line">
+                        <span>Total Reimbursements</span>
+                        <span>@GR1</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sts-ps-net-banner">
+                <div>
+                    <div class="sts-ps-net-lbl">Net Salary Payable</div>
+                    <div class="sts-ps-net-sub">
+                        Earnings: <strong>@GE2</strong> &minus; Deductions: <strong>@GD1</strong> + Reimbursements: <strong>@GR1</strong>
+                    </div>
+                </div>
+                <div class="sts-ps-net-amt">@Netsalary</div>
+            </div>
+
+            <div class="sts-ps-foot-note">
+                ** Total Net Payable = Gross Earnings - Total Deductions + Total Reimbursements **
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function sendMail(id) {
+        if (typeof showLoading === 'function') showLoading();
+        $.post("/Supplier/SendMailPayroll/", { id: id, @Html.AntiForgeryTokenForAjaxPost() })
+            .done(function (data) {
+                if (data && data.value == "OK") {
+                    alertDialog("Payslip email sent successfully!");
+                } else {
+                    alertDialog("Failed to send payslip email.");
+                }
+            })
+            .fail(function (xhr) {
+                alertDialog("Failed to send payslip email (HTTP " + xhr.status + ").");
+            })
+            .always(function () {
+                if (typeof hideLoading === 'function') hideLoading();
+            });
+    }
+</script>

@@ -1,0 +1,223 @@
+
+@model IEnumerable<Eng360Web.Models.ViewModel.LeaveMasViewModel>
+
+
+
+@{
+    Layout = null;
+    var lvList = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.LeaveMasViewModel>();
+    var lvCount = lvList.Count;
+    var lvApprovedDays = lvList.Where(x => x.status == 2).Sum(x => x.NoOfDays);
+    var lvPendingCount = lvList.Count(x => x.status == 1);
+}
+
+@if (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() > 0)
+{
+    <style>
+        .sts-ltd-wrap { padding: 20px 24px 32px; background: #FFFFFF; min-height: calc(100vh - 60px); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .sts-ltd-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+        .sts-ltd-title-box { display: flex; align-items: center; gap: 12px; }
+        .sts-ltd-accent { width: 5px; height: 42px; border-radius: 9999px; background: linear-gradient(180deg, #00307B 0%, #06B6D4 55%, #289868 100%); }
+        .sts-ltd-title { margin: 0; font-size: 22px; font-weight: 700; color: #00307B; line-height: 1.2; }
+        .sts-ltd-sub { margin: 3px 0 0; font-size: 13px; color: #64748B; }
+        .sts-ltd-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .sts-ltd-btn-back { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #00307B; border: 1px solid #CBD5E1; cursor: pointer; text-decoration: none !important; }
+        .sts-ltd-btn-back:hover { background: #F8FAFC; border-color: #94A3B8; }
+        .sts-ltd-btn-primary { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; background: linear-gradient(135deg, #00307B 0%, #00245F 100%); color: #FFFFFF !important; border: none; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); text-decoration: none !important; }
+        .sts-ltd-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+        @@media (max-width: 767px) { .sts-ltd-kpis { grid-template-columns: 1fr; } }
+        .sts-ltd-kpi { border-radius: 14px; padding: 18px 20px; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09); }
+        .sts-ltd-kpi.is-blue { background: linear-gradient(135deg, #00245F 0%, #00307B 100%); }
+        .sts-ltd-kpi.is-emerald { background: linear-gradient(135deg, #059669 0%, #10B981 100%); }
+        .sts-ltd-kpi.is-amber { background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%); }
+        .sts-ltd-kpi-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.92; }
+        .sts-ltd-kpi-val { font-size: 28px; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+        .sts-ltd-kpi-ico { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+        .sts-ltd-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3px solid #00307B; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+        .sts-ltd-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }
+        .sts-ltd-search { position: relative; min-width: 240px; }
+        .sts-ltd-search i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px; }
+        .sts-ltd-search input { width: 100%; height: 36px; padding: 6px 12px 6px 32px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 13px; }
+        .sts-ltd-search input:focus { outline: none; border-color: #00307B; box-shadow: 0 0 0 3px #EDF3FC; }
+        #annualleaveTable thead th { background: #00307B !important; color: #FFFFFF !important; font-size: 12px !important; font-weight: 600 !important; padding: 11px 12px !important; border-color: #1E3A5F !important; white-space: nowrap; }
+        #annualleaveTable tbody td { vertical-align: middle !important; padding: 10px 12px !important; font-size: 13px; color: #0F172A; border-color: #E2E8F0 !important; }
+        #annualleaveTable tbody tr:hover { background: #F8FAFC !important; }
+    </style>
+
+    <div class="sts-ltd-wrap inner-page--container">
+        <div class="sts-ltd-header">
+            <div class="sts-ltd-title-box">
+                <div class="sts-ltd-accent"></div>
+                <div>
+                    <h2 class="sts-ltd-title">Medical Leave Details</h2>
+                    <p class="sts-ltd-sub">History and approval status of your medical leave requests</p>
+                </div>
+            </div>
+            <div class="sts-ltd-actions">
+                <button type="button" class="sts-ltd-btn-back LeaveMas"><i class="fa fa-list"></i> My Leave</button>
+                <button type="button" id="create-hliday-dialog-save" class="sts-ltd-btn-primary Index"><i class="fa fa-arrow-left"></i> Dashboard</button>
+            </div>
+        </div>
+
+        <div class="sts-ltd-kpis">
+            <div class="sts-ltd-kpi is-blue">
+                <div><div class="sts-ltd-kpi-label">Total Applications</div><div class="sts-ltd-kpi-val">@lvCount</div></div>
+                <div class="sts-ltd-kpi-ico"><i class="fa fa-medkit"></i></div>
+            </div>
+            <div class="sts-ltd-kpi is-emerald">
+                <div><div class="sts-ltd-kpi-label">Approved Days</div><div class="sts-ltd-kpi-val">@lvApprovedDays.ToString("0.##")</div></div>
+                <div class="sts-ltd-kpi-ico"><i class="fa fa-check-circle-o"></i></div>
+            </div>
+            <div class="sts-ltd-kpi is-amber">
+                <div><div class="sts-ltd-kpi-label">Pending Requests</div><div class="sts-ltd-kpi-val">@lvPendingCount</div></div>
+                <div class="sts-ltd-kpi-ico"><i class="fa fa-clock-o"></i></div>
+            </div>
+        </div>
+
+        <div class="sts-ltd-card" id="testpanel">
+            <div class="sts-ltd-toolbar">
+                <div style="font-size:15px; font-weight:700; color:#00307B;">Medical Leave Records (@lvCount)</div>
+                <div class="sts-ltd-search">
+                    <i class="fa fa-search"></i>
+                    <input type="text" id="stsLtdSearchInput" placeholder="Search medical leaves..." />
+                </div>
+            </div>
+            <table class="table table-bordered" id="annualleaveTable" style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th>
+                                    @Html.DisplayNameFor(model => model.LeaveMasCode)
+                                </th>
+
+
+
+                                <th>
+                                    @Html.DisplayNameFor(model => model.EmpID)
+                                </th>
+                                <th>
+                                    @Html.DisplayNameFor(model => model.LeaveMasType)
+                                </th>
+                                <th>
+                                    @Html.DisplayNameFor(model => model.FromDate)
+                                </th>
+                                <th>
+                                    @Html.DisplayNameFor(model => model.ToDate)
+                                </th>
+                                <th>
+                                    @Html.DisplayNameFor(model => model.NoOfDays)
+                                </th>
+
+                                <th>
+                                    @Html.DisplayNameFor(model => model.status)
+                                </th>
+
+                                <th>
+                                    @Html.DisplayNameFor(model => model.LeaveReason)
+                                </th>
+
+
+
+                                @*
+        <th>
+        @Html.DisplayNameFor(model => model.AddressID)
+        </th>
+        <th>
+        @Html.DisplayNameFor(model => model.CreatedDate)
+        </th>
+        <th>
+        @Html.DisplayNameFor(model => model.UpdatedDate)
+        </th>
+        <th>
+        @Html.DisplayNameFor(model => model.CreatedBy)
+        </th>
+        <th>
+        @Html.DisplayNameFor(model => model.UpdatedBy)
+        </th>*@
+
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.LeaveMasCode)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.eng_employee_profile.FirstName) @Html.DisplayFor(modelItem => item.eng_employee_profile.LastName)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.eng_leave_settings.LeaveName)
+                                </td>
+                                <td>
+                                    @{
+                                        var dt1 = Convert.ToString(item.FromDate);
+                                        var condt1 = DateTime.Parse(dt1).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                    }
+                                    @condt1
+
+
+
+                                </td>
+                                <td>
+                                    @{
+                                        var dt2 = Convert.ToString(item.ToDate);
+                                        var condt2 = DateTime.Parse(dt2).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                    }
+                                    @condt2
+
+
+
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.NoOfDays)
+                                </td>
+
+                                <td>
+                                    @if (item.status == 2)
+                                    {
+                                        <h5>Approved</h5>
+                                    }
+                                    else if (item.status == 1)
+                                    {
+                                        <h5>Pending</h5>
+
+                                    }
+
+                                </td>
+
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.LeaveReason)
+                                </td>
+
+
+
+
+                            </tr>
+                            }
+
+
+
+                        </tbody>
+                    </table>
+        </div>
+    </div>
+}
+<script>
+    $(document).ready(function () {
+        if ($.fn.DataTable.isDataTable('#annualleaveTable')) {
+            $('#annualleaveTable').DataTable().destroy();
+        }
+        var dt = $('#annualleaveTable').DataTable({
+            "autoWidth": false,
+            "scrollX": true,
+            dom: 'rtip',
+            order: []
+        });
+        $('#stsLtdSearchInput').on('keyup change', function () {
+            dt.search($(this).val()).draw();
+        });
+    });
+</script>

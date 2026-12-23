@@ -1,0 +1,248 @@
+@model Eng360Web.Models.ViewModel.OffboardingViewModel
+
+@{
+    Layout = null;
+}
+
+<style>
+    .sts-mod-modal { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0F172A; background: #FFFFFF; border-radius: 16px; overflow: hidden; }
+    .sts-mod-modal-header { background: linear-gradient(135deg, #00307B 0%, #1E3A5F 100%); color: #FFFFFF; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sts-mod-modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-mod-modal-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #FFFFFF; flex-shrink: 0; }
+    .sts-mod-modal-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; }
+    .sts-mod-modal-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-mod-modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1); color: #FFFFFF; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sts-mod-modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .sts-ob-tabs { display: flex; gap: 8px; padding: 12px 24px 0; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; flex-wrap: wrap; }
+    .sts-ob-tab-btn { padding: 10px 16px; font-size: 13px; font-weight: 600; color: #64748B; background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s ease; }
+    .sts-ob-tab-btn:hover { color: #00307B; }
+    .sts-ob-tab-btn.active { color: #00307B; border-bottom-color: #00307B; background: #FFFFFF; border-radius: 8px 8px 0 0; }
+    .sts-ob-tab-pane { display: none; }
+    .sts-ob-tab-pane.active { display: block; }
+
+    .sts-mod-modal-body { padding: 20px 24px; background: #F8FAFC; max-height: 68vh; overflow-y: auto; }
+    .sts-mod-section { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03); }
+    .sts-mod-section:last-child { margin-bottom: 0; }
+    .sts-mod-section.accent-blue { border-top: 3px solid #00307B; }
+    .sts-mod-section.accent-amber { border-top: 3px solid #D97706; }
+    .sts-mod-section.accent-green { border-top: 3px solid #059669; }
+    .sts-mod-section-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #00307B; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #F1F5F9; }
+    .sts-mod-section-badge { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-blue .sts-mod-section-badge { background: #EDF3FC; color: #00307B; }
+    .accent-amber .sts-mod-section-badge { background: #FFFBEB; color: #D97706; }
+    .accent-green .sts-mod-section-badge { background: #ECFDF5; color: #059669; }
+
+    .sts-mod-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-mod-label { font-size: 12.5px; font-weight: 600; color: #334155; margin: 0; }
+    .sts-mod-label.required::after { content: " *"; color: #DC2626; font-weight: 700; }
+    .sts-mod-input, .sts-mod-select { width: 100%; height: 38px; padding: 7px 12px; border: 1px solid #CBD5E1; border-radius: 9px; font-size: 13.5px; color: #0F172A; background: #FFFFFF !important; outline: none; }
+    .sts-mod-input[readonly], .sts-mod-textarea[readonly], .sts-mod-input[disabled] { background: #F1F5F9 !important; color: #475569; cursor: not-allowed; }
+    .sts-mod-textarea { width: 100%; min-height: 82px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 9px; font-size: 13.5px; color: #0F172A; background: #FFFFFF; outline: none; resize: vertical; }
+    .sts-mod-input:focus, .sts-mod-select:focus, .sts-mod-textarea:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-mod-val { font-size: 12px; color: #DC2626; font-weight: 500; }
+    .sts-help-text { font-size: 12px; color: #64748B; margin-top: 2px; }
+
+    .sts-clearance-toggle { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 9px; }
+    .sts-clearance-toggle input[type="checkbox"] { width: 17px; height: 17px; accent-color: #D97706; cursor: pointer; margin: 0; }
+    .sts-clearance-toggle label { margin: 0; font-size: 13px; font-weight: 600; color: #92400E; cursor: pointer; }
+
+    .sts-mod-modal-footer { padding: 14px 24px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .sts-mod-btn { height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+    .sts-mod-btn-cancel { background: #FFFFFF; border-color: #CBD5E1; color: #475569; }
+    .sts-mod-btn-cancel:hover { background: #F1F5F9; color: #0F172A; }
+    .sts-mod-btn-primary { background: linear-gradient(135deg, #00307B 0%, #00245F 100%); color: #FFFFFF; box-shadow: 0 4px 10px rgba(0, 48, 123, 0.25); }
+    .sts-mod-btn-primary:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); }
+    @@media (max-width: 768px) { .sts-mod-grid-2, .sts-mod-grid-3 { grid-template-columns: 1fr; } }
+</style>
+
+<script src="~/Scripts/moment.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.js"></script>
+<link href="~/Content/bootstrap-datetimepicker.css" rel="stylesheet" />
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon"><i class="fa fa-pencil"></i></div>
+            <div>
+                <h4 class="sts-mod-modal-title">Update Employee Offboarding</h4>
+                <p class="sts-mod-modal-sub">@Model.EmployeeName &bull; Offboarding #@Model.OffboardingID</p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sts-ob-tabs" role="tablist">
+        <button type="button" class="sts-ob-tab-btn active" onclick="switchOffEditTab('obTab1', this)">
+            <i class="fa fa-info-circle"></i> Offboarding Details
+        </button>
+        <button type="button" class="sts-ob-tab-btn" onclick="switchOffEditTab('obTab2', this)">
+            <i class="fa fa-tasks"></i> KT &amp; Asset Clearance
+        </button>
+        <button type="button" class="sts-ob-tab-btn" onclick="switchOffEditTab('obTab3', this)">
+            <i class="fa fa-comments-o"></i> Exit Feedback
+        </button>
+    </div>
+
+    @using (Html.BeginForm("OffboardingEdit", "Supplier", FormMethod.Post, new { role = "form", id = "offboardingForm", enctype = "multipart/form-data", onsubmit = "return false;" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(a => a.OffboardingID)
+        @Html.HiddenFor(a => a.ProjectDoc)
+
+        <div class="sts-mod-modal-body">
+            @Html.ValidationSummary(true, "", new { @class = "sts-mod-val" })
+
+            <div id="obTab1" class="sts-ob-tab-pane active">
+                <div class="sts-mod-section accent-blue">
+                    <div class="sts-mod-section-title">
+                        <span class="sts-mod-section-badge">1</span>
+                        <span>Employee &amp; Exit Information</span>
+                    </div>
+
+                    <div class="sts-mod-grid-3" style="margin-bottom: 14px;">
+                        <div class="sts-mod-form-group">
+                            @Html.LabelFor(model => model.EmployeeName, new { @class = "sts-mod-label required" })
+                            @Html.DropDownList("EmpID", null, htmlAttributes: new { @class = "sts-mod-select", onchange = "GetDetailsEMP(this)" })
+                            @Html.ValidationMessageFor(model => model.EmployeeName, "", new { @class = "sts-mod-val" })
+                        </div>
+                        <div class="sts-mod-form-group">
+                            <label class="sts-mod-label">Designation</label>
+                            @Html.EditorFor(model => model.Groupname, new { htmlAttributes = new { @class = "sts-mod-input", @readonly = "readonly" } })
+                        </div>
+                        <div class="sts-mod-form-group">
+                            <label class="sts-mod-label">Client / Consultant Details</label>
+                            @Html.EditorFor(model => model.ConsultantDetails, new { htmlAttributes = new { @class = "sts-mod-input", @readonly = "readonly" } })
+                        </div>
+                    </div>
+
+                    <div class="sts-mod-grid-2" style="margin-bottom: 14px;">
+                        <div class="sts-mod-form-group">
+                            @Html.LabelFor(model => model.ResignationDate, new { @class = "sts-mod-label required" })
+                            @Html.EditorFor(model => model.ResignationDate, new { htmlAttributes = new { @class = "sts-mod-input" } })
+                            @Html.ValidationMessageFor(model => model.ResignationDate, "", new { @class = "sts-mod-val" })
+                        </div>
+                        <div class="sts-mod-form-group">
+                            @Html.LabelFor(model => model.NoticePeriod, new { @class = "sts-mod-label required" })
+                            @Html.EditorFor(model => model.NoticePeriod, new { htmlAttributes = new { @class = "sts-mod-input" } })
+                            @Html.ValidationMessageFor(model => model.NoticePeriod, "", new { @class = "sts-mod-val" })
+                        </div>
+                    </div>
+
+                    <div class="sts-mod-grid-2">
+                        <div class="sts-mod-form-group">
+                            @Html.LabelFor(model => model.Reason, new { @class = "sts-mod-label required" })
+                            @Html.TextAreaFor(model => model.Reason, new { @class = "sts-mod-textarea" })
+                            @Html.ValidationMessageFor(model => model.Reason, "", new { @class = "sts-mod-val" })
+                        </div>
+                        <div class="sts-mod-form-group">
+                            <label class="sts-mod-label">Assigned Asset List</label>
+                            @Html.TextAreaFor(model => model.AssetList, new { @class = "sts-mod-textarea", @readonly = "readonly" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="obTab2" class="sts-ob-tab-pane">
+                <div class="sts-mod-section accent-amber">
+                    <div class="sts-mod-section-title">
+                        <span class="sts-mod-section-badge">2</span>
+                        <span>Knowledge Transfer &amp; Clearance</span>
+                    </div>
+
+                    <div class="sts-mod-form-group" style="margin-bottom: 14px;">
+                        @Html.LabelFor(model => model.KTDescription, new { @class = "sts-mod-label" })
+                        @Html.TextAreaFor(model => model.KTDescription, new { @class = "sts-mod-textarea", id = "KTDescription", placeholder = "Document knowledge transfer session details..." })
+                        @Html.ValidationMessageFor(model => model.KTDescription, "", new { @class = "sts-mod-val" })
+                    </div>
+
+                    <div class="sts-mod-grid-2">
+                        <div class="sts-mod-form-group">
+                            <label class="sts-mod-label">Asset Clearance Flag</label>
+                            <div class="sts-clearance-toggle">
+                                @Html.CheckBoxFor(model => model.AssetClearance, new { id = "AssetClearance" })
+                                <label for="AssetClearance">Asset Clearance Completed</label>
+                            </div>
+                            <span class="sts-help-text">Checking this records clearance and sends the Exit Feedback email. Physical asset return is managed separately in Asset Inventory.</span>
+                        </div>
+
+                        <div class="sts-mod-form-group">
+                            @Html.LabelFor(model => model.SalaryClearance, new { @class = "sts-mod-label required" })
+                            @Html.EditorFor(model => model.SalaryClearance, new { htmlAttributes = new { @class = "sts-mod-input", id = "SalaryClearance", disabled = "disabled", placeholder = "DD/MM/YYYY" } })
+                            @Html.ValidationMessageFor(model => model.SalaryClearance, "", new { @class = "sts-mod-val" })
+                            <span class="sts-help-text" id="stsSalaryClearanceHint">Enabled only when KT Description is entered and Asset Clearance is checked.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="obTab3" class="sts-ob-tab-pane">
+                <div class="sts-mod-section accent-green">
+                    <div class="sts-mod-section-title">
+                        <span class="sts-mod-section-badge">3</span>
+                        <span>Exit Feedback</span>
+                    </div>
+
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.Feedback, new { @class = "sts-mod-label" })
+                        @Html.TextAreaFor(model => model.Feedback, new { @class = "sts-mod-textarea", style = "min-height: 140px;", placeholder = "No exit feedback submitted yet." })
+                        @Html.ValidationMessageFor(model => model.Feedback, "", new { @class = "sts-mod-val" })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-modal-footer">
+            <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">Cancel</button>
+            <button type="button" id="create-offboarding-dialog-OffboardingEdit" class="sts-mod-btn sts-mod-btn-primary">
+                <i class="fa fa-check"></i> Update Offboarding
+            </button>
+        </div>
+    }
+</div>
+
+<script>
+    function switchOffEditTab(tabId, btn) {
+        $('.sts-ob-tab-btn').removeClass('active');
+        $(btn).addClass('active');
+        $('.sts-ob-tab-pane').removeClass('active');
+        $('#' + tabId).addClass('active');
+    }
+
+    $('#ResignationDate').datetimepicker({ format: 'DD/MM/YYYY' });
+    $('#SalaryClearance').datetimepicker({ format: 'DD/MM/YYYY' });
+
+    $("form").removeData("validator");
+    $("form").removeData("unobtrusiveValidation");
+    $.validator.unobtrusive.parse("form");
+
+    function GetDetailsEMP() {
+        var emp = document.getElementById("EmpID").value;
+        $.post("/Supplier/EMPDetails?emp=" + emp, { @Html.AntiForgeryTokenForAjaxPost() }, function (datanew) {
+            $("#Groupname").val(datanew.Group);
+            $("#ConsultantDetails").val(datanew.clientname);
+            $("#AssetList").val(datanew.Assetdetails);
+        });
+    }
+
+    $(document).ready(function () {
+        function enableSalaryClearance() {
+            var ktDescriptionValue = $('#KTDescription').val() || '';
+            var assetClearanceChecked = $('#AssetClearance').is(':checked');
+            if (ktDescriptionValue.trim() !== '' && assetClearanceChecked) {
+                $('#SalaryClearance').prop('disabled', false);
+                $('#stsSalaryClearanceHint').text('Salary Clearance date is unlocked and ready for entry.');
+            } else {
+                $('#SalaryClearance').prop('disabled', true);
+                $('#stsSalaryClearanceHint').text('Enabled only when KT Description is entered and Asset Clearance is checked.');
+            }
+        }
+
+        enableSalaryClearance();
+        $('#KTDescription, #AssetClearance').on('input change', function () {
+            enableSalaryClearance();
+        });
+    });
+</script>

@@ -1,0 +1,449 @@
+@model Eng360Web.Models.ViewModel.FilterViewModel
+@{
+    Layout = null;
+    var payrolls = (Model != null && Model.eng_payroll != null)
+        ? Model.eng_payroll.Where(p => p.IsActive == 1).ToList()
+        : new List<Eng360Web.Models.ViewModel.PayrollViewModel>();
+
+    var totalRecords = payrolls.Count;
+    var distinctEmployees = payrolls
+        .Where(p => p.EmpID.HasValue && p.EmpID.Value > 0)
+        .Select(p => p.EmpID.Value)
+        .Distinct()
+        .Count();
+
+    Func<string, decimal> toDec = s =>
+    {
+        decimal d;
+        return decimal.TryParse(string.IsNullOrWhiteSpace(s) ? "0" : s, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out d) ? d : 0m;
+    };
+
+    decimal totalNetSalary = 0m;
+    foreach (var p in payrolls)
+    {
+        totalNetSalary += toDec(p.EarningAmount1) + toDec(p.EarningAmount2) + toDec(p.EarningAmount3)
+                        - toDec(p.DeductionAmount1) - toDec(p.DeductionAmount2) - toDec(p.DeductionAmount3)
+                        + toDec(p.ReimbursementAmount1) + toDec(p.ReimbursementAmount2);
+    }
+
+    var periodText = "All Periods";
+    if (!string.IsNullOrWhiteSpace(Model != null ? Model.Yearpayslip : null) && !string.IsNullOrWhiteSpace(Model != null ? Model.Monthpayslip : null))
+    {
+        int yr, mo;
+        if (int.TryParse(Model.Yearpayslip, out yr) && int.TryParse(Model.Monthpayslip, out mo) && mo >= 1 && mo <= 12)
+        {
+            periodText = new DateTime(yr, mo, 1).ToString("MMM yyyy");
+        }
+    }
+    else if (!string.IsNullOrWhiteSpace(Model != null ? Model.Yearpayslip : null))
+    {
+        periodText = "Year " + Model.Yearpayslip;
+    }
+    else if (!string.IsNullOrWhiteSpace(Model != null ? Model.Monthpayslip : null))
+    {
+        int mo;
+        if (int.TryParse(Model.Monthpayslip, out mo) && mo >= 1 && mo <= 12)
+        {
+            periodText = new DateTime(2000, mo, 1).ToString("MMMM");
+        }
+    }
+}
+
+<style>
+    .sts-payrep-wrap {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+        padding: 20px 24px 32px;
+        background: #FFFFFF;
+        min-height: calc(100vh - 64px);
+    }
+    .sts-payrep-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .sts-payrep-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-payrep-title { font-size: 22px; font-weight: 700; color: #00307B; margin: 0; letter-spacing: -0.02em; }
+    .sts-payrep-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EDF3FC; color: #00245F; border: 1px solid #C7D8F4; }
+    .sts-payrep-subtitle { font-size: 13px; color: #64748B; margin: 4px 0 0 0; }
+
+    .sts-payrep-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .sts-payrep-kpi {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+    }
+    .sts-payrep-kpi--blue { border-top: 3px solid #00307B; background: linear-gradient(135deg, #FFFFFF 0%, #EDF3FC 100%); }
+    .sts-payrep-kpi--navy { border-top: 3px solid #00307B; background: linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%); }
+    .sts-payrep-kpi--green { border-top: 3px solid #059669; background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%); }
+    .sts-payrep-kpi--amber { border-top: 3px solid #D97706; background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%); }
+    .sts-payrep-kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748B; margin-bottom: 4px; }
+    .sts-payrep-kpi-value { font-size: 22px; font-weight: 700; color: #0F172A; line-height: 1.2; }
+    .sts-payrep-kpi-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.08); }
+    .sts-payrep-kpi--blue .sts-payrep-kpi-icon { color: #00307B; }
+    .sts-payrep-kpi--navy .sts-payrep-kpi-icon { color: #00307B; }
+    .sts-payrep-kpi--green .sts-payrep-kpi-icon { color: #059669; }
+    .sts-payrep-kpi--amber .sts-payrep-kpi-icon { color: #D97706; }
+
+    .sts-payrep-filter-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+    }
+    .sts-payrep-filter-row { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+    .sts-payrep-filter-col { flex: 1; min-width: 170px; }
+    .sts-payrep-filter-label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .sts-payrep-select {
+        width: 100%;
+        height: 38px;
+        padding: 6px 12px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF !important;
+        outline: none;
+    }
+    .sts-payrep-select:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-payrep-filter-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sts-payrep-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        text-decoration: none !important;
+        white-space: nowrap;
+    }
+    .sts-payrep-btn--primary { background: #00307B; border-color: #00307B; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); }
+    .sts-payrep-btn--primary:hover { background: #00245F; border-color: #00245F; }
+    .sts-payrep-btn--outline { background: #FFFFFF; border-color: #CBD5E1; color: #00307B !important; }
+    .sts-payrep-btn--outline:hover { background: #F8FAFC; border-color: #94A3B8; }
+
+    .sts-export-menu {
+        min-width: 170px;
+        border-radius: 10px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 10px 25px rgba(0, 48, 123, 0.12);
+        padding: 6px;
+        margin-top: 6px;
+        z-index: 1050;
+    }
+    .sts-export-menu > li > a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #0F172A;
+    }
+    .sts-export-menu > li > a:hover { background: #EDF3FC; color: #00245F; }
+
+    .sts-payrep-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        overflow: hidden;
+    }
+    .sts-payrep-table-wrap { padding: 14px 18px 18px; overflow-x: auto; }
+    .sts-payrep-table { width: 100% !important; border-collapse: collapse !important; font-size: 12.5px; margin-bottom: 0; }
+    .sts-payrep-table thead th {
+        background-color: #00307B !important;
+        color: #FFFFFF !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 11px 12px !important;
+        border: none !important;
+        white-space: nowrap;
+    }
+    .sts-payrep-table tbody td {
+        padding: 10px 12px !important;
+        vertical-align: middle !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+        color: #0F172A;
+        white-space: nowrap;
+    }
+    .sts-payrep-table tbody tr:hover { background-color: #F8FAFC !important; }
+
+    .sts-pay-id-link {
+        font-family: Consolas, monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: #00307B !important;
+        background: #EDF3FC;
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid #C7D8F4;
+        cursor: pointer;
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .sts-pay-id-link:hover { background: #E1ECFA; color: #00245F !important; }
+    .sts-pay-net { font-weight: 700; color: #059669; }
+
+    .sts-payrep-table-wrap .dt-buttons { display: none !important; }
+
+    @@media (max-width: 992px) { .sts-payrep-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 576px) { .sts-payrep-kpi-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-payrep-wrap">
+    <div class="sts-payrep-header">
+        <div>
+            <div class="sts-payrep-title-row">
+                <h2 class="sts-payrep-title">Payslip Report</h2>
+                <span class="sts-payrep-pill">@totalRecords Records</span>
+            </div>
+            <p class="sts-payrep-subtitle">View, filter and manage employee payroll statements.</p>
+        </div>
+    </div>
+
+    <div class="sts-payrep-kpi-grid">
+        <div class="sts-payrep-kpi sts-payrep-kpi--blue">
+            <div>
+                <div class="sts-payrep-kpi-label">Total Payslip Records</div>
+                <div class="sts-payrep-kpi-value">@totalRecords</div>
+            </div>
+            <div class="sts-payrep-kpi-icon"><i class="fa fa-file-text-o"></i></div>
+        </div>
+        <div class="sts-payrep-kpi sts-payrep-kpi--navy">
+            <div>
+                <div class="sts-payrep-kpi-label">Selected Payroll Period</div>
+                <div class="sts-payrep-kpi-value">@periodText</div>
+            </div>
+            <div class="sts-payrep-kpi-icon"><i class="fa fa-calendar"></i></div>
+        </div>
+        <div class="sts-payrep-kpi sts-payrep-kpi--green">
+            <div>
+                <div class="sts-payrep-kpi-label">Total Net Salary</div>
+                <div class="sts-payrep-kpi-value">@string.Format("{0:N2}", totalNetSalary)</div>
+            </div>
+            <div class="sts-payrep-kpi-icon"><i class="fa fa-money"></i></div>
+        </div>
+        <div class="sts-payrep-kpi sts-payrep-kpi--amber">
+            <div>
+                <div class="sts-payrep-kpi-label">Employees Included</div>
+                <div class="sts-payrep-kpi-value">@distinctEmployees</div>
+            </div>
+            <div class="sts-payrep-kpi-icon"><i class="fa fa-users"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-payrep-filter-card">
+        @using (Html.BeginForm(null, null, FormMethod.Post, new { role = "form", id = "payslipreport", onsubmit = "return false;" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="sts-payrep-filter-row">
+                <div class="sts-payrep-filter-col">
+                    @Html.Label("Employee Name", htmlAttributes: new { @class = "sts-payrep-filter-label" })
+                    @Html.DropDownList("EmpID", null, htmlAttributes: new { @class = "sts-payrep-select" })
+                </div>
+
+                <div class="sts-payrep-filter-col" style="max-width: 170px;">
+                    @Html.Label("Year", htmlAttributes: new { @class = "sts-payrep-filter-label" })
+                    @Html.DropDownListFor(model => model.Yearpayslip, Enumerable.Range(2022, DateTime.Now.Year - 2022 + 1).Reverse().Select(i => new SelectListItem { Text = i.ToString(), Value = i.ToString() }),
+                    "-Select-", htmlAttributes: new { @class = "sts-payrep-select" })
+                </div>
+
+                <div class="sts-payrep-filter-col" style="max-width: 190px;">
+                    @Html.Label("Month", htmlAttributes: new { @class = "sts-payrep-filter-label" })
+                    @Html.DropDownListFor(m => m.Monthpayslip, new List<SelectListItem>
+                    {
+                        new SelectListItem{Text="January", Value="1"},
+                        new SelectListItem{Text="February", Value="2"},
+                        new SelectListItem{Text="March", Value="3"},
+                        new SelectListItem{Text="April", Value="4"},
+                        new SelectListItem{Text="May", Value="5"},
+                        new SelectListItem{Text="June", Value="6"},
+                        new SelectListItem{Text="July", Value="7"},
+                        new SelectListItem{Text="August", Value="8"},
+                        new SelectListItem{Text="September", Value="9"},
+                        new SelectListItem{Text="October", Value="10"},
+                        new SelectListItem{Text="November", Value="11"},
+                        new SelectListItem{Text="December", Value="12"}
+                    }, "-Select-", htmlAttributes: new { @class = "sts-payrep-select" })
+                </div>
+
+                <div class="sts-payrep-filter-btns">
+                    <button type="button" id="report-payslip-search" class="sts-payrep-btn sts-payrep-btn--primary">
+                        <i class="fa fa-filter"></i> Generate Report
+                    </button>
+                    <div class="dropdown" style="position: relative; display: inline-block;">
+                        <button type="button" class="sts-payrep-btn sts-payrep-btn--outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Export Payslip Report">
+                            <i class="fa fa-download"></i> Export <i class="fa fa-chevron-down" style="font-size: 11px; margin-left: 2px;"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right sts-export-menu">
+                            <li><a href="javascript:void(0)" onclick="triggerPayslipReportExport('copy')"><i class="fa fa-files-o"></i> Copy</a></li>
+                            <li><a href="javascript:void(0)" onclick="triggerPayslipReportExport('excel')"><i class="fa fa-file-excel-o"></i> Download Excel</a></li>
+                            <li><a href="javascript:void(0)" onclick="triggerPayslipReportExport('csv')"><i class="fa fa-file-text-o"></i> Download CSV</a></li>
+                            <li><a href="javascript:void(0)" onclick="triggerPayslipReportExport('pdf')"><i class="fa fa-file-pdf-o"></i> Download PDF</a></li>
+                        </ul>
+                    </div>
+                    <button type="button" class="sts-payrep-btn sts-payrep-btn--outline" onclick="resetPayslipReportFilters();" title="Reset Filters">
+                        <i class="fa fa-refresh"></i> Reset
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="sts-payrep-card">
+        <div class="sts-payrep-table-wrap">
+            <table class="table table-striped table-bordered sts-payrep-table" id="payrolltable">
+                <thead>
+                    <tr>
+                        <th>Payroll ID</th>
+                        <th>Employee Name</th>
+                        <th>Month</th>
+                        <th>Attendence</th>
+                        <th>Net Salary</th>
+                        <th>AL Taken</th>
+                        <th>ML Taken</th>
+                        <th>LOP Days</th>
+                        <th>Earning Amount 1</th>
+                        <th>Earning Amount 2</th>
+                        <th>Earning Amount 3</th>
+                        <th>Deduction Amount 1</th>
+                        <th>Deduction Amount 2</th>
+                        <th>Deduction Amount 3</th>
+                        <th>Deduction YTD 1</th>
+                        <th>Deduction YTD 2</th>
+                        <th>Deduction YTD 3</th>
+                        <th>Reimbursement Amount 1</th>
+                        <th>Reimbursement Amount 2</th>
+                        <th>Reimbursement YTD 1</th>
+                        <th>Reimbursement YTD 2</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in payrolls)
+                    {
+                        DateTime mont = Convert.ToDateTime(item.MonthYear);
+                        var mon = mont.ToString("MMM-yyyy");
+                        var total = toDec(item.EarningAmount1) + toDec(item.EarningAmount2) + toDec(item.EarningAmount3)
+                                  - toDec(item.DeductionAmount1) - toDec(item.DeductionAmount2) - toDec(item.DeductionAmount3)
+                                  + toDec(item.ReimbursementAmount1) + toDec(item.ReimbursementAmount2);
+                        var sym = (item.eng_currency != null && !string.IsNullOrWhiteSpace(item.eng_currency.CurrencySymbol))
+                            ? item.eng_currency.CurrencySymbol + " "
+                            : "";
+                        <tr>
+                            <td>
+                                <a href="javascript:void(0)" class="sts-pay-id-link" onclick="createPayslip(@item.PayrollID)" title="Open Individual Payslip">
+                                    <i class="fa fa-file-text-o"></i> #@item.PayrollID
+                                </a>
+                            </td>
+                            <td>@(item.eng_employee_profile != null ? (item.eng_employee_profile.FirstName + " " + item.eng_employee_profile.LastName) : "-")</td>
+                            <td>@mon</td>
+                            <td>@Html.DisplayFor(modelItem => item.Attendence)</td>
+                            <td class="sts-pay-net">@sym@string.Format("{0:N2}", total)</td>
+                            <td>@Html.DisplayFor(modelItem => item.ALTaken)</td>
+                            <td>@Html.DisplayFor(modelItem => item.MLTaken)</td>
+                            <td>@Html.DisplayFor(modelItem => item.LOPDays)</td>
+                            <td>@Html.DisplayFor(modelItem => item.EarningAmount1)</td>
+                            <td>@Html.DisplayFor(modelItem => item.EarningAmount2)</td>
+                            <td>@Html.DisplayFor(modelItem => item.EarningAmount3)</td>
+                            <td>@Html.DisplayFor(modelItem => item.DeductionAmount1)</td>
+                            <td>@Html.DisplayFor(modelItem => item.DeductionAmount2)</td>
+                            <td>@Html.DisplayFor(modelItem => item.DeductionAmount3)</td>
+                            <td>@Html.DisplayFor(modelItem => item.DeductionYTD1)</td>
+                            <td>@Html.DisplayFor(modelItem => item.DeductionYTD2)</td>
+                            <td>@Html.DisplayFor(modelItem => item.DeductionYTD3)</td>
+                            <td>@Html.DisplayFor(modelItem => item.ReimbursementAmount1)</td>
+                            <td>@Html.DisplayFor(modelItem => item.ReimbursementAmount2)</td>
+                            <td>@Html.DisplayFor(modelItem => item.ReimbursementYTD1)</td>
+                            <td>@Html.DisplayFor(modelItem => item.ReimbursementYTD2)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var stsPayslipReportTable;
+    $(document).ready(function () {
+        if ($.fn.DataTable.isDataTable('#payrolltable')) {
+            $('#payrolltable').DataTable().destroy();
+        }
+
+        stsPayslipReportTable = $('#payrolltable').DataTable({
+            "autoWidth": false,
+            "scrollX": true,
+            "order": [],
+            "language": {
+                "emptyTable": "No payslip records match the selected filters."
+            },
+            dom: 'Bfrtipl',
+            buttons: [
+                {
+                    extend: 'copyHtml5',
+                    text: '<i class="fa fa-files-o"></i> Copy',
+                    titleAttr: 'Copy'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="fa fa-file-excel-o"></i> Excel',
+                    titleAttr: 'Excel'
+                },
+                {
+                    extend: 'csvHtml5',
+                    text: '<i class="fa fa-file-text-o"></i> CSV',
+                    titleAttr: 'CSV'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="fa fa-file-pdf-o"></i> PDF',
+                    titleAttr: 'PDF',
+                    orientation: 'landscape',
+                    pageSize: 'A3'
+                }
+            ]
+        });
+
+        $('.dt-button').removeClass('dt-button');
+    });
+
+    function triggerPayslipReportExport(type) {
+        if (!stsPayslipReportTable) return;
+        stsPayslipReportTable.button('.buttons-' + type).trigger();
+    }
+
+    function resetPayslipReportFilters() {
+        $('#EmpID').val('0');
+        $('#Yearpayslip').val('');
+        $('#Monthpayslip').val('');
+        if (typeof showLoading === 'function') showLoading();
+        $.get("/Supplier/PayslipReport", function (data) {
+            $('#page-wrapper').html(data);
+        }).fail(function (xhr) {
+            if (typeof alertDialog === 'function') { alertDialog("Failed to reset Payslip Report (HTTP " + xhr.status + ")."); }
+        }).always(function () { if (typeof hideLoading === 'function') hideLoading(); });
+    }
+</script>

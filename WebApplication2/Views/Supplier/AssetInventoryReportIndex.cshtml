@@ -1,0 +1,407 @@
+@model Eng360Web.Models.ViewModel.FilterViewModel
+@{
+    Layout = null;
+    var reportItems = Model != null && Model.eng_asset != null
+        ? Model.eng_asset.ToList()
+        : new List<Eng360Web.Models.ViewModel.AssetInventoryViewModel>();
+    var totalRecords = reportItems.Count;
+    var assignedCount = reportItems.Count(a => a.EmpID != 0 && a.Stock == false);
+    var inStockCount = reportItems.Count(a => a.Stock == true && a.EmpID == 0);
+    var hasGrandTotal = ViewBag.GrandTotal != null;
+    var grandTotalText = hasGrandTotal ? string.Format("{0:N0}", ViewBag.GrandTotal) : "Generate Report";
+}
+
+<style>
+    .sts-rep-wrap {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+        padding: 20px 24px 32px;
+        background: #FFFFFF;
+        min-height: calc(100vh - 64px);
+    }
+    .sts-rep-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .sts-rep-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-rep-title { font-size: 22px; font-weight: 700; color: #00307B; margin: 0; letter-spacing: -0.02em; }
+    .sts-rep-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EDF3FC; color: #00245F; border: 1px solid #C7D8F4; }
+    .sts-rep-subtitle { font-size: 13px; color: #64748B; margin: 4px 0 0 0; }
+
+    .sts-rep-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        text-decoration: none !important;
+        white-space: nowrap;
+    }
+    .sts-rep-btn--primary { background: #00307B; border-color: #00307B; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); }
+    .sts-rep-btn--primary:hover { background: #00245F; border-color: #00245F; }
+    .sts-rep-btn--outline { background: #FFFFFF; border-color: #CBD5E1; color: #00307B !important; }
+    .sts-rep-btn--outline:hover { background: #F8FAFC; border-color: #94A3B8; }
+
+    .sts-rep-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .sts-rep-kpi {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+    }
+    .sts-rep-kpi--navy { border-top: 3px solid #00307B; background: linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%); }
+    .sts-rep-kpi--blue { border-top: 3px solid #00307B; background: linear-gradient(135deg, #FFFFFF 0%, #EDF3FC 100%); }
+    .sts-rep-kpi--green { border-top: 3px solid #059669; background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%); }
+    .sts-rep-kpi--amber { border-top: 3px solid #D97706; background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%); }
+    .sts-rep-kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748B; margin-bottom: 4px; }
+    .sts-rep-kpi-value { font-size: 22px; font-weight: 700; color: #0F172A; line-height: 1.2; }
+    .sts-rep-kpi-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.08); }
+    .sts-rep-kpi--navy .sts-rep-kpi-icon { color: #00307B; }
+    .sts-rep-kpi--blue .sts-rep-kpi-icon { color: #00307B; }
+    .sts-rep-kpi--green .sts-rep-kpi-icon { color: #059669; }
+    .sts-rep-kpi--amber .sts-rep-kpi-icon { color: #D97706; }
+
+    .sts-rep-filter-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+    }
+    .sts-rep-filter-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+    .sts-rep-filter-col { flex: 1; min-width: 180px; }
+    .sts-rep-filter-label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .sts-rep-select {
+        width: 100%;
+        height: 38px;
+        padding: 6px 12px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF !important;
+        outline: none;
+    }
+    .sts-rep-select:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-rep-check-box {
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 14px;
+        border-radius: 8px;
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+    }
+    .sts-rep-check-box input[type="checkbox"] { width: 16px; height: 16px; accent-color: #D97706; cursor: pointer; margin: 0; }
+    .sts-rep-check-box label { margin: 0; font-size: 13px; font-weight: 600; color: #92400E; cursor: pointer; }
+    .sts-rep-filter-btns { display: flex; align-items: center; gap: 8px; }
+
+    .sts-rep-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        overflow: hidden;
+    }
+    .sts-split-btn { display: inline-flex; align-items: stretch; position: relative; }
+    .sts-split-main { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; border-right: 1px solid rgba(255, 255, 255, 0.25) !important; }
+    .sts-split-toggle { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; padding: 0 11px !important; }
+    .sts-export-menu {
+        min-width: 170px;
+        border-radius: 10px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 10px 25px rgba(0, 48, 123, 0.12);
+        padding: 6px;
+        margin-top: 6px;
+        z-index: 1050;
+    }
+    .sts-export-menu > li > a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #0F172A;
+    }
+    .sts-export-menu > li > a:hover { background: #EDF3FC; color: #00245F; }
+
+    .sts-rep-table-wrap { padding: 14px 18px 18px; overflow-x: auto; }
+    .sts-rep-table { width: 100% !important; border-collapse: collapse !important; font-size: 12.5px; margin-bottom: 0; }
+    .sts-rep-table thead th {
+        background-color: #00307B !important;
+        color: #FFFFFF !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 11px 12px !important;
+        border: none !important;
+        white-space: nowrap;
+    }
+    .sts-rep-table tbody td {
+        padding: 10px 12px !important;
+        vertical-align: middle !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+        color: #0F172A;
+    }
+    .sts-rep-table tbody tr:hover { background-color: #F8FAFC !important; }
+
+    .sts-rep-code { font-family: Consolas, monospace; font-size: 11.5px; font-weight: 700; color: #00307B; background: #F1F5F9; padding: 3px 7px; border-radius: 6px; border: 1px solid #E2E8F0; white-space: nowrap; }
+    .sts-rep-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .sts-rep-badge--stock { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+    .sts-rep-badge--assigned { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+
+    /* Hide DataTables built-in button bar (triggered via Export dropdown) */
+    .sts-rep-table-wrap .dt-buttons { display: none !important; }
+
+    @@media (max-width: 992px) { .sts-rep-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 576px) { .sts-rep-kpi-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-rep-wrap">
+    <div class="sts-rep-header">
+        <div>
+            <div class="sts-rep-title-row">
+                <h2 class="sts-rep-title">Asset Inventory Report</h2>
+                <span class="sts-rep-pill">@totalRecords Assets</span>
+            </div>
+            <p class="sts-rep-subtitle">Review, filter and export your organization's asset records.</p>
+        </div>
+    </div>
+
+    <div class="sts-rep-kpi-grid">
+        <div class="sts-rep-kpi sts-rep-kpi--navy">
+            <div>
+                <div class="sts-rep-kpi-label">Total Asset Purchase Value</div>
+                <div class="sts-rep-kpi-value">@grandTotalText</div>
+            </div>
+            <div class="sts-rep-kpi-icon"><i class="fa fa-money"></i></div>
+        </div>
+        <div class="sts-rep-kpi sts-rep-kpi--blue">
+            <div>
+                <div class="sts-rep-kpi-label">Report Records</div>
+                <div class="sts-rep-kpi-value">@totalRecords</div>
+            </div>
+            <div class="sts-rep-kpi-icon"><i class="fa fa-list-alt"></i></div>
+        </div>
+        <div class="sts-rep-kpi sts-rep-kpi--green">
+            <div>
+                <div class="sts-rep-kpi-label">Assigned</div>
+                <div class="sts-rep-kpi-value">@assignedCount</div>
+            </div>
+            <div class="sts-rep-kpi-icon"><i class="fa fa-user"></i></div>
+        </div>
+        <div class="sts-rep-kpi sts-rep-kpi--amber">
+            <div>
+                <div class="sts-rep-kpi-label">In-Stock</div>
+                <div class="sts-rep-kpi-value">@inStockCount</div>
+            </div>
+            <div class="sts-rep-kpi-icon"><i class="fa fa-archive"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-rep-filter-card">
+        @using (Html.BeginForm(null, null, FormMethod.Post, new { role = "form", id = "assetreport", onsubmit = "return false;" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="sts-rep-filter-row">
+                <div class="sts-rep-filter-col">
+                    @Html.LabelFor(model => model.AssetType, "Asset Type", htmlAttributes: new { @class = "sts-rep-filter-label" })
+                    @Html.DropDownListFor(m => m.AssetType, new List<SelectListItem>
+                    {
+                        new SelectListItem { Text = "Laptop", Value = "Laptop" },
+                        new SelectListItem { Text = "Mouse", Value = "Mouse" },
+                        new SelectListItem { Text = "Pendrive", Value = "Pendrive" },
+                        new SelectListItem { Text = "Printer", Value = "Printer" },
+                        new SelectListItem { Text = "S/W", Value = "S/W" },
+                        new SelectListItem { Text = "Mobile", Value = "Mobile" }
+                    }, "-Select-", htmlAttributes: new { @class = "sts-rep-select" })
+                </div>
+
+                <div class="sts-rep-filter-col">
+                    @Html.LabelFor(model => model.Asset_filter, "Country", htmlAttributes: new { @class = "sts-rep-filter-label" })
+                    @Html.DropDownListFor(m => m.Asset_filter, new List<SelectListItem>
+                    {
+                        new SelectListItem { Text = "INDIA", Value = "INDIA" },
+                        new SelectListItem { Text = "SINGAPORE", Value = "SINGAPORE" },
+                        new SelectListItem { Text = "UNITED KINGDOM", Value = "UNITED KINGDOM" },
+                        new SelectListItem { Text = "UNITED ARAB EMIRATES", Value = "UNITED ARAB EMIRATES" }
+                    }, "-Select-", htmlAttributes: new { @class = "sts-rep-select" })
+                </div>
+
+                <div>
+                    <div class="sts-rep-check-box">
+                        @Html.CheckBoxFor(model => model.Instock)
+                        <label for="Instock">In-Stock Only</label>
+                    </div>
+                </div>
+
+                <div class="sts-rep-filter-btns">
+                    <button type="button" id="report-assetreport-search" class="sts-rep-btn sts-rep-btn--primary">
+                        <i class="fa fa-filter"></i> Generate Report
+                    </button>
+                    <div class="dropdown" style="position: relative; display: inline-block;">
+                        <button type="button" class="sts-rep-btn sts-rep-btn--outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Export Report">
+                            <i class="fa fa-download"></i> Export <i class="fa fa-chevron-down" style="font-size: 11px; margin-left: 2px;"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right sts-export-menu">
+                            <li><a href="javascript:void(0)" onclick="triggerAssetReportExport('copy')"><i class="fa fa-files-o"></i> Copy</a></li>
+                            <li><a href="javascript:void(0)" onclick="triggerAssetReportExport('excel')"><i class="fa fa-file-excel-o"></i> Download Excel</a></li>
+                            <li><a href="javascript:void(0)" onclick="triggerAssetReportExport('csv')"><i class="fa fa-file-text-o"></i> Download CSV</a></li>
+                            <li><a href="javascript:void(0)" onclick="triggerAssetReportExport('pdf')"><i class="fa fa-file-pdf-o"></i> Download PDF</a></li>
+                        </ul>
+                    </div>
+                    <button type="button" id="stsReportResetBtn" class="sts-rep-btn sts-rep-btn--outline" onclick="resetAssetReportFilters();" title="Reset Filters">
+                        <i class="fa fa-refresh"></i> Reset
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="sts-rep-card">
+        <div class="sts-rep-table-wrap">
+            <table class="table table-striped table-bordered sts-rep-table" id="assetTable">
+                <thead>
+                    <tr>
+                        <th>Country</th>
+                        <th>Asset Code</th>
+                        <th>Date of Purchase</th>
+                        <th>Currency</th>
+                        <th>Cost of Purchase</th>
+                        <th>Asset Type</th>
+                        <th>Asset Details</th>
+                        <th>Serial Number</th>
+                        <th>User Name</th>
+                        <th>Description</th>
+                        <th>Note</th>
+                        <th>Supplier Name</th>
+                        <th>Supplier Address</th>
+                        <th>Supplier Mobile</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in reportItems)
+                    {
+                        <tr>
+                            <td>@(string.IsNullOrWhiteSpace(item.Country) ? "-" : item.Country)</td>
+                            <td><span class="sts-rep-code">@item.AssetCode</span></td>
+                            <td>
+                                @if (item.DateOfPurchase != null)
+                                {
+                                    @DateTime.Parse(item.DateOfPurchase.ToString()).ToString("dd/MM/yyyy")
+                                }
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(item.CurrencySymbol) ? "-" : item.CurrencySymbol)</td>
+                            <td>@Html.DisplayFor(modelItem => item.CostOfPurchase)</td>
+                            <td>@Html.DisplayFor(modelItem => item.AssetType)</td>
+                            <td>@Html.DisplayFor(modelItem => item.AssetDetails)</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.SerialNumber) ? "-" : item.SerialNumber)</td>
+                            <td>
+                                @if (item.EmpID != 0 && item.Stock == false)
+                                {
+                                    <span class="sts-rep-badge sts-rep-badge--assigned">
+                                        <i class="fa fa-user"></i> @Html.DisplayFor(modelItem => item.EmpName)
+                                    </span>
+                                }
+                                else if (item.Stock == true && item.EmpID == 0)
+                                {
+                                    <span class="sts-rep-badge sts-rep-badge--stock">
+                                        <i class="fa fa-archive"></i> In-Stock
+                                    </span>
+                                }
+                            </td>
+                            <td>@Html.DisplayFor(modelItem => item.Description)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Note)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Supplier_Name)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Sup_Address)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Sup_mobilenumber)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var stsAssetReportTable;
+    $(document).ready(function () {
+        if ($.fn.DataTable.isDataTable('#assetTable')) {
+            $('#assetTable').DataTable().destroy();
+        }
+
+        stsAssetReportTable = $('#assetTable').DataTable({
+            "autoWidth": false,
+            "order": [],
+            "language": {
+                "emptyTable": "No asset records match the selected filters."
+            },
+            dom: 'Bfrtipl',
+            buttons: [
+                {
+                    extend: 'copyHtml5',
+                    text: '<i class="fa fa-files-o"></i> Copy',
+                    titleAttr: 'Copy'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="fa fa-file-excel-o"></i> Excel',
+                    titleAttr: 'Excel'
+                },
+                {
+                    extend: 'csvHtml5',
+                    text: '<i class="fa fa-file-text-o"></i> CSV',
+                    titleAttr: 'CSV'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="fa fa-file-pdf-o"></i> PDF',
+                    titleAttr: 'PDF'
+                }
+            ]
+        });
+
+        $('.dt-button').removeClass('dt-button');
+    });
+
+    function triggerAssetReportExport(type) {
+        if (!stsAssetReportTable) return;
+        stsAssetReportTable.button('.buttons-' + type).trigger();
+    }
+
+    function resetAssetReportFilters() {
+        $('#AssetType').val('');
+        $('#Asset_filter').val('');
+        $('#Instock').prop('checked', false);
+        $.get("/Supplier/AssetInventoryReportIndex", function (data) {
+            $('#page-wrapper').html(data);
+        }).fail(function (xhr) {
+            if (typeof alertDialog === 'function') { alertDialog("Failed to reset Asset Report (HTTP " + xhr.status + ")."); }
+        }).always(function () { if (typeof hideLoading === 'function') hideLoading(); });
+    }
+</script>

@@ -1,0 +1,267 @@
+@model Eng360Web.Models.ViewModel.LeaveMasViewModel
+
+
+
+@{
+    Layout = null;
+}
+
+
+
+<style>
+    .required::after { content: "*"; font-weight: bold; color: #DC5252; margin-left: 3px; }
+    .sts-lmodal-wrap { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .sts-lmodal-head {
+        background: linear-gradient(135deg, #00307B 0%, #00307B 100%);
+        color: #FFFFFF; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between;
+        border-radius: 10px 10px 0 0;
+    }
+    .sts-lmodal-title { margin: 0; font-size: 17px; font-weight: 700; color: #FFFFFF; }
+    .sts-lmodal-sub { margin: 2px 0 0; font-size: 12px; color: #CBD5E1; }
+    .sts-lmodal-close {
+        background: rgba(255,255,255,0.14); border: none; color: #FFFFFF;
+        width: 30px; height: 30px; border-radius: 8px; font-size: 18px; line-height: 1;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .sts-lmodal-close:hover { background: rgba(255,255,255,0.25); }
+    .sts-lmodal-body { padding: 20px 22px; background: #FFFFFF; }
+    .sts-lmodal-sec-title {
+        font-size: 12px; font-weight: 700; color: #00307B; text-transform: uppercase;
+        letter-spacing: 0.04em; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #E2E8F0;
+    }
+    .sts-lmodal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-bottom: 16px; }
+    .sts-lmodal-full { grid-column: 1 / -1; }
+    .sts-lmodal-field label.control-label {
+        display: block; font-size: 12px; font-weight: 600; color: #0F172A; margin-bottom: 6px;
+    }
+    .sts-lmodal-field .form-control {
+        height: 38px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 13px;
+        color: #0F172A; box-shadow: none; width: 100%;
+    }
+    .sts-lmodal-field .form-control:focus {
+        border-color: #00307B; box-shadow: 0 0 0 3px #EDF3FC;
+    }
+    .sts-lmodal-radio-group {
+        display: flex; align-items: center; gap: 18px; padding: 8px 12px;
+        background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; height: 38px;
+    }
+    .sts-lmodal-radio-group label { margin: 0; font-weight: 500; font-size: 13px; color: #0F172A; cursor: pointer; }
+    .sts-lmodal-summary {
+        background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 16px;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+    }
+    .sts-lmodal-sum-lbl { font-size: 11px; font-weight: 600; color: #64748B; text-transform: uppercase; }
+    .sts-lmodal-sum-val { font-size: 13.5px; font-weight: 700; color: #00307B; margin-top: 2px; }
+    .sts-lmodal-footer {
+        padding: 14px 22px; background: #F8FAFC; border-top: 1px solid #E2E8F0;
+        display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+        border-radius: 0 0 10px 10px;
+    }
+    .sts-lmodal-btn-cancel {
+        padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+        background: #FFFFFF; color: #475569; border: 1px solid #CBD5E1; cursor: pointer;
+    }
+    .sts-lmodal-btn-cancel:hover { background: #F1F5F9; }
+    .sts-lmodal-btn-save {
+        padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #FFFFFF; border: none; cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25);
+    }
+    .sts-lmodal-btn-save:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); }
+</style>
+
+<script src="~/Scripts/moment.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.js"></script>
+<link href="~/Content/bootstrap-datetimepicker.css" rel="stylesheet" />
+
+<div class="sts-lmodal-wrap inner-page--container">
+    <div class="sts-lmodal-head">
+        <div>
+            <h4 class="sts-lmodal-title"><i class="fa fa-calendar-plus-o" style="margin-right:8px;"></i>Apply for Leave</h4>
+            <p class="sts-lmodal-sub">Submit a new leave request for manager approval</p>
+        </div>
+        <button type="button" class="sts-lmodal-close" data-dismiss="modal" aria-hidden="true">&times;</button>
+    </div>
+
+    @using (Html.BeginForm("LeaveMasCreate", "Supplier", FormMethod.Post, new { role = "form", id = "leaveMasForm" }))
+    {
+        <div class="sts-lmodal-body">
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <div class="sts-lmodal-sec-title">1. Leave Information</div>
+            <div class="sts-lmodal-grid">
+                <div class="sts-lmodal-field sts-lmodal-full">
+                    @Html.LabelFor(model => model.LeaveId, "Leave Type", htmlAttributes: new { @class = "control-label required" })
+                    <div>
+                        @Html.DropDownList("LeaveId", null, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.LeaveId, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="sts-lmodal-field">
+                    @Html.LabelFor(model => model.FromDate, htmlAttributes: new { @class = "control-label required" })
+                    <div>
+                        @Html.EditorFor(model => model.FromDate, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.FromDate, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="sts-lmodal-field">
+                    @Html.LabelFor(model => model.ToDate, htmlAttributes: new { @class = "control-label required" })
+                    <div>
+                        @Html.EditorFor(model => model.ToDate, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.ToDate, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div id="hidden" class="sts-lmodal-full" style="display:none;">
+                    <div class="sts-lmodal-grid" style="margin-bottom:0;">
+                        <div class="sts-lmodal-field">
+                            @Html.LabelFor(model => model.HalfDay, htmlAttributes: new { @class = "control-label" })
+                            <div class="sts-lmodal-radio-group">
+                                <label>@Html.RadioButtonFor(model => model.HalfDay, true, new { @id = "halfDayYes" }) Yes</label>
+                                <label>@Html.RadioButtonFor(model => model.HalfDay, false, new { @id = "halfDayNo" }) No</label>
+                            </div>
+                        </div>
+                        <div class="sts-lmodal-field">
+                            @Html.LabelFor(model => model.Meridiem, htmlAttributes: new { @class = "control-label required" })
+                            <div>
+                                @Html.DropDownListFor(m => m.Meridiem, new List<SelectListItem>
+                                {
+                                    new SelectListItem{Text="AM", Value="AM"},
+                                    new SelectListItem{Text="PM", Value="PM"}
+                                }, "-Select-", htmlAttributes: new { @class = "form-control", @id = "meridiemDropdown" })
+                            </div>
+                            @Html.ValidationMessageFor(model => model.Meridiem, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sts-lmodal-sec-title">2. Leave Details</div>
+            <div class="sts-lmodal-grid">
+                <div class="sts-lmodal-field sts-lmodal-full">
+                    @Html.LabelFor(model => model.LeaveReason, htmlAttributes: new { @class = "control-label required" })
+                    <div>
+                        @Html.EditorFor(model => model.LeaveReason, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.LeaveReason, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="sts-lmodal-sec-title">3. Application Summary</div>
+            <div class="sts-lmodal-summary">
+                <div>
+                    <div class="sts-lmodal-sum-lbl">Leave Type</div>
+                    <div class="sts-lmodal-sum-val" id="stsLmSumType">-</div>
+                </div>
+                <div>
+                    <div class="sts-lmodal-sum-lbl">Period</div>
+                    <div class="sts-lmodal-sum-val" id="stsLmSumPeriod">-</div>
+                </div>
+                <div>
+                    <div class="sts-lmodal-sum-lbl">Est. Duration</div>
+                    <div class="sts-lmodal-sum-val" id="stsLmSumDays">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-lmodal-footer">
+            <button type="button" class="sts-lmodal-btn-cancel" data-dismiss="modal" aria-hidden="true">Cancel</button>
+            <button type="button" id="create-leavemas-dialog-save" class="sts-lmodal-btn-save">Submit Leave Request</button>
+        </div>
+    }
+</div>
+
+
+
+<script>
+
+    $(document).ready(function () {
+
+        $('#FromDate').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#ToDate').datetimepicker({ format: 'DD/MM/YYYY' });
+
+        const halfDayYes = document.getElementById("halfDayYes");
+        const halfDayNo = document.getElementById("halfDayNo");
+        const meridiemDropdown = document.getElementById("meridiemDropdown");
+        const hiddenSection = document.getElementById("hidden");
+
+        function toggleDropdown() {
+            if (halfDayNo.checked) {
+                meridiemDropdown.disabled = true;
+                meridiemDropdown.value = ""; // Optionally clear the dropdown selection
+            } else {
+                meridiemDropdown.disabled = false;
+            }
+        }
+
+        // Attach event listeners
+        halfDayYes.addEventListener("change", toggleDropdown);
+        halfDayNo.addEventListener("change", toggleDropdown);
+
+        // Initialize the state on page load
+        toggleDropdown();
+
+        function toggleHiddenSection() {
+            var date1 = document.getElementById("FromDate").value;
+            var date2 = document.getElementById("ToDate").value;
+
+            if (date1 === date2 && date1 !== "" && date2 !== "") {
+                hiddenSection.style.display = "block";
+            } else {
+                hiddenSection.style.display = "none";
+            }
+        }
+
+        // Attach event listeners to date pickers
+        $("#ToDate").on('dp.change', toggleHiddenSection);
+        $("#FromDate").on('dp.change', toggleHiddenSection);
+
+        // Initialize the hidden section on page load
+        toggleHiddenSection();
+
+        function updateLeaveSummary() {
+            var $lt = $("#LeaveId option:selected");
+            var ltText = ($lt.val() && $lt.val() !== "0") ? $lt.text() : "-";
+            var f = $("#FromDate").val() || "";
+            var t = $("#ToDate").val() || "";
+            $("#stsLmSumType").text(ltText);
+            if (f && t) {
+                $("#stsLmSumPeriod").text(f === t ? f : (f + " → " + t));
+                var m1 = moment(f, "DD/MM/YYYY", true);
+                var m2 = moment(t, "DD/MM/YYYY", true);
+                if (m1.isValid() && m2.isValid()) {
+                    var diff = m2.diff(m1, "days") + 1;
+                    if (diff < 1) {
+                        $("#stsLmSumDays").text("Invalid range");
+                    } else if (diff === 1 && halfDayYes && halfDayYes.checked) {
+                        $("#stsLmSumDays").text("0.5 Day");
+                    } else {
+                        $("#stsLmSumDays").text(diff + (diff === 1 ? " Day" : " Days"));
+                    }
+                } else {
+                    $("#stsLmSumDays").text("-");
+                }
+            } else {
+                $("#stsLmSumPeriod").text("-");
+                $("#stsLmSumDays").text("-");
+            }
+        }
+
+        $("#LeaveId").on("change", updateLeaveSummary);
+        $("#FromDate, #ToDate").on("dp.change change", updateLeaveSummary);
+        if (halfDayYes) halfDayYes.addEventListener("change", updateLeaveSummary);
+        if (halfDayNo) halfDayNo.addEventListener("change", updateLeaveSummary);
+        updateLeaveSummary();
+
+        $("form").removeData("validator");
+        $("form").removeData("unobtrusiveValidation");
+        $.validator.unobtrusive.parse("form");
+    });
+
+ 
+
+</script>

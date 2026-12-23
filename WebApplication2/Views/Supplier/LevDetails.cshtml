@@ -1,0 +1,307 @@
+@model Eng360Web.Models.ViewModel.LeaveSettingViewModel
+
+@{
+    Layout = null;
+    var leaveCode = string.IsNullOrWhiteSpace(Model.LeaveCode) ? "-" : Model.LeaveCode;
+    var leaveName = string.IsNullOrWhiteSpace(Model.LeaveName) ? "-" : Model.LeaveName;
+    var daysValue = Model.Days.ToString();
+    var leaveDesc = (string.IsNullOrWhiteSpace(Model.LeaveDescription) || string.Equals(Model.LeaveDescription.Trim(), "NULL", StringComparison.OrdinalIgnoreCase)) ? "-" : Model.LeaveDescription;
+    var remarks = (string.IsNullOrWhiteSpace(Model.Remarks) || string.Equals(Model.Remarks.Trim(), "NULL", StringComparison.OrdinalIgnoreCase)) ? "-" : Model.Remarks;
+    var createdBy = (Model.eng_employee_profile != null && !string.IsNullOrWhiteSpace(Model.eng_employee_profile.FullName)) ? Model.eng_employee_profile.FullName : "-";
+    var createdDate = (Model.CreatedDate.HasValue && Model.CreatedDate.Value.Year > 1900) ? Model.CreatedDate.Value.ToString("dd MMM yyyy, hh:mm tt") : "-";
+    var updatedBy = (Model.eng_employee_profile1 != null && !string.IsNullOrWhiteSpace(Model.eng_employee_profile1.FullName)) ? Model.eng_employee_profile1.FullName : "-";
+    var updatedDate = (Model.UpdatedDate.HasValue && Model.UpdatedDate.Value.Year > 1900) ? Model.UpdatedDate.Value.ToString("dd MMM yyyy, hh:mm tt") : "-";
+}
+
+<style>
+    .sts-mod-modal {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #1e293b;
+        background: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .sts-mod-modal-header {
+        background: linear-gradient(135deg, #00307B 0%, #00307B 100%);
+        color: #ffffff;
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .sts-mod-modal-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sts-mod-modal-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .sts-mod-modal-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: #ffffff;
+    }
+
+    .sts-mod-modal-sub {
+        margin: 2px 0 0;
+        font-size: 12.5px;
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    .sts-mod-modal-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s ease;
+        flex-shrink: 0;
+    }
+
+    .sts-mod-modal-close:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    .sts-mod-modal-body {
+        padding: 20px 24px;
+        background: #f8fafc;
+    }
+
+    .sts-mod-section {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+
+    .sts-mod-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .sts-mod-section.accent-teal { border-top: 3px solid #0d9488; }
+    .sts-mod-section.accent-indigo { border-top: 3px solid #4f46e5; }
+    .sts-mod-section.accent-blue { border-top: 3px solid #00307B; }
+
+    .sts-mod-section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #00307B;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .sts-mod-section-badge {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .accent-teal .sts-mod-section-badge { background: #f0fdfa; color: #0d9488; }
+    .accent-indigo .sts-mod-section-badge { background: #eef2ff; color: #4f46e5; }
+    .accent-blue .sts-mod-section-badge { background: #EDF3FC; color: #00307B; }
+
+    .sts-mod-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .sts-mod-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .sts-mod-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 0;
+    }
+
+    .sts-mod-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #334155;
+        margin: 0;
+    }
+
+    .sts-mod-input-ro {
+        width: 100%;
+        height: 38px;
+        padding: 7px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #1e293b;
+        background: #f8fafc;
+        outline: none;
+        cursor: default;
+    }
+
+    .sts-mod-modal-footer {
+        padding: 14px 24px;
+        background: #ffffff;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .sts-mod-btn {
+        height: 38px;
+        padding: 0 18px;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.15s ease;
+    }
+
+    .sts-mod-btn-cancel {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        color: #475569;
+    }
+
+    .sts-mod-btn-cancel:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+
+    @@media (max-width: 640px) {
+        .sts-mod-grid-2,
+        .sts-mod-grid-3 { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon">
+                <i class="fa fa-eye"></i>
+            </div>
+            <div>
+                <h4 class="sts-mod-modal-title">View Leave Details</h4>
+                <p class="sts-mod-modal-sub">Read-only leave type configuration and audit details</p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sts-mod-modal-body">
+        <div class="sts-mod-section accent-teal">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">A</span>
+                <span>Leave Information</span>
+            </div>
+            <div class="sts-mod-grid-3">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Leave Code</label>
+                    <input type="text" class="sts-mod-input-ro" value="@leaveCode" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Leave Name</label>
+                    <input type="text" class="sts-mod-input-ro" value="@leaveName" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Days</label>
+                    <input type="text" class="sts-mod-input-ro" value="@daysValue" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-indigo">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">B</span>
+                <span>Additional Information</span>
+            </div>
+            <div class="sts-mod-grid-2">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Leave Description</label>
+                    <input type="text" class="sts-mod-input-ro" value="@leaveDesc" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Remarks</label>
+                    <input type="text" class="sts-mod-input-ro" value="@remarks" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-blue">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">C</span>
+                <span>Audit Information</span>
+            </div>
+            <div class="sts-mod-grid-2">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Created By</label>
+                    <input type="text" class="sts-mod-input-ro" value="@createdBy" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Created Date</label>
+                    <input type="text" class="sts-mod-input-ro" value="@createdDate" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Updated By</label>
+                    <input type="text" class="sts-mod-input-ro" value="@updatedBy" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Updated Date</label>
+                    <input type="text" class="sts-mod-input-ro" value="@updatedDate" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sts-mod-modal-footer">
+        <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">Close</button>
+    </div>
+</div>

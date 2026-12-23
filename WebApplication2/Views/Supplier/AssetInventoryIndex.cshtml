@@ -1,0 +1,558 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.AssetInventoryViewModel>
+@{
+    Layout = null;
+    var assets = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.AssetInventoryViewModel>();
+    var totalAssets = assets.Count;
+    var assignedAssets = assets.Count(a => a.EmpID != 0 && a.Stock == false);
+    var inStockAssets = assets.Count(a => a.Stock == true && a.EmpID == 0);
+    var distinctTypes = assets
+        .Where(a => !string.IsNullOrWhiteSpace(a.AssetType))
+        .Select(a => a.AssetType.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Count();
+}
+
+<style>
+    .sts-asset-wrap {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+        padding: 20px 24px 32px;
+        background: #FFFFFF;
+        min-height: calc(100vh - 64px);
+    }
+    .sts-asset-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #64748B;
+        margin-bottom: 6px;
+    }
+    .sts-asset-breadcrumb a {
+        color: #00307B;
+        text-decoration: none;
+        font-weight: 500;
+        cursor: pointer;
+    }
+    .sts-asset-breadcrumb a:hover { text-decoration: underline; }
+    .sts-asset-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .sts-asset-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .sts-asset-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #00307B;
+        margin: 0;
+        letter-spacing: -0.02em;
+    }
+    .sts-asset-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #EDF3FC;
+        color: #00245F;
+        border: 1px solid #C7D8F4;
+    }
+    .sts-asset-subtitle {
+        font-size: 13px;
+        color: #64748B;
+        margin: 4px 0 0 0;
+    }
+    .sts-asset-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .sts-asset-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        text-decoration: none !important;
+        white-space: nowrap;
+    }
+    .sts-asset-btn--primary {
+        background: #00307B;
+        border-color: #00307B;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25);
+    }
+    .sts-asset-btn--primary:hover { background: #00245F; border-color: #00245F; }
+    .sts-asset-btn--outline {
+        background: #FFFFFF;
+        border-color: #E2E8F0;
+        color: #00307B !important;
+    }
+    .sts-asset-btn--outline:hover { background: #F8FAFC; border-color: #CBD5E1; }
+
+    .sts-asset-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .sts-asset-kpi {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sts-asset-kpi:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 48, 123, 0.08);
+    }
+    .sts-asset-kpi--blue { border-top: 3px solid #00307B; background: linear-gradient(135deg, #FFFFFF 0%, #EDF3FC 100%); }
+    .sts-asset-kpi--green { border-top: 3px solid #059669; background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%); }
+    .sts-asset-kpi--amber { border-top: 3px solid #D97706; background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%); }
+    .sts-asset-kpi--violet { border-top: 3px solid #6D28D9; background: linear-gradient(135deg, #FFFFFF 0%, #F5F3FF 100%); }
+    .sts-asset-kpi-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748B;
+        margin-bottom: 4px;
+    }
+    .sts-asset-kpi-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: #0F172A;
+        line-height: 1.1;
+    }
+    .sts-asset-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        background: #FFFFFF;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.08);
+    }
+    .sts-asset-kpi--blue .sts-asset-kpi-icon { color: #00307B; }
+    .sts-asset-kpi--green .sts-asset-kpi-icon { color: #059669; }
+    .sts-asset-kpi--amber .sts-asset-kpi-icon { color: #D97706; }
+    .sts-asset-kpi--violet .sts-asset-kpi-icon { color: #6D28D9; }
+
+    .sts-asset-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        overflow: hidden;
+    }
+    .sts-asset-toolbar {
+        padding: 14px 18px;
+        border-bottom: 1px solid #E2E8F0;
+        background: #F8FAFC;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .sts-asset-toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: nowrap;
+        flex: 1;
+    }
+    .sts-asset-search-box {
+        position: relative;
+        min-width: 240px;
+        max-width: 380px;
+        flex: 1;
+    }
+    .sts-asset-search-box i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748B;
+        font-size: 13px;
+    }
+    .sts-asset-search-input {
+        width: 100% !important;
+        height: 36px;
+        padding: 6px 12px 6px 34px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF;
+        outline: none;
+    }
+    .sts-asset-search-input:focus {
+        border-color: #00307B;
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+    .sts-asset-filter-select {
+        width: 180px !important;
+        flex: 0 0 180px !important;
+        display: inline-block !important;
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF !important;
+        outline: none;
+        cursor: pointer;
+    }
+    .sts-asset-filter-select:focus {
+        border-color: #00307B;
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+    .sts-asset-toolbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .sts-asset-table-wrap { padding: 14px 18px 18px; overflow-x: auto; }
+    .sts-asset-table { width: 100% !important; border-collapse: collapse !important; font-size: 13px; margin-bottom: 0; }
+    .sts-asset-table thead th {
+        background-color: #00307B !important;
+        color: #FFFFFF !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 12px 14px !important;
+        border: none !important;
+        white-space: nowrap;
+    }
+    .sts-asset-table tbody td {
+        padding: 12px 14px !important;
+        vertical-align: middle !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+        color: #0F172A;
+    }
+    .sts-asset-table tbody tr:hover { background-color: #F8FAFC !important; }
+
+    .sts-asset-code {
+        font-family: Consolas, monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: #00307B;
+        background: #F1F5F9;
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid #E2E8F0;
+        display: inline-block;
+    }
+    .sts-asset-type-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: #EEF2FF;
+        color: #4F46E5;
+    }
+    .sts-asset-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+    .sts-asset-badge--stock { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+    .sts-asset-badge--assigned { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+
+    .sts-asset-act {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        border: 1px solid #E2E8F0;
+        background: #FFFFFF;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.15s ease;
+        text-decoration: none !important;
+        margin-right: 4px;
+    }
+    .sts-asset-act:hover { background: #F8FAFC; border-color: #CBD5E1; transform: translateY(-1px); }
+    .sts-asset-act--edit { color: #00307B; }
+    .sts-asset-act--view { color: #059669; }
+
+    /* Hide inline DataTables filter & default button bar (triggered via top Export dropdown) */
+    .sts-asset-table-wrap .dataTables_filter { display: none; }
+    .sts-asset-table-wrap .dt-buttons { display: none !important; }
+    .sts-export-dropdown { position: relative; display: inline-block; }
+    .sts-export-menu {
+        min-width: 160px;
+        border-radius: 10px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 10px 25px rgba(0, 48, 123, 0.12);
+        padding: 6px;
+        margin-top: 6px;
+    }
+    .sts-export-menu > li > a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #0F172A;
+    }
+    .sts-export-menu > li > a:hover {
+        background: #EDF3FC;
+        color: #00245F;
+    }
+    @@media (max-width: 768px) {
+        .sts-asset-toolbar-left { flex-wrap: wrap; }
+        .sts-asset-filter-select { width: 100% !important; flex: 1 1 100% !important; }
+    }
+    @@media (max-width: 992px) {
+        .sts-asset-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @@media (max-width: 576px) {
+        .sts-asset-kpi-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="sts-asset-wrap">
+    <div class="sts-asset-header">
+        <div>
+            <div class="sts-asset-title-row">
+                <h2 class="sts-asset-title">Asset Inventory</h2>
+                <span class="sts-asset-pill">@totalAssets Total Assets</span>
+            </div>
+            <p class="sts-asset-subtitle">Manage, track and monitor company assets in one place.</p>
+        </div>
+
+        <div class="sts-asset-actions">
+            <button type="button" class="sts-asset-btn sts-asset-btn--outline AssetReport" title="Open Asset Inventory Report">
+                <i class="fa fa-bar-chart"></i>
+                <span>Inventory Report</span>
+            </button>
+            <button type="button" class="sts-asset-btn sts-asset-btn--outline AssetHistory" title="Open Asset History">
+                <i class="fa fa-history"></i>
+                <span>Asset History</span>
+            </button>
+            <div class="dropdown sts-export-dropdown">
+                <button type="button" class="sts-asset-btn sts-asset-btn--outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Export Assets">
+                    <i class="fa fa-download"></i>
+                    <span>Export</span>
+                    <i class="fa fa-chevron-down" style="font-size: 11px; margin-left: 2px;"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right sts-export-menu">
+                    <li><a href="javascript:void(0)" onclick="triggerAssetExport('copy')"><i class="fa fa-files-o"></i> Copy</a></li>
+                    <li><a href="javascript:void(0)" onclick="triggerAssetExport('excel')"><i class="fa fa-file-excel-o"></i> Excel</a></li>
+                    <li><a href="javascript:void(0)" onclick="triggerAssetExport('csv')"><i class="fa fa-file-text-o"></i> CSV</a></li>
+                    <li><a href="javascript:void(0)" onclick="triggerAssetExport('pdf')"><i class="fa fa-file-pdf-o"></i> PDF</a></li>
+                </ul>
+            </div>
+            <button type="button" class="sts-asset-btn sts-asset-btn--primary" onclick="CreateAsset();" title="Add New Asset">
+                <i class="fa fa-plus"></i>
+                <span>Add Asset</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="sts-asset-kpi-grid">
+        <div class="sts-asset-kpi sts-asset-kpi--blue" onclick="filterAssetStatus('');" title="Show all assets">
+            <div>
+                <div class="sts-asset-kpi-label">Total Assets</div>
+                <div class="sts-asset-kpi-value">@totalAssets</div>
+            </div>
+            <div class="sts-asset-kpi-icon"><i class="fa fa-cubes"></i></div>
+        </div>
+        <div class="sts-asset-kpi sts-asset-kpi--green" onclick="filterAssetStatus('assigned');" title="Filter assigned assets">
+            <div>
+                <div class="sts-asset-kpi-label">Assigned Assets</div>
+                <div class="sts-asset-kpi-value">@assignedAssets</div>
+            </div>
+            <div class="sts-asset-kpi-icon"><i class="fa fa-user-check fa-user"></i></div>
+        </div>
+        <div class="sts-asset-kpi sts-asset-kpi--amber" onclick="filterAssetStatus('In-Stock');" title="Filter in-stock assets">
+            <div>
+                <div class="sts-asset-kpi-label">In-Stock Assets</div>
+                <div class="sts-asset-kpi-value">@inStockAssets</div>
+            </div>
+            <div class="sts-asset-kpi-icon"><i class="fa fa-archive"></i></div>
+        </div>
+        <div class="sts-asset-kpi sts-asset-kpi--violet" onclick="filterAssetStatus('');" title="Distinct asset categories">
+            <div>
+                <div class="sts-asset-kpi-label">Asset Types</div>
+                <div class="sts-asset-kpi-value">@distinctTypes</div>
+            </div>
+            <div class="sts-asset-kpi-icon"><i class="fa fa-tags"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-asset-card">
+        <div class="sts-asset-toolbar">
+            <div class="sts-asset-toolbar-left">
+                <div class="sts-asset-search-box">
+                    <i class="fa fa-search"></i>
+                    <input type="text" id="stsAssetSearch" class="sts-asset-search-input" placeholder="Search code, type, serial, employee..." />
+                </div>
+                <select id="stsAssetStatusFilter" class="sts-asset-filter-select" onchange="filterAssetStatus(this.value);">
+                    <option value="">All Status</option>
+                    <option value="assigned">Assigned</option>
+                    <option value="In-Stock">In-Stock</option>
+                </select>
+            </div>
+            <div class="sts-asset-toolbar-right" id="stsAssetExportSlot"></div>
+        </div>
+
+        <div class="sts-asset-table-wrap">
+            <table class="table table-striped table-bordered sts-asset-table" id="assetTable">
+                <thead>
+                    <tr>
+                        <th>Asset Code</th>
+                        <th>Asset Type</th>
+                        <th>Date of Purchase</th>
+                        <th>Cost of Purchase</th>
+                        <th>Serial Number</th>
+                        <th>User Name</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in assets)
+                    {
+                        var dt = "";
+                        if (!string.IsNullOrEmpty(item.DateOfPurchase))
+                        {
+                            dt = Convert.ToDateTime(item.DateOfPurchase).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                        }
+                        <tr>
+                            <td><span class="sts-asset-code">@item.AssetCode</span></td>
+                            <td><span class="sts-asset-type-pill">@item.AssetType</span></td>
+                            <td>@dt</td>
+                            <td>@Html.DisplayFor(modelItem => item.CostOfPurchase)</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.SerialNumber) ? "-" : item.SerialNumber)</td>
+                            <td>
+                                @if (item.EmpID != 0 && item.Stock == false)
+                                {
+                                    <span class="sts-asset-badge sts-asset-badge--assigned">
+                                        <i class="fa fa-user"></i> @Html.DisplayFor(modelItem => item.EmpName)
+                                    </span>
+                                }
+                                else if (item.Stock == true && item.EmpID == 0)
+                                {
+                                    <span class="sts-asset-badge sts-asset-badge--stock">
+                                        <i class="fa fa-archive"></i> In-Stock
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <a class="sts-asset-act sts-asset-act--edit" title="Edit Asset" onclick="EditAsset(@item.AssetID)">
+                                    <i class="fa fa-pencil"></i>
+                                </a>
+                                <a class="sts-asset-act sts-asset-act--view" title="View Asset Details" onclick="ViewAsset(@item.AssetID)">
+                                    <i class="fa fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var stsAssetTable;
+    $(document).ready(function () {
+        stsAssetTable = $('#assetTable').DataTable({
+            "autoWidth": false,
+            "order": [],
+            "language": {
+                "emptyTable": "No assets found in inventory."
+            },
+            dom: 'Bfrtipl',
+            buttons: [
+                {
+                    extend: 'copyHtml5',
+                    text: '<i class="fa fa-files-o"></i> Copy',
+                    titleAttr: 'Copy'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="fa fa-file-excel-o"></i> Excel',
+                    titleAttr: 'Excel'
+                },
+                {
+                    extend: 'csvHtml5',
+                    text: '<i class="fa fa-file-text-o"></i> CSV',
+                    titleAttr: 'CSV'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="fa fa-file-pdf-o"></i> PDF',
+                    titleAttr: 'PDF'
+                }
+            ]
+        });
+
+        $('.dt-button').removeClass('dt-button');
+
+        $('#stsAssetSearch').on('keyup change', function () {
+            stsAssetTable.search(this.value).draw();
+        });
+    });
+
+    function triggerAssetExport(type) {
+        if (!stsAssetTable) return;
+        stsAssetTable.button('.buttons-' + type).trigger();
+    }
+
+    function filterAssetStatus(status) {
+        $('#stsAssetStatusFilter').val(status);
+        if (!stsAssetTable) return;
+        if (status === 'In-Stock') {
+            stsAssetTable.column(5).search('In-Stock', false, false).draw();
+        } else if (status === 'assigned') {
+            stsAssetTable.column(5).search('^((?!In-Stock).)*$', true, false).draw();
+        } else {
+            stsAssetTable.column(5).search('', false, false).draw();
+        }
+    }
+</script>

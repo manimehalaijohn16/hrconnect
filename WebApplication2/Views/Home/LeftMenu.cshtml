@@ -1,0 +1,659 @@
+@using Eng360Web.Models.ViewModel
+@model List<ModuleViewModel>
+
+@helper LucideIcon(string iconKey)
+{
+    var key = (iconKey ?? "").Trim().ToLowerInvariant();
+    if (key == "layout-dashboard")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="9" x="3" y="3" rx="1"></rect>
+            <rect width="7" height="5" x="14" y="3" rx="1"></rect>
+            <rect width="7" height="9" x="14" y="12" rx="1"></rect>
+            <rect width="7" height="5" x="3" y="16" rx="1"></rect>
+        </svg>
+    }
+    else if (key == "layers")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path>
+            <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path>
+            <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
+        </svg>
+    }
+    else if (key == "users")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+    }
+    else if (key == "building-2")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
+            <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>
+            <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path>
+            <path d="M10 6h4"></path>
+            <path d="M10 10h4"></path>
+            <path d="M10 14h4"></path>
+            <path d="M10 18h4"></path>
+        </svg>
+    }
+    else if (key == "calendar-check")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2v4"></path>
+            <path d="M16 2v4"></path>
+            <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+            <path d="M3 10h18"></path>
+            <path d="m9 16 2 2 4-4"></path>
+        </svg>
+    }
+    else if (key == "user-round-cog")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 21a8 8 0 0 1 10.434-7.62"></path>
+            <circle cx="10" cy="8" r="5"></circle>
+            <circle cx="18" cy="18" r="3"></circle>
+            <path d="m19.5 14.3-.4.9"></path>
+            <path d="m16.9 20.8-.4.9"></path>
+            <path d="m21.7 19.5-.9-.4"></path>
+            <path d="m15.2 16.9-.9-.4"></path>
+            <path d="m21.7 16.5-.9.4"></path>
+            <path d="m15.2 19.1-.9.4"></path>
+            <path d="m19.5 21.7-.4-.9"></path>
+            <path d="m16.9 15.2-.4-.9"></path>
+        </svg>
+    }
+    else if (key == "briefcase-business")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 12h.01"></path>
+            <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+            <path d="M22 13a18.15 18.15 0 0 1-20 0"></path>
+            <rect width="20" height="14" x="2" y="6" rx="2"></rect>
+        </svg>
+    }
+    else if (key == "calendar-days")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2v4"></path>
+            <path d="M16 2v4"></path>
+            <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+            <path d="M3 10h18"></path>
+            <path d="M8 14h.01"></path>
+            <path d="M12 14h.01"></path>
+            <path d="M16 14h.01"></path>
+            <path d="M8 18h.01"></path>
+            <path d="M12 18h.01"></path>
+            <path d="M16 18h.01"></path>
+        </svg>
+    }
+    else if (key == "network")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="16" y="16" width="6" height="6" rx="1"></rect>
+            <rect x="2" y="16" width="6" height="6" rx="1"></rect>
+            <rect x="9" y="2" width="6" height="6" rx="1"></rect>
+            <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path>
+            <path d="M12 12V8"></path>
+        </svg>
+    }
+    else if (key == "settings")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+    }
+    else if (key == "map-pin")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+    }
+    else if (key == "clipboard-check")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <path d="m9 14 2 2 4-4"></path>
+        </svg>
+    }
+    else if (key == "clock")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+    }
+    else if (key == "chart-column")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <path d="M18 17V9"></path>
+            <path d="M13 17V5"></path>
+            <path d="M8 17v-3"></path>
+        </svg>
+    }
+    else if (key == "receipt")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path>
+            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
+            <path d="M12 17.5v-11"></path>
+        </svg>
+    }
+    else if (key == "circle-help")
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <path d="M12 17h.01"></path>
+        </svg>
+    }
+    else
+    {
+        <svg class="sts-sb-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+            <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+        </svg>
+    }
+}
+
+@functions {
+    string ResolveModuleIcon(string moduleName)
+    {
+        var name = (moduleName ?? "").Trim().ToLowerInvariant();
+        if (name.Contains("dashboard")) return "layout-dashboard";
+        if (name.Contains("master")) return "layers";
+        if (name.Contains("setup")) return "settings";
+        if (name.Contains("report")) return "chart-column";
+        if (name.Contains("help")) return "circle-help";
+        if (name.Contains("time")) return "clock";
+        if (name.Contains("leave")) return "calendar-check";
+        if (name.Contains("expense") || name.Contains("claim")) return "receipt";
+        return "layers";
+    }
+
+    string ResolveScreenIcon(string screenName, string className)
+    {
+        var name = (screenName ?? "").Trim().ToLowerInvariant();
+        var cls = (className ?? "").Trim().ToLowerInvariant();
+        if (name.Contains("employee") || cls == "employee" || cls == "employees") return "users";
+        if (name.Contains("client") || cls == "client" || cls == "clients") return "building-2";
+        if (name.Contains("leave")) return "calendar-check";
+        if (name.Contains("group") || name.Contains("role")) return "user-round-cog";
+        if (name.Contains("mapping")) return "network";
+        if (name.Contains("project")) return "briefcase-business";
+        if (name.Contains("holiday")) return "calendar-days";
+        if (name.Contains("location") || name.Contains("office")) return "map-pin";
+        if (name.Contains("attendance") || name.Contains("rule")) return "clipboard-check";
+        if (name.Contains("shift") || name.Contains("time")) return "clock";
+        if (name.Contains("expense") || name.Contains("claim")) return "receipt";
+        return "file-text";
+    }
+}
+
+<style>
+    /* Dark Blue Top Header & Sidebar */
+    .navbar.navbar-default.navbar-static-top {
+        background: #00307B !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+
+    .navbar-static-top .navbar-top-links > li > a {
+        color: #FFFFFF !important;
+        background: transparent !important;
+        border-radius: 8px;
+        transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .navbar-static-top .navbar-top-links > li > a:hover,
+    .navbar-static-top .navbar-top-links > li > a:focus,
+    .navbar-static-top .navbar-top-links > li.open > a {
+        background: rgba(255, 255, 255, 0.14) !important;
+        color: #FFFFFF !important;
+    }
+
+    .navbar-static-top .navbar-toggle {
+        border-color: rgba(255, 255, 255, 0.25) !important;
+    }
+
+    .navbar-static-top .navbar-toggle .icon-bar {
+        background-color: #FFFFFF !important;
+    }
+
+    /* Sidebar-only logo + toggle alignment in navbar-header */
+    .navbar-static-top .navbar-header {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding-left: 8px;
+    }
+
+    .navbar-static-top .navbar-header > a.navbar-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 6px 6px 12px;
+        height: 54px;
+        width: auto !important;
+        text-decoration: none !important;
+    }
+
+    .navbar-static-top .navbar-header > a.navbar-brand img {
+        height: 36px;
+        width: 36px;
+        object-fit: contain;
+        display: block;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+        flex-shrink: 0;
+    }
+
+    .sts-brand-text {
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .sts-brand-name {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #FFFFFF;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        line-height: 1.2;
+    }
+
+    body.mini-sidebar .sts-brand-text {
+        display: none;
+    }
+
+    .navbar-static-top .navbar-header > div.navbar-brand {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 4px;
+        margin-left: 0 !important;
+        width: auto !important;
+        height: 54px;
+    }
+
+    .navbar-static-top .navbar-header #toggleBtn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.88) !important;
+        transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .navbar-static-top .navbar-header #toggleBtn:hover {
+        background: rgba(255, 255, 255, 0.14);
+        color: #FFFFFF !important;
+    }
+
+    /* Modern Dark Blue Enterprise Sidebar — full height from top to bottom */
+    body,
+    #wrapper {
+        background-color: #00307B !important;
+    }
+
+    #wrapper {
+        position: relative;
+        min-height: calc(100vh - 55px);
+    }
+
+    #leftMenu.sidebar {
+        background: #00307B !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+        margin-top: 0 !important;
+    }
+
+    @@media (min-width: 768px) {
+        #leftMenu.sidebar {
+            top: 55px !important;
+            bottom: 0;
+            margin-top: 0 !important;
+        }
+    }
+
+    #leftMenu .sidebar-nav {
+        padding: 18px 12px 28px !important;
+        background: #00307B !important;
+    }
+
+    #leftMenu #side-menu {
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #leftMenu #side-menu > li {
+        margin-bottom: 10px;
+        border-bottom: none !important;
+    }
+
+    #leftMenu #side-menu > li > a {
+        display: flex !important;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px !important;
+        border-radius: 8px !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.85) !important;
+        background: transparent !important;
+        text-decoration: none !important;
+        transition: background-color 0.18s ease, color 0.18s ease !important;
+        position: relative;
+    }
+
+    #leftMenu #side-menu > li > a .sts-sb-svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        color: rgba(255, 255, 255, 0.78);
+        transition: color 0.18s ease;
+    }
+
+    #leftMenu #side-menu > li > a .sts-sb-label {
+        flex: 1 1 auto;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #leftMenu #side-menu > li > a:hover {
+        background: rgba(255, 255, 255, 0.14) !important;
+        color: #FFFFFF !important;
+    }
+
+    #leftMenu #side-menu > li > a:hover .sts-sb-svg {
+        color: #FFFFFF;
+    }
+
+    /* Expanded Parent Group (subtle translucent highlight on dark blue) */
+    #leftMenu #side-menu > li.active > a.sts-sb-parent,
+    #leftMenu #side-menu > li.sts-sb-expanded > a.sts-sb-parent {
+        background: rgba(255, 255, 255, 0.12) !important;
+        color: #FFFFFF !important;
+    }
+
+    #leftMenu #side-menu > li.active > a.sts-sb-parent:hover,
+    #leftMenu #side-menu > li.sts-sb-expanded > a.sts-sb-parent:hover {
+        background: rgba(255, 255, 255, 0.18) !important;
+        color: #FFFFFF !important;
+    }
+
+    #leftMenu #side-menu > li.active > a.sts-sb-parent .sts-sb-svg,
+    #leftMenu #side-menu > li.sts-sb-expanded > a.sts-sb-parent .sts-sb-svg {
+        color: #FFFFFF;
+    }
+
+    /* Active Top-Level Leaf (Dashboard / Help) — White pill with Dark Blue text */
+    #leftMenu #side-menu > li > a.sts-sb-active,
+    #leftMenu #side-menu > li > a.sts-sb-active:hover {
+        background: #FFFFFF !important;
+        color: #00307B !important;
+        font-weight: 700;
+    }
+
+    #leftMenu #side-menu > li > a.sts-sb-active .sts-sb-svg,
+    #leftMenu #side-menu > li > a.sts-sb-active:hover .sts-sb-svg {
+        color: #00307B !important;
+    }
+
+    /* Chevron Arrow */
+    #leftMenu #side-menu .sts-sb-chevron {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        color: rgba(255, 255, 255, 0.65);
+        transition: transform 0.2s ease, color 0.18s ease;
+        margin-left: auto;
+    }
+
+    #leftMenu #side-menu > li > a:hover .sts-sb-chevron {
+        color: #FFFFFF;
+    }
+
+    #leftMenu #side-menu > li.active > a .sts-sb-chevron,
+    #leftMenu #side-menu > li.sts-sb-expanded > a .sts-sb-chevron {
+        transform: rotate(90deg);
+        color: #FFFFFF;
+    }
+
+    /* Submenu List — No bullets/dots */
+    #leftMenu #side-menu ul.nav-second-level {
+        list-style: none !important;
+        padding: 4px 0 6px 14px !important;
+        margin: 2px 0 4px 18px !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.18) !important;
+    }
+
+    #leftMenu #side-menu ul.nav-second-level > li {
+        margin-bottom: 5px;
+        border-bottom: none !important;
+    }
+
+    #leftMenu #side-menu ul.nav-second-level > li > a {
+        display: flex !important;
+        align-items: center;
+        gap: 11px;
+        padding: 9px 12px !important;
+        border-radius: 8px !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.82) !important;
+        background: transparent !important;
+        text-decoration: none !important;
+        transition: background-color 0.18s ease, color 0.18s ease !important;
+    }
+
+    #leftMenu #side-menu ul.nav-second-level > li > a::before,
+    #leftMenu #side-menu ul.nav-second-level > li > a::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    #leftMenu #side-menu ul.nav-second-level > li > a .sts-sb-svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        color: rgba(255, 255, 255, 0.72);
+        transition: color 0.18s ease;
+    }
+
+    #leftMenu #side-menu ul.nav-second-level > li > a:hover {
+        background: rgba(255, 255, 255, 0.14) !important;
+        color: #FFFFFF !important;
+    }
+
+    #leftMenu #side-menu ul.nav-second-level > li > a:hover .sts-sb-svg {
+        color: #FFFFFF;
+    }
+
+    /* Active Submenu Item — White pill with Dark Blue text */
+    #leftMenu #side-menu ul.nav-second-level > li > a.sts-sb-active,
+    #leftMenu #side-menu ul.nav-second-level > li > a.sts-sb-active:hover {
+        background: #FFFFFF !important;
+        color: #00307B !important;
+        font-weight: 700;
+    }
+
+    #leftMenu #side-menu ul.nav-second-level > li > a.sts-sb-active .sts-sb-svg,
+    #leftMenu #side-menu ul.nav-second-level > li > a.sts-sb-active:hover .sts-sb-svg {
+        color: #00307B !important;
+    }
+
+    /* Collapsed mini-sidebar tooltip & layout support */
+    body.mini-sidebar #leftMenu #side-menu > li > a {
+        justify-content: center;
+        padding: 10px 8px !important;
+    }
+
+    body.mini-sidebar #leftMenu #side-menu > li > a .sts-sb-label,
+    body.mini-sidebar #leftMenu #side-menu > li > a .sts-sb-chevron {
+        display: none !important;
+    }
+
+    body.mini-sidebar #leftMenu #side-menu > li {
+        position: relative;
+    }
+
+    body.mini-sidebar #leftMenu #side-menu > li > a[data-tooltip]:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: calc(100% + 10px);
+        top: 50%;
+        transform: translateY(-50%);
+        background: #FFFFFF;
+        color: #00307B;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+        box-shadow: 0 6px 16px rgba(0, 48, 123, 0.28);
+        z-index: 1080;
+        pointer-events: none;
+    }
+</style>
+
+<div class="sidebar-nav navbar-collapse">
+    <ul class="nav" id="side-menu">
+        @foreach (var mod in Model)
+        {
+            if (mod.ModuleName == "DashBoard")
+            {
+                <li>
+                    <a href="#" class="Index sts-sb-leaf sts-sb-active" title="Dashboard" data-tooltip="Dashboard">
+                        @LucideIcon("layout-dashboard")
+                        <span class="sts-sb-label">DashBoard</span>
+                    </a>
+                </li>
+            }
+            else
+            {
+                var parentIcon = ResolveModuleIcon(mod.ModuleName);
+                <li>
+                    <a href="#" class="sts-sb-parent" title="@mod.ModuleName" data-tooltip="@mod.ModuleName">
+                        @LucideIcon(parentIcon)
+                        <span class="sts-sb-label">@mod.ModuleName</span>
+                        <svg class="sts-sb-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6"></path>
+                        </svg>
+                    </a>
+                    @if (mod.eng_screens != null)
+                    {
+                        <ul class="nav nav-second-level">
+                            @foreach (var scr in mod.eng_screens.OrderBy(s => s.order_by).ToList())
+                            {
+                                var scrIcon = ResolveScreenIcon(scr.screen_name, scr.screen_class_name);
+                                <li>
+                                    <a href="#" class="@scr.screen_class_name sts-sb-leaf" title="@scr.screen_name" data-tooltip="@scr.screen_name">
+                                        @LucideIcon(scrIcon)
+                                        <span class="sts-sb-label">@scr.screen_name</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </li>
+            }
+        }
+        <li>
+            <a href="#" class="sts-sb-leaf" OnClick="HelpPageIndex()" title="Help" data-tooltip="Help">
+                @LucideIcon("circle-help")
+                <span class="sts-sb-label">Help</span>
+            </a>
+        </li>
+    </ul>
+</div>
+
+<script>
+    function initSideMenu() {
+        if (window.jQuery) {
+            var $ = window.jQuery;
+
+            if ($.fn.metisMenu) {
+                $('#side-menu').metisMenu();
+            }
+
+            // Dynamic active state tracking for all sidebar leaf items
+            $('#side-menu').off('click.stsSidebarActive', 'a.sts-sb-leaf').on('click.stsSidebarActive', 'a.sts-sb-leaf', function () {
+                var $clicked = $(this);
+                $('#side-menu a.sts-sb-leaf').removeClass('sts-sb-active');
+                $('#side-menu > li').removeClass('sts-sb-expanded');
+                $clicked.addClass('sts-sb-active');
+
+                var $parentLi = $clicked.closest('ul.nav-second-level').closest('li');
+                if ($parentLi.length) {
+                    $parentLi.addClass('sts-sb-expanded active');
+                    $parentLi.children('ul.nav-second-level').addClass('in').css('height', '');
+                }
+            });
+
+            // Sync expanded parent visual state on accordion click
+            $('#side-menu').off('click.stsSidebarParent', 'a.sts-sb-parent').on('click.stsSidebarParent', 'a.sts-sb-parent', function () {
+                var $li = $(this).closest('li');
+                setTimeout(function () {
+                    $('#side-menu > li').each(function () {
+                        var $item = $(this);
+                        var isOpen = $item.hasClass('active') || $item.children('ul.nav-second-level').hasClass('in');
+                        $item.toggleClass('sts-sb-expanded', isOpen);
+                    });
+                }, 40);
+            });
+
+            $('#toggleBtn').off('click').on('click', function () {
+                if ($('body').hasClass('mini-sidebar')) {
+                    $('body').removeClass('mini-sidebar');
+                } else {
+                    $('body').addClass('mini-sidebar');
+                }
+                return false;
+            });
+
+            $('.themes-icon').off('click').on('click', function () {
+                if ($('body').hasClass('theme-opened')) {
+                    $('body').addClass('theme-closed');
+                    $('body').removeClass('theme-opened');
+                } else {
+                    $('body').addClass('theme-opened');
+                    $('body').removeClass('theme-closed');
+                }
+            });
+
+            $('.theme-default').off('click').on('click', function () {
+                $('body').removeClass('blue').removeClass('orange');
+            });
+
+            $('.theme-blue').off('click').on('click', function () {
+                $('body').addClass('blue').removeClass('orange');
+            });
+
+            $('.theme-orange').off('click').on('click', function () {
+                $('body').addClass('orange').removeClass('blue');
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSideMenu);
+    } else {
+        initSideMenu();
+    }
+</script>

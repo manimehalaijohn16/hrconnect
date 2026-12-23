@@ -1,0 +1,220 @@
+@model Eng360Web.Models.ViewModel.AssetInventoryViewModel
+
+@{
+    Layout = null;
+    var isInStock = Model.Stock == true && Model.EmpID == 0;
+    var purchaseDate = "";
+    if (!string.IsNullOrEmpty(Model.DateOfPurchase))
+    {
+        DateTime parsedPurchaseDate;
+        purchaseDate = DateTime.TryParse(Model.DateOfPurchase, out parsedPurchaseDate)
+            ? parsedPurchaseDate.ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat())
+            : Model.DateOfPurchase;
+    }
+    Func<string, string> safeVal = v => string.IsNullOrWhiteSpace(v) ? "-" : v;
+}
+
+<style>
+    .sts-mod-modal { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0F172A; background: #FFFFFF; border-radius: 16px; overflow: hidden; }
+    .sts-mod-modal-header { background: linear-gradient(135deg, #00307B 0%, #1E3A5F 100%); color: #FFFFFF; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sts-mod-modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-mod-modal-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #FFFFFF; flex-shrink: 0; }
+    .sts-mod-modal-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-mod-modal-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-mod-modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1); color: #FFFFFF; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sts-mod-modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .sts-det-status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .sts-det-status--stock { background: #FEF3C7; color: #92400E; }
+    .sts-det-status--assigned { background: #D1FAE5; color: #065F46; }
+
+    .sts-mod-modal-body { padding: 20px 24px; background: #F8FAFC; max-height: 70vh; overflow-y: auto; }
+    .sts-mod-section { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03); }
+    .sts-mod-section:last-child { margin-bottom: 0; }
+    .sts-mod-section.accent-blue { border-top: 3px solid #00307B; }
+    .sts-mod-section.accent-green { border-top: 3px solid #059669; }
+    .sts-mod-section.accent-violet { border-top: 3px solid #6D28D9; }
+    .sts-mod-section.accent-amber { border-top: 3px solid #D97706; }
+    .sts-mod-section-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #00307B; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #F1F5F9; }
+    .sts-mod-section-badge { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-blue .sts-mod-section-badge { background: #EDF3FC; color: #00307B; }
+    .accent-green .sts-mod-section-badge { background: #ECFDF5; color: #059669; }
+    .accent-violet .sts-mod-section-badge { background: #F5F3FF; color: #6D28D9; }
+    .accent-amber .sts-mod-section-badge { background: #FFFBEB; color: #D97706; }
+
+    .sts-mod-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-mod-label { font-size: 12px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.03em; margin: 0; }
+    .sts-mod-input-ro { width: 100%; min-height: 38px; padding: 8px 12px; border: 1px solid #E2E8F0; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: #0F172A; background: #F8FAFC; }
+
+    .sts-dl-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+    .sts-dl-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; background: #EDF3FC; color: #00245F !important; border: 1px solid #C7D8F4; text-decoration: none !important; transition: all 0.15s ease; }
+    .sts-dl-btn:hover { background: #E1ECFA; border-color: #93C5FD; }
+
+    .sts-mod-modal-footer { padding: 14px 24px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .sts-mod-btn { height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+    .sts-mod-btn-cancel { background: #FFFFFF; border-color: #CBD5E1; color: #475569; }
+    .sts-mod-btn-cancel:hover { background: #F1F5F9; color: #0F172A; }
+    @@media (max-width: 768px) { .sts-mod-grid-2, .sts-mod-grid-3 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon"><i class="fa fa-eye"></i></div>
+            <div>
+                <h4 class="sts-mod-modal-title">
+                    <span>Asset Details</span>
+                    @if (isInStock)
+                    {
+                        <span class="sts-det-status sts-det-status--stock"><i class="fa fa-archive"></i> In Stock</span>
+                    }
+                    else
+                    {
+                        <span class="sts-det-status sts-det-status--assigned"><i class="fa fa-user"></i> Assigned</span>
+                    }
+                </h4>
+                <p class="sts-mod-modal-sub">@safeVal(Model.AssetCode) &bull; @safeVal(Model.AssetType)</p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sts-mod-modal-body">
+        <div class="sts-mod-section accent-blue">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">1</span>
+                <span>Asset Information</span>
+            </div>
+            <div class="sts-mod-grid-3" style="margin-bottom: 14px;">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Asset Code</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.AssetCode)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Asset Type</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.AssetType)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Purchase Date</label>
+                    <div class="sts-mod-input-ro">@(string.IsNullOrWhiteSpace(purchaseDate) ? "-" : purchaseDate)</div>
+                </div>
+            </div>
+            <div class="sts-mod-grid-3" style="margin-bottom: 14px;">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Currency</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.CurrencySymbol)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Purchase Cost</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.CostOfPurchase)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Country</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.Country)</div>
+                </div>
+            </div>
+            <div class="sts-mod-grid-2" style="margin-bottom: 14px;">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Serial Number</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.SerialNumber)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Warranty</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.Warrenty)</div>
+                </div>
+            </div>
+            <div class="sts-mod-form-group">
+                <label class="sts-mod-label">Asset Details</label>
+                <div class="sts-mod-input-ro">@safeVal(Model.AssetDetails)</div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-green">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">2</span>
+                <span>Assignment Information</span>
+            </div>
+            <div class="sts-mod-grid-3" style="margin-bottom: 14px;">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Employee Name</label>
+                    <div class="sts-mod-input-ro">@(isInStock ? "In-Stock" : safeVal(Model.EmpName))</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">From Date</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.FromDate)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">To Date</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.ToDate)</div>
+                </div>
+            </div>
+            <div class="sts-mod-grid-2">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">In-Stock Status</label>
+                    <div class="sts-mod-input-ro">@(Model.Stock ? "Yes (In Stock)" : "No (Assigned)")</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Description</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.Description)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-violet">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">3</span>
+                <span>Supplier Information</span>
+            </div>
+            <div class="sts-mod-grid-3">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Supplier Name</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.Supplier_Name)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Supplier Mobile</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.Sup_mobilenumber)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Supplier Address</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.Sup_Address)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-amber">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">4</span>
+                <span>Additional Information &amp; Attachments</span>
+            </div>
+            <div class="sts-mod-form-group">
+                <label class="sts-mod-label">Notes</label>
+                <div class="sts-mod-input-ro">@safeVal(Model.Note)</div>
+            </div>
+            @if (Model.FileflagBill == 1 || Model.FileflagLabel == 1)
+            {
+                <div class="sts-dl-row">
+                    @if (Model.FileflagBill == 1)
+                    {
+                        <a href="Supplier/DownloadBill/@Model.AssetID" class="sts-dl-btn">
+                            <i class="fa fa-download"></i> Download Bill (ZIP)
+                        </a>
+                    }
+                    @if (Model.FileflagLabel == 1)
+                    {
+                        <a href="Supplier/DownloadLabel/@Model.AssetID" class="sts-dl-btn">
+                            <i class="fa fa-download"></i> Download Label (ZIP)
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="sts-mod-modal-footer">
+        <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">
+            <i class="fa fa-arrow-left"></i> Back to Asset Inventory
+        </button>
+    </div>
+</div>

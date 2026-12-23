@@ -1,0 +1,940 @@
+@model Eng360Web.Models.ViewModel.FilterViewModel
+@{
+    Layout = null;
+    var clients = Model != null && Model.eng_client_master != null
+        ? Model.eng_client_master.ToList()
+        : new List<Eng360Web.Models.ViewModel.ClientViewModel>();
+
+    var totalClients = clients.Count;
+    var countriesCovered = clients
+        .Where(c => !string.IsNullOrWhiteSpace(c.Country))
+        .Select(c => c.Country.Trim().ToLowerInvariant())
+        .Distinct()
+        .Count();
+    var citiesCovered = clients
+        .Where(c => c.eng_address_master != null && !string.IsNullOrWhiteSpace(c.eng_address_master.City))
+        .Select(c => c.eng_address_master.City.Trim().ToLowerInvariant())
+        .Distinct()
+        .Count();
+
+    var avatarColors = new[] { "#00307B", "#059669", "#4f46e5", "#0d9488", "#d97706", "#7c3aed" };
+}
+
+<style>
+    .sts-rep-wrap {
+        --sts-navy-deep: #00307B;
+        --sts-navy: #00307B;
+        --sts-blue: #00307B;
+        --sts-blue-hover: #00245F;
+        --sts-surface: #ffffff;
+        --sts-bg: #ffffff;
+        --sts-text: #1e293b;
+        --sts-muted: #64748b;
+        --sts-border: #e2e8f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--sts-text);
+        padding: 20px 24px 32px;
+        background: var(--sts-bg);
+        min-height: calc(100vh - 64px);
+    }
+
+    .sts-rep-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .sts-rep-title-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    .sts-rep-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        background: #EDF3FC;
+        border: 1px solid #C7D8F4;
+        color: #00245F;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .sts-rep-pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #00307B;
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.18);
+    }
+
+    .sts-rep-subtitle {
+        margin: 6px 0 0;
+        font-size: 13.5px;
+        color: var(--sts-muted);
+    }
+
+    .sts-rep-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .sts-rep-btn-outline {
+        background: var(--sts-surface);
+        border-color: var(--sts-border);
+        color: var(--sts-text);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-rep-btn-outline:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-rep-btn-primary {
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25);
+    }
+
+    .sts-rep-btn-primary:hover {
+        background: linear-gradient(135deg, #00245F 0%, #00245F 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 48, 123, 0.32);
+        color: #ffffff;
+    }
+
+    .sts-rep-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Split Generate Report Button + Dropdown */
+    .sts-rep-split-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: stretch;
+    }
+
+    .sts-rep-split-main {
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        padding-right: 14px;
+    }
+
+    .sts-rep-split-caret {
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.24) !important;
+        padding: 0 12px !important;
+        min-width: 38px;
+    }
+
+    .sts-rep-generate-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 245px;
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+        padding: 6px;
+        z-index: 1050;
+        display: none;
+    }
+
+    .sts-rep-generate-menu.open {
+        display: block;
+    }
+
+    .sts-rep-generate-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 12px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--sts-text);
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease;
+        white-space: nowrap;
+    }
+
+    .sts-rep-generate-item:hover {
+        background: #EDF3FC;
+        color: var(--sts-blue);
+    }
+
+    .sts-rep-generate-item .fa-file-excel-o {
+        color: #059669;
+        font-size: 14px;
+    }
+
+    .sts-rep-generate-item .fa-file-text-o {
+        color: #00307B;
+        font-size: 14px;
+    }
+
+    .sts-rep-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .sts-rep-kpi-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        border-radius: 14px;
+        border: 1px solid var(--sts-border);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sts-rep-kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .sts-rep-kpi-card.kpi-blue {
+        background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%);
+        border-color: #C7D8F4;
+        border-top: 3px solid #00307B;
+    }
+
+    .sts-rep-kpi-card.kpi-teal {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border-color: #a7f3d0;
+        border-top: 3px solid #059669;
+    }
+
+    .sts-rep-kpi-card.kpi-indigo {
+        background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+        border-color: #c7d2fe;
+        border-top: 3px solid #4f46e5;
+    }
+
+    .sts-rep-kpi-card.kpi-amber {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border-color: #fde68a;
+        border-top: 3px solid #d97706;
+    }
+
+    .sts-rep-kpi-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
+    }
+
+    .kpi-blue .sts-rep-kpi-label { color: #00307B; }
+    .kpi-teal .sts-rep-kpi-label { color: #065f46; }
+    .kpi-indigo .sts-rep-kpi-label { color: #3730a3; }
+    .kpi-amber .sts-rep-kpi-label { color: #92400e; }
+
+    .sts-rep-kpi-value {
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .kpi-blue .sts-rep-kpi-value { color: #00307B; }
+    .kpi-teal .sts-rep-kpi-value { color: #059669; }
+    .kpi-indigo .sts-rep-kpi-value { color: #4f46e5; }
+    .kpi-amber .sts-rep-kpi-value { color: #d97706; }
+
+    .sts-rep-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .kpi-blue .sts-rep-kpi-icon { color: #00307B; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.14); }
+    .kpi-teal .sts-rep-kpi-icon { color: #059669; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14); }
+    .kpi-indigo .sts-rep-kpi-icon { color: #4f46e5; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.14); }
+    .kpi-amber .sts-rep-kpi-icon { color: #d97706; box-shadow: 0 2px 6px rgba(217, 119, 6, 0.14); }
+
+    .sts-rep-filter-card {
+        position: relative;
+        overflow: visible;
+        background: var(--sts-surface);
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-rep-filter-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-filter-fields {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        flex: 1 1 320px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-field {
+        flex: 1 1 260px;
+        max-width: 380px;
+    }
+
+    .sts-rep-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #475569;
+        margin-bottom: 6px;
+    }
+
+    .sts-rep-select {
+        height: 40px !important;
+        border-radius: 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        background-color: #f8fafc !important;
+        color: #1e293b !important;
+        font-size: 13.5px !important;
+        font-weight: 500;
+        box-shadow: none !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .sts-rep-select:focus {
+        background-color: #ffffff !important;
+        border-color: #00307B !important;
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12) !important;
+    }
+
+    .sts-rep-filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-results-card {
+        background: var(--sts-surface);
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-rep-results-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--sts-border);
+        background: #ffffff;
+    }
+
+    .sts-rep-results-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sts-rep-results-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-rep-results-count {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 9px;
+        border-radius: 9999px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .sts-rep-search-box {
+        position: relative;
+        width: 280px;
+        max-width: 100%;
+    }
+
+    .sts-rep-search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 13.5px;
+        pointer-events: none;
+    }
+
+    .sts-rep-search-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 32px 0 34px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 13px;
+        color: var(--sts-text);
+        background: #f8fafc;
+        outline: none;
+        transition: all 0.16s ease;
+    }
+
+    .sts-rep-search-input:focus {
+        background: #ffffff;
+        border-color: var(--sts-blue);
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-rep-table-wrap {
+        padding: 0;
+        overflow-x: auto;
+    }
+
+    #clientTable.sts-rep-table {
+        width: 100% !important;
+        margin: 0 !important;
+        border-collapse: collapse !important;
+        border: none !important;
+    }
+
+    #clientTable.sts-rep-table thead th {
+        background: var(--sts-navy-deep) !important;
+        color: #ffffff !important;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 13px 14px !important;
+        white-space: nowrap;
+        border-bottom: 1px solid #162241 !important;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+    }
+
+    #clientTable.sts-rep-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.14s ease;
+    }
+
+    #clientTable.sts-rep-table tbody tr:hover {
+        background: #f8fafc !important;
+    }
+
+    #clientTable.sts-rep-table tbody td {
+        padding: 12px 14px !important;
+        font-size: 13px;
+        color: var(--sts-text);
+        vertical-align: middle;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+        white-space: nowrap;
+    }
+
+    #clientTable.sts-rep-table tbody td.sts-rep-address-cell {
+        white-space: normal;
+        min-width: 200px;
+        max-width: 280px;
+        line-height: 1.4;
+        color: #475569;
+    }
+
+    .sts-rep-code-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .sts-rep-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sts-rep-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .sts-rep-name-strong {
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-rep-results-card .dt-buttons,
+    .sts-rep-results-card .dataTables_filter {
+        display: none !important;
+    }
+
+    .sts-rep-results-card .dataTables_wrapper .dataTables_info,
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate {
+        padding: 12px 16px;
+        font-size: 12.5px;
+        color: var(--sts-muted);
+    }
+
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate .paginate_button {
+        border-radius: 8px !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #ffffff !important;
+        color: #334155 !important;
+        padding: 4px 10px !important;
+        margin-left: 4px !important;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+        background: var(--sts-navy-deep) !important;
+        border-color: var(--sts-navy-deep) !important;
+        color: #ffffff !important;
+    }
+
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.disabled):not(.current) {
+        background: #f1f5f9 !important;
+        border-color: #cbd5e1 !important;
+        color: var(--sts-navy-deep) !important;
+    }
+
+    .sts-rep-empty {
+        padding: 40px 20px;
+        text-align: center;
+        color: var(--sts-muted);
+    }
+
+    .sts-rep-toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 9999;
+        background: #00307B;
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+        display: none;
+    }
+
+    @@media (max-width: 1100px) {
+        .sts-rep-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 640px) {
+        .sts-rep-wrap { padding: 14px; }
+        .sts-rep-kpi-grid { grid-template-columns: 1fr; }
+        .sts-rep-search-box { width: 100%; }
+        .sts-rep-generate-menu { right: auto; left: 0; }
+    }
+</style>
+
+<div class="sts-rep-wrap" id="stsClientReportPage">
+    <!-- Page Header -->
+    <div class="sts-rep-header">
+        <div>
+            <div class="sts-rep-title-row">
+                <h1 class="sts-rep-title">Client Reports</h1>
+                <span class="sts-rep-pill">
+                    <span class="sts-rep-pill-dot"></span>
+                    Live Records (<span id="stsClientReportCount">@totalClients</span>)
+                </span>
+            </div>
+            <p class="sts-rep-subtitle">Explore and export client information and business contact details.</p>
+        </div>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <div class="sts-rep-kpi-grid">
+        <div class="sts-rep-kpi-card kpi-blue">
+            <div>
+                <div class="sts-rep-kpi-label">Total Clients</div>
+                <div class="sts-rep-kpi-value">@totalClients</div>
+            </div>
+            <div class="sts-rep-kpi-icon">
+                <i class="fa fa-building-o"></i>
+            </div>
+        </div>
+
+        <div class="sts-rep-kpi-card kpi-teal">
+            <div>
+                <div class="sts-rep-kpi-label">Countries Covered</div>
+                <div class="sts-rep-kpi-value">@countriesCovered</div>
+            </div>
+            <div class="sts-rep-kpi-icon">
+                <i class="fa fa-globe"></i>
+            </div>
+        </div>
+
+        <div class="sts-rep-kpi-card kpi-indigo">
+            <div>
+                <div class="sts-rep-kpi-label">Cities Covered</div>
+                <div class="sts-rep-kpi-value">@citiesCovered</div>
+            </div>
+            <div class="sts-rep-kpi-icon">
+                <i class="fa fa-map-marker"></i>
+            </div>
+        </div>
+
+        <div class="sts-rep-kpi-card kpi-amber">
+            <div>
+                <div class="sts-rep-kpi-label">Available Client Records</div>
+                <div class="sts-rep-kpi-value">@totalClients</div>
+            </div>
+            <div class="sts-rep-kpi-icon">
+                <i class="fa fa-address-book-o"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Workspace -->
+    <div class="sts-rep-filter-card">
+        @using (Html.BeginForm(null, null, FormMethod.Post, new { role = "form", id = "clientReportForm" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="sts-rep-filter-row">
+                <div class="sts-rep-filter-fields">
+                    <div class="sts-rep-field">
+                        @Html.Label("Client Name", htmlAttributes: new { @class = "control-label", @for = "Company_Name" })
+                        @Html.DropDownList("Company_Name", null, htmlAttributes: new { @class = "form-control sts-rep-select" })
+                    </div>
+                </div>
+
+                <div class="sts-rep-filter-actions">
+                    <button type="button" id="stsClientResetBtn" class="sts-rep-btn sts-rep-btn-outline">
+                        <i class="fa fa-refresh"></i>
+                        <span>Reset Filters</span>
+                    </button>
+
+                    <div class="sts-rep-split-wrap" id="stsClientGenerateWrap">
+                        <button type="button" id="report-clientIndex-search" class="sts-rep-btn sts-rep-btn-primary sts-rep-split-main">
+                            <i class="fa fa-bar-chart"></i>
+                            <span>Generate Report</span>
+                        </button>
+                        <button type="button" id="stsClientGenerateToggle" class="sts-rep-btn sts-rep-btn-primary sts-rep-split-caret" aria-haspopup="true" aria-expanded="false" title="Generate & Download Options">
+                            <i class="fa fa-caret-down"></i>
+                        </button>
+                        <div class="sts-rep-generate-menu" id="stsClientGenerateMenu" role="menu">
+                            <button type="button" class="sts-rep-generate-item" data-export="excel" role="menuitem">
+                                <i class="fa fa-file-excel-o"></i>
+                                <span>Generate &amp; Download Excel</span>
+                            </button>
+                            <button type="button" class="sts-rep-generate-item" data-export="csv" role="menuitem">
+                                <i class="fa fa-file-text-o"></i>
+                                <span>Generate &amp; Download CSV</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Results Workspace -->
+    <div class="sts-rep-results-card">
+        <div class="sts-rep-results-bar">
+            <div class="sts-rep-results-title-wrap">
+                <h2 class="sts-rep-results-title">Client Directory Report</h2>
+                <span class="sts-rep-results-count" id="stsClientFilteredBadge">@totalClients records</span>
+            </div>
+
+            <div class="sts-rep-search-box">
+                <i class="fa fa-search sts-rep-search-icon"></i>
+                <input type="text" id="stsClientTableSearch" class="sts-rep-search-input" placeholder="Search in results..." autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="sts-rep-table-wrap">
+            @if (clients.Any())
+            {
+                <table class="table sts-rep-table" id="clientTable">
+                    <thead>
+                        <tr>
+                            <th>Client ID</th>
+                            <th>Company Name</th>
+                            <th>Reference</th>
+                            <th>Contact Number</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                            <th>City</th>
+                            <th>Country</th>
+                            <th>Postal Code</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var rowIndex = 0;
+                        }
+                        @foreach (var item in clients)
+                        {
+                            var addr = item.eng_address_master;
+                            var compName = item.Company_Name ?? "";
+                            var initials = compName.Length >= 2 ? compName.Substring(0, 2).ToUpper() : (compName.Length == 1 ? compName.ToUpper() : "CL");
+                            var avatarBg = avatarColors[rowIndex % avatarColors.Length];
+                            rowIndex++;
+
+                            var addrParts = new List<string>();
+                            if (addr != null)
+                            {
+                                if (!string.IsNullOrWhiteSpace(addr.Address1)) { addrParts.Add(addr.Address1.Trim()); }
+                                if (!string.IsNullOrWhiteSpace(addr.Address2)) { addrParts.Add(addr.Address2.Trim()); }
+                            }
+                            var combinedAddress = string.Join(", ", addrParts);
+
+                            <tr>
+                                <td><span class="sts-rep-code-pill">@item.ClientDisplayID</span></td>
+                                <td>
+                                    <div class="sts-rep-name-cell">
+                                        <span class="sts-rep-avatar" style="background:@avatarBg;">@initials</span>
+                                        <span class="sts-rep-name-strong">@compName</span>
+                                    </div>
+                                </td>
+                                <td>@item.Reference</td>
+                                <td>@(addr != null ? addr.Mobile : "")</td>
+                                <td>@(addr != null ? addr.Email : "")</td>
+                                <td class="sts-rep-address-cell">@combinedAddress</td>
+                                <td>@(addr != null ? addr.City : "")</td>
+                                <td>@item.Country</td>
+                                <td>@(addr != null ? addr.Postal_Code : "")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="sts-rep-empty">
+                    <i class="fa fa-building-o" style="font-size:28px; margin-bottom:10px; display:block; color:#94a3b8;"></i>
+                    <strong style="color:#00307B;">No clients found</strong>
+                    <div style="font-size:13px; margin-top:4px;">Try selecting a different client or reset filters to view all available records.</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="sts-rep-toast" id="stsClientToast"></div>
+</div>
+
+<script>
+    (function () {
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('ERP Reports', 'Client Reports');
+        }
+
+        function showToast(msg) {
+            var $t = $('#stsClientToast');
+            $t.text(msg).stop(true, true).fadeIn(180);
+            setTimeout(function () { $t.fadeOut(240); }, 2400);
+        }
+
+        var initialCompanyName = $('#Company_Name').val() || 'Select';
+
+        function exportFormatter(data, row, column, node) {
+            if (!node) return data;
+            var $node = $(node);
+            var $strong = $node.find('.sts-rep-name-strong');
+            if ($strong.length) {
+                return $.trim($strong.text());
+            }
+            return $.trim($node.text());
+        }
+
+        var currentdate = new Date();
+        var datetime = currentdate.getDate() + ""
+            + (currentdate.getMonth() + 1) + ""
+            + currentdate.getFullYear() + " "
+            + currentdate.getHours() + ""
+            + currentdate.getMinutes() + ""
+            + currentdate.getSeconds();
+
+        var clientTable = null;
+        if ($('#clientTable').length) {
+            if ($.fn.DataTable.isDataTable('#clientTable')) {
+                $('#clientTable').DataTable().destroy();
+            }
+
+            clientTable = $('#clientTable').DataTable({
+                autoWidth: false,
+                scrollX: true,
+                pageLength: 10,
+                dom: 'Brtip',
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: 'Excel',
+                        title: 'Client Details-' + datetime,
+                        exportOptions: {
+                            columns: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+                            modifier: { search: 'applied' },
+                            format: { body: exportFormatter }
+                        }
+                    },
+                    {
+                        extend: 'csvHtml5',
+                        text: 'CSV',
+                        title: 'Client Details-' + datetime,
+                        exportOptions: {
+                            columns: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+                            modifier: { search: 'applied' },
+                            format: { body: exportFormatter }
+                        }
+                    }
+                ],
+                drawCallback: function () {
+                    if (!clientTable) return;
+                    var info = clientTable.page.info();
+                    $('#stsClientFilteredBadge').text(info.recordsDisplay + (info.recordsDisplay === 1 ? ' record' : ' records'));
+                }
+            });
+        }
+
+        function triggerExport(type) {
+            if (!clientTable) {
+                showToast('No client records available to export');
+                return;
+            }
+            var idx = type === 'excel' ? 0 : (type === 'csv' ? 1 : -1);
+            if (idx >= 0) {
+                clientTable.button(idx).trigger();
+                showToast('Downloaded Client Report (' + type.toUpperCase() + ')');
+            }
+        }
+
+        if (window.stsClientPendingExport) {
+            var pendingType = window.stsClientPendingExport;
+            window.stsClientPendingExport = null;
+            setTimeout(function () {
+                triggerExport(pendingType);
+            }, 80);
+        }
+
+        $('#stsClientTableSearch').on('input', function () {
+            if (clientTable) {
+                clientTable.search($(this).val()).draw();
+            }
+        });
+
+        $('#stsClientGenerateToggle').on('click', function (e) {
+            e.stopPropagation();
+            var $menu = $('#stsClientGenerateMenu');
+            var willOpen = !$menu.hasClass('open');
+            $menu.toggleClass('open', willOpen);
+            $(this).attr('aria-expanded', willOpen ? 'true' : 'false');
+        });
+
+        $(document).off('click.stsClientGenerate').on('click.stsClientGenerate', function () {
+            $('#stsClientGenerateMenu').removeClass('open');
+            $('#stsClientGenerateToggle').attr('aria-expanded', 'false');
+        });
+
+        $('#stsClientGenerateMenu').on('click', '.sts-rep-generate-item', function (e) {
+            e.stopPropagation();
+            var type = $(this).data('export');
+            $('#stsClientGenerateMenu').removeClass('open');
+            $('#stsClientGenerateToggle').attr('aria-expanded', 'false');
+
+            var selectedCompanyName = $('#Company_Name').val() || 'Select';
+            if (selectedCompanyName !== initialCompanyName) {
+                window.stsClientPendingExport = type;
+                $('#report-clientIndex-search').trigger('click');
+            } else {
+                triggerExport(type);
+            }
+        });
+
+        $('#stsClientResetBtn').on('click', function () {
+            window.stsClientPendingExport = null;
+            var $select = $('#Company_Name');
+            if ($select.length) {
+                $select.val('Select');
+            }
+            $('#stsClientTableSearch').val('');
+            $('#report-clientIndex-search').trigger('click');
+        });
+    })();
+</script>

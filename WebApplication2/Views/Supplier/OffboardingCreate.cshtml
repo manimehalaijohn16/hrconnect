@@ -1,0 +1,149 @@
+@model Eng360Web.Models.ViewModel.OffboardingViewModel
+
+@{
+    Layout = null;
+}
+
+<style>
+    .sts-mod-modal { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0F172A; background: #FFFFFF; border-radius: 16px; overflow: hidden; }
+    .sts-mod-modal-header { background: linear-gradient(135deg, #00307B 0%, #1E3A5F 100%); color: #FFFFFF; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sts-mod-modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-mod-modal-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #FFFFFF; flex-shrink: 0; }
+    .sts-mod-modal-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; }
+    .sts-mod-modal-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-mod-modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1); color: #FFFFFF; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sts-mod-modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .sts-mod-modal-body { padding: 20px 24px; background: #F8FAFC; max-height: 70vh; overflow-y: auto; }
+    .sts-mod-section { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03); }
+    .sts-mod-section:last-child { margin-bottom: 0; }
+    .sts-mod-section.accent-blue { border-top: 3px solid #00307B; }
+    .sts-mod-section.accent-amber { border-top: 3px solid #D97706; }
+    .sts-mod-section-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #00307B; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #F1F5F9; }
+    .sts-mod-section-badge { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-blue .sts-mod-section-badge { background: #EDF3FC; color: #00307B; }
+    .accent-amber .sts-mod-section-badge { background: #FFFBEB; color: #D97706; }
+
+    .sts-mod-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-mod-label { font-size: 12.5px; font-weight: 600; color: #334155; margin: 0; }
+    .sts-mod-label.required::after { content: " *"; color: #DC2626; font-weight: 700; }
+    .sts-mod-input, .sts-mod-select { width: 100%; height: 38px; padding: 7px 12px; border: 1px solid #CBD5E1; border-radius: 9px; font-size: 13.5px; color: #0F172A; background: #FFFFFF !important; outline: none; }
+    .sts-mod-input[readonly], .sts-mod-textarea[readonly] { background: #F1F5F9 !important; color: #475569; }
+    .sts-mod-textarea { width: 100%; min-height: 76px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 9px; font-size: 13.5px; color: #0F172A; background: #FFFFFF; outline: none; resize: vertical; }
+    .sts-mod-input:focus, .sts-mod-select:focus, .sts-mod-textarea:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-mod-val { font-size: 12px; color: #DC2626; font-weight: 500; }
+
+    .sts-mod-modal-footer { padding: 14px 24px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .sts-mod-btn { height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+    .sts-mod-btn-cancel { background: #FFFFFF; border-color: #CBD5E1; color: #475569; }
+    .sts-mod-btn-cancel:hover { background: #F1F5F9; color: #0F172A; }
+    .sts-mod-btn-primary { background: linear-gradient(135deg, #00307B 0%, #00245F 100%); color: #FFFFFF; box-shadow: 0 4px 10px rgba(0, 48, 123, 0.25); }
+    .sts-mod-btn-primary:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); }
+    @@media (max-width: 768px) { .sts-mod-grid-2, .sts-mod-grid-3 { grid-template-columns: 1fr; } }
+</style>
+
+<script src="~/Scripts/moment.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.js"></script>
+<link href="~/Content/bootstrap-datetimepicker.css" rel="stylesheet" />
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon"><i class="fa fa-sign-out"></i></div>
+            <div>
+                <h4 class="sts-mod-modal-title">Create Employee Offboarding</h4>
+                <p class="sts-mod-modal-sub">Initiate an employee offboarding record and review assigned assets.</p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    @using (Html.BeginForm("OffboardingCreate", "Supplier", FormMethod.Post, new { role = "form", id = "offboardingForm", enctype = "multipart/form-data", onsubmit = "return false;" }))
+    {
+        @Html.AntiForgeryToken()
+        <div class="sts-mod-modal-body">
+            @Html.ValidationSummary(true, "", new { @class = "sts-mod-val" })
+
+            <div class="sts-mod-section accent-blue">
+                <div class="sts-mod-section-title">
+                    <span class="sts-mod-section-badge">1</span>
+                    <span>Employee &amp; Resignation Details</span>
+                </div>
+
+                <div class="sts-mod-grid-3" style="margin-bottom: 14px;">
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.EmployeeName, new { @class = "sts-mod-label required" })
+                        @Html.DropDownList("EmpID", null, htmlAttributes: new { @class = "sts-mod-select", onchange = "GetDetailsEMP(this)" })
+                        @Html.ValidationMessageFor(model => model.EmployeeName, "", new { @class = "sts-mod-val" })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Designation</label>
+                        @Html.EditorFor(model => model.Groupname, new { htmlAttributes = new { @class = "sts-mod-input", @readonly = "readonly" } })
+                        @Html.ValidationMessageFor(model => model.Groupname, "", new { @class = "sts-mod-val" })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Client / Consultant Details</label>
+                        @Html.EditorFor(model => model.ConsultantDetails, new { htmlAttributes = new { @class = "sts-mod-input", @readonly = "readonly" } })
+                        @Html.ValidationMessageFor(model => model.ConsultantDetails, "", new { @class = "sts-mod-val" })
+                    </div>
+                </div>
+
+                <div class="sts-mod-grid-2" style="margin-bottom: 14px;">
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.ResignationDate, new { @class = "sts-mod-label required" })
+                        @Html.EditorFor(model => model.ResignationDate, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "DD/MM/YYYY" } })
+                        @Html.ValidationMessageFor(model => model.ResignationDate, "", new { @class = "sts-mod-val" })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.NoticePeriod, new { @class = "sts-mod-label required" })
+                        @Html.EditorFor(model => model.NoticePeriod, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "e.g. 30 Days" } })
+                        @Html.ValidationMessageFor(model => model.NoticePeriod, "", new { @class = "sts-mod-val" })
+                    </div>
+                </div>
+
+                <div class="sts-mod-form-group">
+                    @Html.LabelFor(model => model.Reason, new { @class = "sts-mod-label required" })
+                    @Html.TextAreaFor(model => model.Reason, new { @class = "sts-mod-textarea", placeholder = "Enter reason for resignation..." })
+                    @Html.ValidationMessageFor(model => model.Reason, "", new { @class = "sts-mod-val" })
+                </div>
+            </div>
+
+            <div class="sts-mod-section accent-amber">
+                <div class="sts-mod-section-title">
+                    <span class="sts-mod-section-badge">2</span>
+                    <span>Assigned Asset List</span>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Asset List Details</label>
+                    @Html.TextAreaFor(model => model.AssetList, new { @class = "sts-mod-textarea", @readonly = "readonly", placeholder = "Assigned asset types will appear here when an employee is selected." })
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-modal-footer">
+            <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">Cancel</button>
+            <button type="button" id="create-offboarding-dialog-save" class="sts-mod-btn sts-mod-btn-primary">
+                <i class="fa fa-check"></i> Save Offboarding
+            </button>
+        </div>
+    }
+</div>
+
+<script>
+    $('#ResignationDate').datetimepicker({ format: 'DD/MM/YYYY', maxDate: new Date(), useCurrent: false });
+
+    $("form").removeData("validator");
+    $("form").removeData("unobtrusiveValidation");
+    $.validator.unobtrusive.parse("form");
+
+    function GetDetailsEMP() {
+        var emp = document.getElementById("EmpID").value;
+        $.post("/Supplier/EMPDetails?emp=" + emp, { @Html.AntiForgeryTokenForAjaxPost() }, function (datanew) {
+            $("#Groupname").val(datanew.Group);
+            $("#ConsultantDetails").val(datanew.clientname);
+            $("#AssetList").val(datanew.Assetdetails);
+        });
+    }
+</script>

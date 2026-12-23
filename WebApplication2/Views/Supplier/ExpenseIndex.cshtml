@@ -1,0 +1,942 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.ExpenseViewModel>
+
+
+
+@{
+    Layout = null;
+}
+
+<style>
+    .sts-ex-page {
+        background: #FFFFFF;
+        padding: 20px 24px 32px;
+        min-height: calc(100vh - 64px);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+    }
+
+    /* Header */
+    .sts-ex-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+    }
+
+    .sts-ex-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .sts-ex-accent-bar {
+        width: 4px;
+        height: 44px;
+        border-radius: 4px;
+        background: linear-gradient(180deg, #00307B 0%, #06B6D4 55%, #10B981 100%);
+        flex-shrink: 0;
+    }
+
+    .sts-ex-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #00307B;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+    }
+
+    .sts-ex-subtitle {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #64748B;
+        font-weight: 400;
+    }
+
+    .sts-ex-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #FFFFFF !important;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none !important;
+        box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .sts-ex-btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 36, 95, 0.32);
+        color: #FFFFFF !important;
+    }
+
+    /* KPI Cards (Admin Employee & Client Standard) */
+    .sts-ex-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .sts-ex-kpi-card {
+        border-radius: 12px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sts-ex-kpi-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 48, 123, 0.07);
+    }
+
+    .sts-ex-kpi-total {
+        background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%);
+        border-color: #C7D8F4;
+        border-top: 3px solid #00307B;
+    }
+    .sts-ex-kpi-total .sts-ex-kpi-label { color: #00307B; }
+    .sts-ex-kpi-total .sts-ex-kpi-value { color: #00307B; }
+    .sts-ex-kpi-total .sts-ex-kpi-icon { color: #00307B; }
+
+    .sts-ex-kpi-pending {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border-color: #fde68a;
+        border-top: 3px solid #d97706;
+    }
+    .sts-ex-kpi-pending .sts-ex-kpi-label { color: #92400e; }
+    .sts-ex-kpi-pending .sts-ex-kpi-value { color: #b45309; }
+    .sts-ex-kpi-pending .sts-ex-kpi-icon { color: #d97706; }
+
+    .sts-ex-kpi-approved {
+        background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+        border-color: #99f6e4;
+        border-top: 3px solid #0d9488;
+    }
+    .sts-ex-kpi-approved .sts-ex-kpi-label { color: #115e59; }
+    .sts-ex-kpi-approved .sts-ex-kpi-value { color: #0d9488; }
+    .sts-ex-kpi-approved .sts-ex-kpi-icon { color: #0d9488; }
+
+    .sts-ex-kpi-rejected {
+        background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+        border-color: #fecdd3;
+        border-top: 3px solid #e11d48;
+    }
+    .sts-ex-kpi-rejected .sts-ex-kpi-label { color: #9f1239; }
+    .sts-ex-kpi-rejected .sts-ex-kpi-value { color: #e11d48; }
+    .sts-ex-kpi-rejected .sts-ex-kpi-icon { color: #e11d48; }
+
+    .sts-ex-kpi-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 4px;
+    }
+
+    .sts-ex-kpi-value {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .sts-ex-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.88);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.1);
+    }
+
+    /* Main Card */
+    .sts-ex-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        overflow: hidden;
+    }
+
+    /* Toolbar */
+    .sts-ex-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 20px 0;
+        border-bottom: 1px solid #E2E8F0;
+        background: #FFFFFF;
+    }
+
+    .sts-ex-tabs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sts-ex-tab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px 13px;
+        border: none;
+        border-bottom: 2.5px solid transparent;
+        background: transparent;
+        color: #64748B;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sts-ex-tab-btn:hover {
+        color: #00307B;
+    }
+
+    .sts-ex-tab-btn.active {
+        color: #00307B;
+        border-bottom-color: #00307B;
+    }
+
+    .sts-ex-tab-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 20px;
+        padding: 0 7px;
+        border-radius: 999px;
+        background: #F1F5F9;
+        color: #475569;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    .sts-ex-tab-btn.active .sts-ex-tab-pill {
+        background: #EDF3FC;
+        color: #00307B;
+    }
+
+    /* Single-line Filter Bar */
+    .sts-ex-filters {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: nowrap;
+        padding-bottom: 12px;
+    }
+
+    .sts-ex-search-wrap {
+        position: relative;
+        width: 230px;
+        flex: 0 0 230px;
+    }
+
+    .sts-ex-search-wrap i {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94A3B8;
+        font-size: 13px;
+        pointer-events: none;
+    }
+
+    .sts-ex-search-input {
+        width: 100%;
+        height: 36px;
+        padding: 6px 12px 6px 32px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sts-ex-search-input:focus {
+        border-color: #00307B;
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-ex-filter-select {
+        width: 170px;
+        flex: 0 0 170px;
+        height: 36px;
+        padding: 6px 10px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF;
+        outline: none;
+    }
+
+    .sts-ex-filters .sts-gcselect {
+        width: 170px !important;
+        flex: 0 0 170px !important;
+        display: inline-block !important;
+        margin: 0 !important;
+    }
+
+    .sts-ex-filters .sts-gcselect-btn {
+        height: 36px !important;
+        min-height: 36px !important;
+        border-radius: 8px !important;
+    }
+
+    .sts-ex-btn-reset {
+        height: 36px;
+        padding: 0 14px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        background: #FFFFFF;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sts-ex-btn-reset:hover {
+        background: #F8FAFC;
+        color: #0F172A;
+        border-color: #94A3B8;
+    }
+
+    /* Tab Body & Tables */
+    .sts-ex-body {
+        padding: 18px 20px 20px;
+    }
+
+    .sts-ex-tab-pane {
+        display: none;
+    }
+
+    .sts-ex-tab-pane.active {
+        display: block;
+    }
+
+    .sts-ex-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .sts-ex-page table.dataTable,
+    .sts-ex-page table.table {
+        width: 100% !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        overflow: hidden;
+        margin-top: 0 !important;
+        margin-bottom: 12px !important;
+    }
+
+    .sts-ex-page table.dataTable thead th,
+    .sts-ex-page table.table thead th {
+        background-color: #00307B !important;
+        color: #FFFFFF !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        padding: 12px 14px !important;
+        border-bottom: none !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+        white-space: nowrap;
+    }
+
+    .sts-ex-page table.dataTable thead th:last-child,
+    .sts-ex-page table.table thead th:last-child {
+        border-right: none !important;
+    }
+
+    .sts-ex-page table.dataTable tbody td,
+    .sts-ex-page table.table tbody td {
+        padding: 12px 14px !important;
+        font-size: 13px !important;
+        color: #1E293B !important;
+        border-top: 1px solid #F1F5F9 !important;
+        border-right: none !important;
+        border-left: none !important;
+        vertical-align: middle !important;
+        background: #FFFFFF !important;
+    }
+
+    .sts-ex-page table.dataTable tbody tr:hover td,
+    .sts-ex-page table.table tbody tr:hover td {
+        background-color: #F8FAFC !important;
+    }
+
+    .sts-ex-page .dataTables_info {
+        font-size: 12.5px;
+        color: #64748B;
+        padding-top: 8px;
+    }
+
+    .sts-ex-page .dataTables_paginate {
+        padding-top: 6px;
+    }
+
+    .sts-ex-page .dataTables_paginate .paginate_button {
+        border-radius: 7px !important;
+        padding: 5px 11px !important;
+        font-size: 12.5px !important;
+        border: 1px solid #E2E8F0 !important;
+        background: #FFFFFF !important;
+        color: #475569 !important;
+        margin-left: 4px !important;
+    }
+
+    .sts-ex-page .dataTables_paginate .paginate_button.current,
+    .sts-ex-page .dataTables_paginate .paginate_button.current:hover {
+        background: #00307B !important;
+        border-color: #00307B !important;
+        color: #FFFFFF !important;
+    }
+
+    .btncheck {
+        color: #00307B;
+    }
+
+    @@media (max-width: 1100px) {
+        .sts-ex-kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .sts-ex-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .sts-ex-filters {
+            justify-content: flex-end;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .sts-ex-page {
+            padding: 16px;
+        }
+
+        .sts-ex-kpi-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sts-ex-filters {
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+
+        .sts-ex-search-wrap,
+        .sts-ex-filter-select,
+        .sts-ex-filters .sts-gcselect {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+    }
+</style>
+
+<div class="sts-ex-page">
+    <div class="sts-ex-header">
+        <div class="sts-ex-title-wrap">
+            <div class="sts-ex-accent-bar"></div>
+            <div>
+                <h1 class="sts-ex-title">My Claims</h1>
+                <p class="sts-ex-subtitle">Submit, track, and manage your expense claims and reimbursements.</p>
+            </div>
+        </div>
+        <button type="button" class="sts-ex-btn-primary" onclick="ExpenseCreate()">
+            <i class="fa fa-plus"></i>
+            <span>Submit New Claim</span>
+        </button>
+    </div>
+
+    <div class="sts-ex-kpi-grid">
+        <div class="sts-ex-kpi-card sts-ex-kpi-total">
+            <div>
+                <div class="sts-ex-kpi-label">Total Claims</div>
+                <div class="sts-ex-kpi-value" id="stsExKpiTotal">0</div>
+            </div>
+            <div class="sts-ex-kpi-icon"><i class="fa fa-file-text-o"></i></div>
+        </div>
+        <div class="sts-ex-kpi-card sts-ex-kpi-pending">
+            <div>
+                <div class="sts-ex-kpi-label">Pending Claims</div>
+                <div class="sts-ex-kpi-value" id="stsExKpiPending">0</div>
+            </div>
+            <div class="sts-ex-kpi-icon"><i class="fa fa-clock-o"></i></div>
+        </div>
+        <div class="sts-ex-kpi-card sts-ex-kpi-approved">
+            <div>
+                <div class="sts-ex-kpi-label">Approved Claims</div>
+                <div class="sts-ex-kpi-value" id="stsExKpiApproved">0</div>
+            </div>
+            <div class="sts-ex-kpi-icon"><i class="fa fa-check-circle-o"></i></div>
+        </div>
+        <div class="sts-ex-kpi-card sts-ex-kpi-rejected">
+            <div>
+                <div class="sts-ex-kpi-label">Rejected Claims</div>
+                <div class="sts-ex-kpi-value" id="stsExKpiRejected">0</div>
+            </div>
+            <div class="sts-ex-kpi-icon"><i class="fa fa-times-circle-o"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-ex-card" id="tabsClaim">
+        <div class="sts-ex-toolbar">
+            <div class="sts-ex-tabs" role="tablist">
+                <button type="button" class="sts-ex-tab-btn active" data-target="tabs-1" role="tab">
+                    <span>Pending</span>
+                    <span class="sts-ex-tab-pill" id="stsExTabCountPending">0</span>
+                </button>
+                <button type="button" class="sts-ex-tab-btn" data-target="tabs-2" role="tab">
+                    <span>Approved</span>
+                    <span class="sts-ex-tab-pill" id="stsExTabCountApproved">0</span>
+                </button>
+                <button type="button" class="sts-ex-tab-btn" data-target="tabs-3" role="tab">
+                    <span>Rejected</span>
+                    <span class="sts-ex-tab-pill" id="stsExTabCountRejected">0</span>
+                </button>
+            </div>
+
+            <div class="sts-ex-filters">
+                <div class="sts-ex-search-wrap">
+                    <i class="fa fa-search"></i>
+                    <input type="text" id="stsExSearch" class="sts-ex-search-input" placeholder="Search claims..." />
+                </div>
+                <select id="stsExCategoryFilter" class="sts-ex-filter-select">
+                    <option value="">All Categories</option>
+                </select>
+                <button type="button" id="stsExReset" class="sts-ex-btn-reset">Reset</button>
+            </div>
+        </div>
+
+        <div class="sts-ex-body">
+            <div id="tabs-1" class="sts-ex-tab-pane active">
+                <div class="sts-ex-table-wrap">
+                    <table class="table table-striped table-bordered" id="claimTablePending">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Employee Name
+                                    </th>
+                                    <th>
+                                        Expense Type
+                                    </th>
+                                    <th>Date</th>
+                                    <th>
+                                        Amount
+                                    </th>
+
+                                    @*<th>
+            Status
+        </th>*@
+                                    <th>Download Bill</th>
+
+                                    <th>Actions</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    if (item.Expense_status == 1)
+                                    {
+
+
+                                <tr>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.EmployeeName)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Expense_type)
+                                    </td>
+                                    <td>
+                                        @{
+                                            var dt = Convert.ToString(item.Expense_Date);
+                                            var condt = DateTime.Parse(dt).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                        }
+                                        @condt
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Expense_amount)
+                                    </td>
+                                    @*<td> @Html.DisplayFor(modelItem => item.Status)</td>*@
+
+
+                                    <td>
+                                        @if (item.Bill_path != null)
+                                        {
+
+                                            <a href="@Url.Action("BillDownload", "Supplier", new { id = @item.ExpenseID })"> <i class="fa fa-download" title="Download Bills" style="color:darkblue" aria-hidden="true"></i> </a>
+
+
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if ((Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1023) || ((Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030) && item.CreatedBy != @ViewBag.EmpId))
+                                        {
+
+
+                                            <a class="btn" title="View Expense" onclick="ViewExpense(@item.ExpenseID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+                                            <a class="btn" title=" To Approve" onclick="ApproveExpense(@item.ExpenseID)"> <i class="fa fa-check action-check" aria-hidden="true"></i> </a>
+                                            <a class="btn" title="To Reject" onclick="RejectExpense(@item.ExpenseID)"> <i class="fa fa-times action-times" aria-hidden="true"></i> </a>
+
+                                        }
+
+                                        else
+                                        {
+                                            <a class="btn" title="View Expense" onclick="ViewExpense(@item.ExpenseID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+
+                                        }
+
+
+                                    </td>
+
+
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
+
+
+                    </div>
+
+
+
+                </div>
+            </div>
+
+            <div id="tabs-2" class="sts-ex-tab-pane">
+                <div class="sts-ex-table-wrap">
+                    <table class="table table-striped table-bordered" id="claimTableApproved">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Employee Name
+                                    </th>
+                                    <th>
+                                        Expense Type
+                                    </th>
+                                    <th>Date</th>
+                                    <th>
+                                        Amount
+                                    </th>
+
+
+
+                                    @*<th>
+            Status
+        </th>*@
+                                    <th>Approved on</th>
+                                    <th>Download Bill</th>
+
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    if (item.Expense_status == 2)
+                                    {
+                                <tr>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.EmployeeName)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Expense_type)
+                                    </td>
+                                    <td>
+                                        @{
+                                            var dt = Convert.ToString(item.Expense_Date);
+                                            var condt = DateTime.Parse(dt).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                        }
+                                        @condt
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Expense_amount)
+                                    </td>
+                                    @*<td> @Html.DisplayFor(modelItem => item.Status)</td>*@
+
+                                    <td>
+                                        @{
+                                            var condt1 = DateTime.Parse(item.ApprovalDate).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                        }
+                                        @condt1
+                                    </td>
+                                    <td>
+                                        @if (item.Bill_path != null)
+                                        {
+                                            <a href="@Url.Action("BillDownload", "Supplier", new { id = @item.ExpenseID })"> <i class="fa fa-download" title="Download Bills" style="color:darkblue" aria-hidden="true"></i> </a>
+
+                                        }
+                                    </td>
+                                    <td>
+
+
+
+                                        @if ((Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1023) || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030))
+                                        {
+                                            <a class="btn" title="View Expense" onclick="ViewExpense(@item.ExpenseID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+                                            <a class="btn" title="To Reject" onclick="RejectExpense(@item.ExpenseID)"> <i class="fa fa-times action-times" aria-hidden="true"></i> </a>
+                                        }
+
+                                        @*else if (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030)
+                                            {
+                                                if (item.Status == "Completed")
+                                                {
+                                                    <a class="btn" title="View Expense" onclick="ViewExpense(@item.ExpenseID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+
+
+                                                }
+                                                else
+                                                {
+                                                    <a class="btn" title="To change Status" onclick="ExpenseComplete(@item.ExpenseID)"> <i class="fa fa-check action-check" aria-hidden="true"></i> </a>
+                                                    <a class="btn" title="View Expense" onclick="ViewExpense(@item.ExpenseID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+
+                                                }
+
+                                                           }*@
+                                        else
+                                        {
+                                            <a class="btn" title="View Expense" onclick="ViewExpense(@item.ExpenseID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+
+                                        }
+
+                                    </td>
+
+
+
+
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
+
+
+                    </div>
+
+
+
+                </div>
+            </div>
+
+            <div id="tabs-3" class="sts-ex-tab-pane">
+                <div class="sts-ex-table-wrap">
+                    <table class="table table-striped table-bordered" id="claimTableRejected">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Employee Name
+                                    </th>
+                                    <th>
+                                        Expense Type
+                                    </th>
+                                    <th>Date</th>
+                                    <th>
+                                        Amount
+                                    </th>
+                                    @*<th>Status</th>*@
+                                    <th>
+                                        Rejected on
+                                    </th>
+                                    <th>
+                                        Remarks
+                                    </th>
+
+
+
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    if (item.Expense_status == 3)
+                                    {
+                                <tr>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.EmployeeName)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Expense_type)
+                                    </td>
+
+                                    <td>
+                                        @{
+                                            var exdt = Convert.ToString(item.Expense_Date);
+                                            var excondt = DateTime.Parse(exdt).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                        }
+                                        @excondt
+                                    </td>
+
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Expense_amount)
+                                    </td>
+                                    @*<td> @Html.DisplayFor(modelItem => item.Status)</td>*@
+
+                                    <td>
+                                        @{
+                                            var redt = Convert.ToString(item.RejectedDate);
+                                            var recondt = DateTime.Parse(redt).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                        }
+                                        @recondt
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.RejectedRemarks)
+                                    </td>
+                                    <td>
+                                        @if ((Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1023 || Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030))
+                                        {
+
+                                            <a class="btn" title="View Expense" onclick="ViewExpense(@item.ExpenseID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+                                        }
+                                        else
+                                        {
+                                            <a class="btn" title="Edit Expense" onclick="EditExpense(@item.ExpenseID)"> <i class="fa fa-pencil action-pencil" aria-hidden="true"></i> </a>
+
+                                        }
+
+                                    </td>
+
+
+
+                                </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        var dtOptions = {
+            autoWidth: false,
+            dom: 'rtip',
+            order: [],
+            language: {
+                emptyTable: 'No claims found in this category.'
+            }
+        };
+
+        var dtPending = $('#claimTablePending').DataTable(dtOptions);
+        var dtApproved = $('#claimTableApproved').DataTable(dtOptions);
+        var dtRejected = $('#claimTableRejected').DataTable(dtOptions);
+        var allTables = [dtPending, dtApproved, dtRejected];
+
+        var pendingCount = dtPending.rows().count();
+        var approvedCount = dtApproved.rows().count();
+        var rejectedCount = dtRejected.rows().count();
+        var totalCount = pendingCount + approvedCount + rejectedCount;
+
+        $('#stsExKpiTotal').text(totalCount);
+        $('#stsExKpiPending').text(pendingCount);
+        $('#stsExKpiApproved').text(approvedCount);
+        $('#stsExKpiRejected').text(rejectedCount);
+        $('#stsExTabCountPending').text(pendingCount);
+        $('#stsExTabCountApproved').text(approvedCount);
+        $('#stsExTabCountRejected').text(rejectedCount);
+
+        // Detect Category column index from header text (fallback to index 1)
+        var catColIdx = 1;
+        $('#claimTablePending thead th').each(function (idx) {
+            var h = $(this).text().toLowerCase();
+            if (h.indexOf('category') !== -1 || h.indexOf('expense type') !== -1 || h.indexOf('type') !== -1) {
+                catColIdx = idx;
+                return false;
+            }
+        });
+
+        // Populate unique categories across all three tables
+        var categorySet = {};
+        $.each(allTables, function (_, dt) {
+            dt.column(catColIdx).data().each(function (val) {
+                var clean = $('<div>').html(val || '').text().trim();
+                if (clean) {
+                    categorySet[clean] = true;
+                }
+            });
+        });
+
+        var $catSelect = $('#stsExCategoryFilter');
+        $.each(Object.keys(categorySet).sort(), function (_, cat) {
+            $catSelect.append($('<option>', { value: cat, text: cat }));
+        });
+
+        // Re-initialize custom select if global helper exists
+        if (typeof window.initGlobalCustomSelects === 'function') {
+            window.initGlobalCustomSelects('#tabsClaim');
+        }
+
+        // Tab switching
+        $('.sts-ex-tab-btn').on('click', function () {
+            var targetId = $(this).data('target');
+            $('.sts-ex-tab-btn').removeClass('active');
+            $(this).addClass('active');
+            $('.sts-ex-tab-pane').removeClass('active');
+            $('#' + targetId).addClass('active');
+
+            $.each(allTables, function (_, dt) {
+                dt.columns.adjust();
+            });
+        });
+
+        // Unified Search
+        $('#stsExSearch').on('keyup change', function () {
+            var query = $(this).val();
+            $.each(allTables, function (_, dt) {
+                dt.search(query).draw();
+            });
+        });
+
+        // Unified Category Filter
+        $('#stsExCategoryFilter').on('change', function () {
+            var val = $(this).val();
+            var regex = val ? '^' + $.fn.dataTable.util.escapeRegex(val) + '$' : '';
+            $.each(allTables, function (_, dt) {
+                dt.column(catColIdx).search(regex, true, false).draw();
+            });
+        });
+
+        // Reset Filters
+        $('#stsExReset').on('click', function () {
+            $('#stsExSearch').val('');
+            $('#stsExCategoryFilter').val('').trigger('change');
+            $.each(allTables, function (_, dt) {
+                dt.search('').columns().search('').draw();
+            });
+        });
+    });
+</script>

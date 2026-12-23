@@ -1,0 +1,29 @@
+# Build output
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+
+# NuGet packages
+packages/
+
+# Visual Studio & IDE
+.vs/
+*.user
+*.suo
+*.pubxml.user
+
+# Logs & local uploads
+*.log
+logs/
+UploadedFiles/
+
+# Local database & sensitive files
+*.mdf
+*.ldf
+*.bak
+*.pfx
+*.pem
+*.key
+*.local.config
+Mail.csv

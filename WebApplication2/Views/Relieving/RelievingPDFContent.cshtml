@@ -1,0 +1,253 @@
+﻿@functions {
+    public IHtmlString GetOrdinalHtml(int day)
+    {
+        string suffix;
+
+        if (day % 100 >= 11 && day % 100 <= 13)
+            suffix = "th";
+        else
+        {
+            switch (day % 10)
+            {
+                case 1: suffix = "st"; break;
+                case 2: suffix = "nd"; break;
+                case 3: suffix = "rd"; break;
+                default: suffix = "th"; break;
+            }
+        }
+
+        return new HtmlString($"{day}<sup>{suffix}</sup>");
+    }
+}
+
+@{
+    Layout = null;
+
+    var todayDate = (DateTime)ViewBag.TodayDate;
+    var relievingDate = (DateTime)ViewBag.RelievingDate;
+    var name = ViewBag.EmployeeName?.ToString();
+    var companyName = ViewBag.CompanyName?.ToString();
+
+    string companyTitle;
+    string companyAddress;
+    string directorTitle;
+    string directorCompany;
+    string city;
+
+    if (companyName == "Cybervault Consultancy Services")
+    {
+        companyTitle = "Cybervault Consultancy Services";
+        companyAddress = @"Level 24-01, CapitaGreen, 138 Market Street,
+Singapore - 048946";
+
+        directorTitle = "Director";
+        directorCompany = companyTitle;
+        city = "Singapore";
+    }
+    else
+    {
+        // Default company
+        companyTitle = "Cybervault Innovation and Technologies Pte Ltd";
+        companyAddress = @"4C & 4D, Heaven Rathakrishnan Enclave, Trichy Road,
+Aryan Soap Colony, Ramasamy Nagar,
+Coimbatore, Tamil Nadu - 641045";
+
+        directorTitle = "Director-India";
+        directorCompany = companyTitle;
+        city = "Coimbatore";
+    }
+}
+
+<div class="pdf-container">
+
+    <style>
+        .pdf-container {
+            font-family: Calibri,sans-serif;
+            font-size: 11pt;
+            min-height: 1040px;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .pdf-container .container {
+                width: 100%;
+                padding-bottom: 40px;
+                flex: 1 0 auto;
+            }
+
+            .pdf-container .header {
+                position: relative;
+                height: 120px;
+            }
+
+            .pdf-container .logo {
+                position: absolute;
+                top: -10px;
+                right: 0;
+            }
+
+                .pdf-container .logo img {
+                    height: 45px;
+                }
+
+            .pdf-container .date {
+                position: absolute;
+                top: 45px;
+                right: 0;
+                text-align: right;
+            }
+
+            .pdf-container .title {
+                text-align: center;
+                font-size: 12pt;
+                margin-top: 55px;
+            }
+
+            .pdf-container .content {
+                line-height: 1.6;
+                text-align: justify;
+                margin-top: 12px;
+            }
+
+                .pdf-container .content p {
+                    margin: 0 0 10px 0;
+                }
+
+            .pdf-container .signature {
+                margin-top: 40px;
+            }
+
+                .pdf-container .signature img {
+                    height: 60px;
+                    margin-bottom: 5px;
+                }
+
+            .pdf-container .sign-name {
+                font-weight: bold;
+            }
+
+            .pdf-container .footer {
+                margin-top: auto;
+                font-size: 10pt;
+                padding-top: 20px;
+            }
+
+            .pdf-container .footer-line {
+                border-top: 1px solid #0094ff;
+                margin-bottom: 10px;
+            }
+
+            .pdf-container .footer-content {
+                display: flex;
+                justify-content: space-between;
+            }
+
+            .pdf-container .footer-left {
+                max-width: 100%;
+            }
+
+            .pdf-container .footer-right {
+                text-align: right;
+            }
+    </style>
+
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+
+            <div class="logo">
+                <img src="@(
+            Request.Url.Scheme + "://" + Request.Url.Authority +
+            Url.Content("~/images/CompanyLogo/6c84f96e-ac7a-4f5d-9b0f-cd0b1eded353.PNG")
+            )" />
+            </div>
+
+            <div class="date">
+                @city <br />
+                @GetOrdinalHtml(todayDate.Day)
+                @todayDate.ToString("MMMM yyyy")
+            </div>
+
+            <div class="title">
+                <b>RELIEVING LETTER</b> (CONFIDENTIAL)
+            </div>
+
+        </div>
+
+
+        <!-- EMPLOYEE -->
+        <div class="content">
+            <p><b>Dear @name,</b></p>
+        </div>
+
+
+        <!-- LETTER BODY -->
+        <div class="content">
+            <p>
+                With reference to your resignation from @companyTitle,
+                we hereby confirm our acceptance of the same.
+                You will be relieved of all duties and responsibilities
+                effective from the close of business on
+                <b>
+                    @GetOrdinalHtml(relievingDate.Day)
+                    @relievingDate.ToString("MMMM yyyy")
+                </b>.
+            </p>
+
+            <p>
+                We thank you for your contributions to @companyTitle
+                and wish you success in your future endeavors.
+            </p>
+
+            <p>Sincerely,</p>
+        </div>
+
+
+        <!-- SIGNATURE -->
+        <div class="signature">
+
+            <img src="@(
+        Request.Url.Scheme + "://" + Request.Url.Authority +
+        Url.Content("~/images/CompanyLogo/sign.jpg")
+        )" />
+
+            <div class="sign-name">
+                Rajbabu Gunaseelan
+            </div>
+
+            <div>
+                <b>@directorTitle</b>
+            </div>
+
+            <div>
+                <b>@directorCompany</b>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <div class="footer">
+
+        <div class="footer-line"></div>
+
+        <div class="footer-content">
+
+            <div class="footer-left">
+                <b>@companyTitle</b><br />
+                @Html.Raw(companyAddress.Replace("\n", "<br/>"))
+            </div>
+
+            <div class="footer-right">
+                1
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,253 @@
+@model Eng360Web.Models.ViewModel.FilterViewModel
+@{
+    Layout = null;
+    var items = Model != null && Model.eng_leave_master != null
+        ? Model.eng_leave_master.Where(x => x.IsActive == 1).ToList()
+        : new List<Eng360Web.Models.ViewModel.LeaveMasViewModel>();
+
+    int totalApps = items.Count;
+    int approvedApps = items.Count(x => x.status == 2);
+    int pendingApps = items.Count(x => x.status == 1);
+    decimal approvedDays = items.Where(x => x.status == 2).Sum(x => x.NoOfDays);
+    var firstProfile = items.Select(x => x.eng_employee_profile).FirstOrDefault();
+    var empDisplayName = firstProfile != null ? ((firstProfile.FirstName ?? "") + " " + (firstProfile.LastName ?? "")).Trim() : "Employee";
+    var dateFormat = Eng360Web.Models.Utility.AppSettings.GetDateFormat();
+}
+
+<style>
+    .sts-lri-page {
+        background: #F8FAFC;
+        padding: 20px 24px 32px;
+        min-height: calc(100vh - 64px);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+    }
+    .sts-lri-header {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 16px; margin-bottom: 18px;
+    }
+    .sts-lri-title-wrap { display: flex; align-items: center; gap: 14px; }
+    .sts-lri-accent {
+        width: 4px; height: 44px; border-radius: 4px;
+        background: linear-gradient(180deg, #00307B 0%, #00307B 60%, #289868 100%);
+        flex-shrink: 0;
+    }
+    .sts-lri-title { margin: 0; font-size: 24px; font-weight: 700; color: #00307B; letter-spacing: -0.02em; }
+    .sts-lri-sub { margin: 4px 0 0; font-size: 13px; color: #64748B; }
+    .sts-lri-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-lri-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        height: 38px; padding: 0 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+        cursor: pointer; border: 1px solid #CBD5E1; background: #FFFFFF; color: #00307B !important;
+        transition: all .15s ease; text-decoration: none !important;
+    }
+    .sts-lri-btn:hover { border-color: #00307B; color: #00307B !important; background: #EDF3FC; }
+    .sts-lri-btn-primary {
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        border-color: #00245F; color: #FFFFFF !important;
+    }
+    .sts-lri-btn-primary:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); color: #FFFFFF !important; }
+
+    .sts-lri-kpi-grid {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px; margin-bottom: 16px;
+    }
+    @@media (max-width: 991px) { .sts-lri-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 575px) { .sts-lri-kpi-grid { grid-template-columns: 1fr; } }
+
+    .sts-lri-kpi {
+        border-radius: 12px; padding: 16px 20px; display: flex; align-items: center;
+        justify-content: space-between; gap: 12px; border: 1px solid #E2E8F0;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+    }
+    .sts-lri-kpi.kpi-blue { background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid #00307B; }
+    .sts-lri-kpi.kpi-teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .sts-lri-kpi.kpi-amber { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #fde68a; border-top: 3px solid #d97706; }
+    .sts-lri-kpi.kpi-indigo { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; border-top: 3px solid #4f46e5; }
+    .sts-lri-kpi-lbl { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; color: #334155; }
+    .sts-lri-kpi-val { font-size: 26px; font-weight: 700; line-height: 1.1; color: #00307B; }
+    .sts-lri-kpi-ico {
+        width: 44px; height: 44px; border-radius: 10px; background: rgba(255, 255, 255, 0.88);
+        display: flex; align-items: center; justify-content: center; font-size: 18px;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.1); color: #00307B;
+    }
+
+    .sts-lri-card {
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05); padding: 16px 20px; margin-bottom: 16px;
+    }
+    .sts-lri-filter-row {
+        display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .sts-lri-year-field { width: 200px; }
+    .sts-lri-year-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .sts-lri-results-bar {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+    }
+    .sts-lri-search-wrap { position: relative; width: 240px; }
+    .sts-lri-search-wrap i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px; }
+    .sts-lri-search {
+        width: 100%; height: 36px; padding: 6px 12px 6px 32px;
+        border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; color: #0F172A; outline: none;
+    }
+
+    .sts-lri-page table.dataTable {
+        width: 100% !important; border-collapse: separate !important; border-spacing: 0 !important;
+        border: 1px solid #E2E8F0 !important; border-radius: 10px !important; overflow: hidden;
+    }
+    .sts-lri-page table.dataTable thead th {
+        background-color: #00307B !important; color: #FFFFFF !important;
+        font-size: 12.5px !important; font-weight: 600 !important; padding: 12px 14px !important;
+        border-bottom: none !important; white-space: nowrap;
+    }
+    .sts-lri-page table.dataTable tbody td {
+        padding: 12px 14px !important; font-size: 13px !important; color: #1E293B !important;
+        border-top: 1px solid #F1F5F9 !important; vertical-align: middle !important; background: #FFFFFF !important;
+    }
+    .sts-lri-badge {
+        display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 600;
+    }
+    .sts-lri-badge.is-pending { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .sts-lri-badge.is-approved { background: #EAF7F1; color: #289868; border: 1px solid #A7F3D0; }
+    .sts-lri-badge.is-rejected { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+</style>
+
+<div class="sts-lri-page inner-page--container" id="stsLeaveIndividualPage">
+    <div class="sts-lri-header">
+        <div class="sts-lri-title-wrap">
+            <div class="sts-lri-accent"></div>
+            <div>
+                <h1 class="sts-lri-title">@empDisplayName — Leave History</h1>
+                <p class="sts-lri-sub">Detailed leave applications, durations, and approval status history.</p>
+            </div>
+        </div>
+        <div class="sts-lri-actions">
+            <button type="button" class="sts-lri-btn" id="stsLriExcelBtn"><i class="fa fa-file-excel-o"></i> Excel</button>
+            <button type="button" class="sts-lri-btn" id="stsLriCsvBtn"><i class="fa fa-file-text-o"></i> CSV</button>
+            <a href="javascript:void(0)" class="sts-lri-btn LeaveReport"><i class="fa fa-arrow-left"></i> Back to Leave Report</a>
+        </div>
+    </div>
+
+    <div class="sts-lri-kpi-grid">
+        <div class="sts-lri-kpi kpi-blue">
+            <div><div class="sts-lri-kpi-lbl">Total Records</div><div class="sts-lri-kpi-val">@totalApps</div></div>
+            <div class="sts-lri-kpi-ico"><i class="fa fa-list-alt"></i></div>
+        </div>
+        <div class="sts-lri-kpi kpi-teal">
+            <div><div class="sts-lri-kpi-lbl">Approved Days</div><div class="sts-lri-kpi-val">@approvedDays.ToString("0.#")</div></div>
+            <div class="sts-lri-kpi-ico"><i class="fa fa-calendar-check-o"></i></div>
+        </div>
+        <div class="sts-lri-kpi kpi-indigo">
+            <div><div class="sts-lri-kpi-lbl">Approved Requests</div><div class="sts-lri-kpi-val">@approvedApps</div></div>
+            <div class="sts-lri-kpi-ico"><i class="fa fa-check-circle-o"></i></div>
+        </div>
+        <div class="sts-lri-kpi kpi-amber">
+            <div><div class="sts-lri-kpi-lbl">Pending Requests</div><div class="sts-lri-kpi-val">@pendingApps</div></div>
+            <div class="sts-lri-kpi-ico"><i class="fa fa-clock-o"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-lri-card">
+        @using (Html.BeginForm(null, null, FormMethod.Post, new { role = "form", id = "leavereport" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.EmpID)
+            <div class="sts-lri-filter-row">
+                <div class="sts-lri-year-field">
+                    @Html.Label("Year", htmlAttributes: new { @class = "control-label" })
+                    @Html.DropDownListFor(model => model.SelectedYear,
+                        Enumerable.Range(2022, DateTime.Now.Year - 2022 + 1).Reverse().Select(i => new SelectListItem { Text = i.ToString(), Value = i.ToString() }),
+                        "-Select-", htmlAttributes: new { @class = "form-control" })
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" id="report-leavereportIndividual-search" class="sts-lri-btn sts-lri-btn-primary">
+                        <i class="fa fa-search"></i> Filter by Year
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="sts-lri-card">
+        <div class="sts-lri-results-bar">
+            <h3 style="margin:0; font-size:15.5px; font-weight:700; color:#00307B;">Leave Application Records</h3>
+            <div class="sts-lri-search-wrap">
+                <i class="fa fa-search"></i>
+                <input type="text" id="stsLriTableSearch" class="sts-lri-search" placeholder="Search records..." />
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered" id="payrolltable">
+                <thead>
+                    <tr>
+                        <th>Leave Code</th>
+                        <th>Employee Name</th>
+                        <th>Leave Name</th>
+                        <th>From Date</th>
+                        <th>To Date</th>
+                        <th>Status</th>
+                        <th>No. of Days</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in items)
+                    {
+                        var activex1 = item.NoOfDays.ToString("0.0");
+                        var activex2 = activex1.Substring(activex1.IndexOf('.') + 1);
+                        var activex3 = item.NoOfDays.ToString("0");
+                        <tr>
+                            <td><strong>@Html.DisplayFor(modelItem => item.LeaveMasCode)</strong></td>
+                            <td>@Html.DisplayFor(modelItem => item.eng_employee_profile.FirstName) @Html.DisplayFor(modelItem => item.eng_employee_profile.LastName)</td>
+                            <td>@Html.DisplayFor(modelItem => item.eng_leave_settings.LeaveName)</td>
+                            <td>@(item.FromDate != null ? Convert.ToDateTime(item.FromDate).ToString(dateFormat) : "")</td>
+                            <td>@(item.ToDate != null ? Convert.ToDateTime(item.ToDate).ToString(dateFormat) : "")</td>
+                            <td>
+                                @if (item.status == 1)
+                                {
+                                    <span class="sts-lri-badge is-pending">Pending</span>
+                                }
+                                else if (item.status == 2)
+                                {
+                                    <span class="sts-lri-badge is-approved">Approved</span>
+                                }
+                                else
+                                {
+                                    <span class="sts-lri-badge is-rejected">Rejected</span>
+                                }
+                            </td>
+                            <td>@(activex2 == "0" ? activex3 : activex1)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        if (typeof window.initGlobalCustomSelects === 'function') {
+            window.initGlobalCustomSelects('#stsLeaveIndividualPage');
+        }
+
+        var lriTable = $('#payrolltable').DataTable({
+            autoWidth: false,
+            dom: 'Brtip',
+            order: [],
+            buttons: [
+                { extend: 'excelHtml5', text: 'Excel', title: 'Employee Leave History', exportOptions: { modifier: { search: 'applied' } } },
+                { extend: 'csvHtml5', text: 'CSV', title: 'Employee Leave History', exportOptions: { modifier: { search: 'applied' } } }
+            ]
+        });
+
+        $('.dt-buttons').hide();
+
+        $('#stsLriTableSearch').on('input', function () {
+            lriTable.search($(this).val()).draw();
+        });
+        $('#stsLriExcelBtn').on('click', function () { lriTable.button(0).trigger(); });
+        $('#stsLriCsvBtn').on('click', function () { lriTable.button(1).trigger(); });
+    })();
+</script>

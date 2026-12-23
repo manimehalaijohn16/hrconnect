@@ -1,0 +1,158 @@
+/* ==========================================================================
+   STS HRMS — Global Navy Blue Theme (#00307B) & Table Action Icon Buttons
+   ========================================================================== */
+
+:root {
+    --sts-primary-navy: #00307B;
+    --sts-primary-navy-hover: #00245F;
+    --sts-primary-navy-tint: #EDF3FC;
+    --sts-primary-navy-border: #C7D8F4;
+    --sts-page-bg: #F9FBFC;
+    --sts-text-primary: #101828;
+    --sts-text-secondary: #64748B;
+    --sts-border: #E2E8F0;
+}
+
+.navbar.navbar-default.navbar-static-top,
+body,
+#wrapper,
+#leftMenu.sidebar {
+    background-color: var(--sts-primary-navy) !important;
+}
+
+.btn-primary,
+.pagination > .active > a,
+.pagination > .active > a:hover,
+.pagination > .active > a:focus,
+.pagination > .active > span,
+.pagination > .active > span:hover,
+.pagination > .active > span:focus,
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+    background-color: var(--sts-primary-navy) !important;
+    border-color: var(--sts-primary-navy) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: var(--sts-primary-navy-hover) !important;
+    border-color: var(--sts-primary-navy-hover) !important;
+    color: #FFFFFF !important;
+}
+
+.form-control:focus,
+select.form-control:focus,
+textarea.form-control:focus {
+    border-color: var(--sts-primary-navy) !important;
+    box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.14) !important;
+}
+
+#page-wrapper table td .sts-action-btn,
+#page-wrapper table td .sts-act-btn,
+#page-wrapper table td .sts-ob-act,
+#page-wrapper table td .sts-icon-btn,
+#page-wrapper table td .sts-sal-act,
+#page-wrapper table td .sts-exp-act,
+#page-wrapper table td .sts-rel-act,
+#page-wrapper table.sts-te-table td a.btn,
+#page-wrapper table.sts-lm-table td a.btn,
+#page-wrapper table.dataTable td a.btn[title]:not(.btn-primary):not(.btn-success):not(.btn-warning):not(.btn-danger):not(.btn-info),
+#page-wrapper table.table td a.btn[title]:not(.btn-primary):not(.btn-success):not(.btn-warning):not(.btn-danger):not(.btn-info) {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    margin: 0 2px !important;
+    border-radius: 8px !important;
+    border: 1px solid #E2E8F0 !important;
+    background: #FFFFFF !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    vertical-align: middle !important;
+    text-decoration: none !important;
+    box-shadow: 0 1px 2px rgba(0, 48, 123, 0.04) !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease !important;
+    cursor: pointer !important;
+    line-height: 1 !important;
+}
+
+#page-wrapper table td .sts-action-btn i.fa,
+#page-wrapper table td .sts-act-btn i.fa,
+#page-wrapper table td .sts-ob-act i.fa,
+#page-wrapper table td .sts-icon-btn i.fa,
+#page-wrapper table td .sts-sal-act i.fa,
+#page-wrapper table td .sts-exp-act i.fa,
+#page-wrapper table td .sts-rel-act i.fa,
+#page-wrapper table.sts-te-table td a.btn i.fa,
+#page-wrapper table.sts-lm-table td a.btn i.fa,
+#page-wrapper table.dataTable td a.btn[title]:not(.btn-primary):not(.btn-success):not(.btn-warning):not(.btn-danger):not(.btn-info) i.fa,
+#page-wrapper table.table td a.btn[title]:not(.btn-primary):not(.btn-success):not(.btn-warning):not(.btn-danger):not(.btn-info) i.fa {
+    font-size: 14px !important;
+    margin: 0 !important;
+}
+
+/* View — Primary Navy (#00307B) */
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-eye, i.action-search) {
+    color: #00307B !important;
+}
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-eye, i.action-search):hover {
+    background: #EDF3FC !important;
+    border-color: #C7D8F4 !important;
+    transform: translateY(-1px);
+}
+
+/* Edit — Teal (#0D9488) */
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-pencil, i.action-pencil) {
+    color: #0D9488 !important;
+}
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-pencil, i.action-pencil):hover {
+    background: #F0FDFA !important;
+    border-color: #99F6E4 !important;
+    transform: translateY(-1px);
+}
+
+/* Deactivate / Toggle / Approve — Amber (#D97706) */
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-ban, i.fa-check, i.action-check) {
+    color: #D97706 !important;
+}
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-ban, i.fa-check, i.action-check):hover {
+    background: #FFFBEB !important;
+    border-color: #FDE68A !important;
+    transform: translateY(-1px);
+}
+
+/* Delete / Reject — Rose (#E11D48) */
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-trash, i.fa-trash-o, i.fa-times, i.action-trash, i.action-times) {
+    color: #E11D48 !important;
+}
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-trash, i.fa-trash-o, i.fa-times, i.action-trash, i.action-times):hover {
+    background: #FFF1F2 !important;
+    border-color: #FECDD3 !important;
+    transform: translateY(-1px);
+}
+
+/* Download / PDF / Print — Indigo (#4F46E5) */
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-download, i.fa-file-pdf-o, i.fa-print) {
+    color: #4F46E5 !important;
+}
+#page-wrapper table td :is(.sts-action-btn, .sts-act-btn, .sts-ob-act, .sts-icon-btn, .sts-sal-act, .sts-exp-act, .sts-rel-act, a.btn[title]):has(i.fa-download, i.fa-file-pdf-o, i.fa-print):hover {
+    background: #EEF2FF !important;
+    border-color: #C7D2FE !important;
+    transform: translateY(-1px);
+}
+
+/* Fallback icon colors for direct <i> styling */
+#page-wrapper table td i.fa-eye,
+#page-wrapper table td i.action-search { color: #00307B !important; }
+#page-wrapper table td i.fa-pencil,
+#page-wrapper table td i.action-pencil { color: #0D9488 !important; }
+#page-wrapper table td i.fa-ban,
+#page-wrapper table td i.fa-check,
+#page-wrapper table td i.action-check { color: #D97706 !important; }
+#page-wrapper table td i.fa-trash,
+#page-wrapper table td i.fa-trash-o,
+#page-wrapper table td i.fa-times,
+#page-wrapper table td i.action-trash,
+#page-wrapper table td i.action-times { color: #E11D48 !important; }

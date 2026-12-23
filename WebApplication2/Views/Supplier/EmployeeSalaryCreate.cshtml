@@ -1,0 +1,366 @@
+@model Eng360Web.Models.ViewModel.PayrollViewModel
+
+@{
+    Layout = null;
+}
+
+<style>
+    .sts-mod-modal { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0F172A; background: #FFFFFF; border-radius: 16px; overflow: hidden; }
+    .sts-mod-modal-header { background: linear-gradient(135deg, #00307B 0%, #1E3A5F 100%); color: #FFFFFF; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sts-mod-modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-mod-modal-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #FFFFFF; flex-shrink: 0; }
+    .sts-mod-modal-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; }
+    .sts-mod-modal-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-mod-modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1); color: #FFFFFF; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sts-mod-modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .sts-mod-modal-body { padding: 20px 24px; background: #F8FAFC; max-height: 70vh; overflow-y: auto; }
+    .sts-mod-section { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03); }
+    .sts-mod-section:last-child { margin-bottom: 0; }
+    .sts-mod-section.accent-blue { border-top: 3px solid #00307B; }
+    .sts-mod-section.accent-amber { border-top: 3px solid #D97706; }
+    .sts-mod-section.accent-green { border-top: 3px solid #059669; }
+    .sts-mod-section.accent-red { border-top: 3px solid #DC2626; }
+    .sts-mod-section-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #00307B; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #F1F5F9; }
+    .sts-mod-section-badge { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-blue .sts-mod-section-badge { background: #EDF3FC; color: #00307B; }
+    .accent-amber .sts-mod-section-badge { background: #FFFBEB; color: #D97706; }
+    .accent-green .sts-mod-section-badge { background: #ECFDF5; color: #059669; }
+    .accent-red .sts-mod-section-badge { background: #FEF2F2; color: #DC2626; }
+
+    .sts-mod-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .sts-mod-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-mod-label { font-size: 12.5px; font-weight: 600; color: #334155; margin: 0; }
+    .sts-mod-label.required::after { content: " *"; color: #DC2626; font-weight: 700; }
+    .sts-mod-input, .sts-mod-select { width: 100%; height: 38px; padding: 7px 12px; border: 1px solid #CBD5E1; border-radius: 9px; font-size: 13.5px; color: #0F172A; background: #FFFFFF !important; outline: none; }
+    .sts-mod-input[readonly] { background: #F1F5F9 !important; color: #475569; }
+    .sts-mod-input:focus, .sts-mod-select:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-mod-val { font-size: 12px; color: #DC2626; font-weight: 500; }
+
+    .sts-curr-group { display: flex; align-items: stretch; }
+    .sts-curr-sym { width: 56px !important; text-align: center; border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; border-right: none !important; font-weight: 700; color: #00307B !important; background: #F1F5F9 !important; }
+    .sts-curr-val { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; flex: 1; }
+
+    .sts-mod-modal-footer { padding: 14px 24px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .sts-mod-btn { height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+    .sts-mod-btn-cancel { background: #FFFFFF; border-color: #CBD5E1; color: #475569; }
+    .sts-mod-btn-cancel:hover { background: #F1F5F9; color: #0F172A; }
+    .sts-mod-btn-primary { background: linear-gradient(135deg, #00307B 0%, #00245F 100%); color: #FFFFFF; box-shadow: 0 4px 10px rgba(0, 48, 123, 0.25); }
+    .sts-mod-btn-primary:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); }
+    @@media (max-width: 768px) { .sts-mod-grid-2, .sts-mod-grid-3, .sts-mod-grid-4 { grid-template-columns: 1fr; } }
+</style>
+
+<script src="~/Scripts/moment.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.js"></script>
+<link href="~/Content/bootstrap-datetimepicker.css" rel="stylesheet" />
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon"><i class="fa fa-money"></i></div>
+            <div>
+                <h4 class="sts-mod-modal-title">Add Employee Salary</h4>
+                <p class="sts-mod-modal-sub">Select employee, payroll period, earnings, deductions, and reimbursements.</p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    @using (Html.BeginForm("EmployeeSalaryCreate", "Supplier", FormMethod.Post, new { role = "form", id = "SalaryForm", onsubmit = "return false;" }))
+    {
+        @Html.AntiForgeryToken()
+        <div class="sts-mod-modal-body">
+            @Html.ValidationSummary(true, "", new { @class = "sts-mod-val" })
+
+            <div class="sts-mod-section accent-blue">
+                <div class="sts-mod-section-title">
+                    <span class="sts-mod-section-badge">1</span>
+                    <span>Employee &amp; Payroll Period</span>
+                </div>
+
+                <div class="sts-mod-grid-3" style="margin-bottom: 14px;">
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.EmpID, "Employee Name", new { @class = "sts-mod-label required" })
+                        @Html.DropDownList("EmpID", null, htmlAttributes: new { @class = "sts-mod-select", onchange = "GetDetailsEMP(this)" })
+                        @Html.ValidationMessageFor(model => model.EmpID, "", new { @class = "sts-mod-val" })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Designation</label>
+                        @Html.EditorFor(model => model.Groupname, new { htmlAttributes = new { @class = "sts-mod-input", @readonly = "readonly" } })
+                        @Html.ValidationMessageFor(model => model.Groupname, "", new { @class = "sts-mod-val" })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Date of Joining</label>
+                        @Html.EditorFor(model => model.doj, new { htmlAttributes = new { @class = "sts-mod-input", @readonly = "readonly" } })
+                        @Html.ValidationMessageFor(model => model.doj, "", new { @class = "sts-mod-val" })
+                    </div>
+                </div>
+
+                <div class="sts-mod-grid-4" style="margin-bottom: 14px;">
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.StartDate, new { @class = "sts-mod-label required" })
+                        @Html.EditorFor(model => model.StartDate, new { htmlAttributes = new { @class = "sts-mod-input", autocomplete = "off", placeholder = "DD/MM/YYYY" } })
+                        @Html.ValidationMessageFor(model => model.StartDate, "", new { @class = "sts-mod-val" })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.EndDate, new { @class = "sts-mod-label required" })
+                        @Html.EditorFor(model => model.EndDate, new { htmlAttributes = new { @class = "sts-mod-input", autocomplete = "off", placeholder = "DD/MM/YYYY" } })
+                        @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "sts-mod-val" })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.Attendence, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.Attendence, new { htmlAttributes = new { @class = "sts-mod-input", @readonly = "readonly" } })
+                        @Html.ValidationMessageFor(model => model.Attendence, "", new { @class = "sts-mod-val" })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.CurrencyType, "Currency Type", new { @class = "sts-mod-label required" })
+                        @Html.DropDownList("CurrencyType", null, htmlAttributes: new { @class = "sts-mod-select", onchange = "GetSymbol(this)" })
+                        @Html.ValidationMessageFor(model => model.CurrencyType, "", new { @class = "sts-mod-val" })
+                    </div>
+                </div>
+
+                <div class="sts-mod-form-group">
+                    @Html.LabelFor(model => model.CompanyName, "Company Name", new { @class = "sts-mod-label required" })
+                    @Html.DropDownListFor(m => m.CompanyName, new List<SelectListItem>
+                    {
+                        new SelectListItem{Text="Cybervault Innovations and Technologies Pvt Ltd", Value="Cybervault Innovations and Technologies Pvt Ltd"},
+                        new SelectListItem{Text="Cybervault Consultancy Services Pvt Ltd", Value="Cybervault Consultancy Services Pvt Ltd"}
+                    }, htmlAttributes: new { @class = "sts-mod-select" })
+                    @Html.ValidationMessageFor(model => model.CompanyName, "", new { @class = "sts-mod-val" })
+                </div>
+            </div>
+
+            <div class="sts-mod-section accent-amber">
+                <div class="sts-mod-section-title">
+                    <span class="sts-mod-section-badge">2</span>
+                    <span>Attendance &amp; Leave Summary (Auto-Calculated)</span>
+                </div>
+                <div class="sts-mod-grid-4">
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.PaidDays, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.PaidDays, new { htmlAttributes = new { @class = "sts-mod-input", @Value = "0", @readonly = "readonly" } })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.ALTaken, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.ALTaken, new { htmlAttributes = new { @class = "sts-mod-input", @Value = "0.0", @readonly = "readonly" } })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.MLTaken, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.MLTaken, new { htmlAttributes = new { @class = "sts-mod-input", @Value = "0", @readonly = "readonly" } })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.LOPDays, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.LOPDays, new { htmlAttributes = new { @class = "sts-mod-input", @Value = "0", @readonly = "readonly" } })
+                    </div>
+                </div>
+            </div>
+
+            <div class="sts-mod-section accent-green">
+                <div class="sts-mod-section-title">
+                    <span class="sts-mod-section-badge">3</span>
+                    <span>Earnings</span>
+                </div>
+                <div class="sts-mod-grid-3">
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label required">Earning 1 (Basic)</label>
+                        <div class="sts-curr-group">
+                            @Html.EditorFor(model => model.CurrencySymbol, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-sym symbol", @readonly = "readonly", @id = "symbol" } })
+                            @Html.EditorFor(model => model.EarningAmount1, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", @readonly = "readonly" } })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.EarningAmount1, "", new { @class = "sts-mod-val" })
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Earning 2 [Bonus]</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.EarningAmount2, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Earning 3</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.EarningAmount3, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sts-mod-section accent-red">
+                <div class="sts-mod-section-title">
+                    <span class="sts-mod-section-badge">4</span>
+                    <span>Deductions &amp; Reimbursements</span>
+                </div>
+
+                <div class="sts-mod-grid-2" style="margin-bottom: 12px;">
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Deduction 1</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.DeductionAmount1, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Deduction 1 YTD</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.DeductionYTD1, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sts-mod-grid-2" style="margin-bottom: 12px;">
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Deduction 2</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.DeductionAmount2, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Deduction 2 YTD</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.DeductionYTD2, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sts-mod-grid-2" style="margin-bottom: 12px;">
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Deduction 3</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.DeductionAmount3, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Deduction 3 YTD</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.DeductionYTD3, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sts-mod-grid-2">
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Reimbursement 1</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.ReimbursementAmount1, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                    <div class="sts-mod-form-group">
+                        <label class="sts-mod-label">Reimbursement 2</label>
+                        <div class="sts-curr-group">
+                            <input type="text" class="sts-mod-input sts-curr-sym symbol" readonly="readonly" />
+                            @Html.EditorFor(model => model.ReimbursementAmount2, new { htmlAttributes = new { @class = "sts-mod-input sts-curr-val", placeholder = "0" } })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-modal-footer">
+            <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">Cancel</button>
+            <button type="button" id="create-Employeesalary-dialog-save" class="sts-mod-btn sts-mod-btn-primary">
+                <i class="fa fa-check"></i> Save Salary
+            </button>
+        </div>
+    }
+</div>
+
+<script>
+    var currency = document.getElementById("CurrencyType").value;
+    $.post("/Supplier/GetCurrency?currency=" + currency, { @Html.AntiForgeryTokenForAjaxPost() }, function (datanew) {
+        $(".symbol").val(datanew.symbol);
+    });
+
+    $("#EndDate").on('dp.change', function () {
+        var emp = document.getElementById("EmpID").value;
+        if (emp == 0) {
+            $("span[data-valmsg-for='EmpID']").removeClass("field-validation-valid").addClass("field-validation-error");
+            $("span[data-valmsg-for='EmpID']").text("Please Select Employee Name ");
+        } else {
+            $("span[data-valmsg-for='EmpID']").removeClass("field-validation-valid").addClass("field-validation-error");
+            $("span[data-valmsg-for='EmpID']").text("");
+
+            var Enddate = $('#EndDate').val() + "*" + $('#EmpID').val();
+            $.post("/Supplier/EMPWorkingDaysDetails?Enddate=" + Enddate, { @Html.AntiForgeryTokenForAjaxPost() }, function (datanew) {
+                $("#Attendence").val(datanew.attendence);
+                $("#PaidDays").val(datanew.paiddays);
+                $("#ALTaken").val(datanew.AlTaken);
+                $("#MLTaken").val(datanew.MlTaken);
+                $("#LOPDays").val(datanew.LOP);
+                $("#doj").val(datanew.DOJ);
+                $("#Groupname").val(datanew.Group);
+                $("#EarningAmount1").val(datanew.salary);
+                $("#StartDate").val(datanew.StartDate || $("#StartDate").val());
+
+                if (datanew.error == "Pay Date Error") {
+                    $("span[data-valmsg-for='EndDate']").removeClass("field-validation-valid").addClass("field-validation-error");
+                    $("span[data-valmsg-for='EndDate']").text("Please check your Pay Date");
+                }
+            });
+        }
+    });
+
+    $(function () {
+        $('#StartDate').datetimepicker({
+            format: 'DD/MM/YYYY',
+            maxDate: new Date(),
+            useCurrent: false
+        });
+        $('#EndDate').datetimepicker({
+            format: 'DD/MM/YYYY',
+            maxDate: new Date(),
+            useCurrent: false
+        });
+    });
+
+    function GetSymbol() {
+        var currency = document.getElementById("CurrencyType").value;
+        $.post("/Supplier/GetCurrency?currency=" + currency, { @Html.AntiForgeryTokenForAjaxPost() }, function (datanew) {
+            $(".symbol").val(datanew.symbol);
+        });
+    }
+
+    function GetDetailsEMP() {
+        var emp = document.getElementById("EmpID").value;
+        var enddate = document.getElementById("EndDate").value;
+        var Enddate = (enddate != "") ? ($('#EndDate').val() + "*" + $('#EmpID').val()) : ($('#EmpID').val() + "");
+
+        if (emp == 0) {
+            $("span[data-valmsg-for='EmpID']").removeClass("field-validation-valid").addClass("field-validation-error");
+            $("span[data-valmsg-for='EmpID']").text("Please Select Employee Name ");
+        } else {
+            $("span[data-valmsg-for='EmpID']").removeClass("field-validation-valid").addClass("field-validation-error");
+            $("span[data-valmsg-for='EmpID']").text("");
+        }
+
+        $.post("/Supplier/EMPWorkingDaysDetails?Enddate=" + Enddate, { @Html.AntiForgeryTokenForAjaxPost() }, function (datanew) {
+            $("#doj").val(datanew.DOJ);
+            $("#Groupname").val(datanew.Group);
+            $("#Attendence").val(datanew.attendence);
+            $("#PaidDays").val(datanew.paiddays);
+            $("#ALTaken").val(datanew.AlTaken);
+            $("#MLTaken").val(datanew.MlTaken);
+            $("#LOPDays").val(datanew.LOP);
+            $("#EarningAmount1").val(datanew.salary);
+            if (datanew.error == "Pay Date Error") {
+                $("span[data-valmsg-for='EndDate']").removeClass("field-validation-valid").addClass("field-validation-error");
+                $("span[data-valmsg-for='EndDate']").text(" Please check your Pay Date ");
+            } else {
+                $("span[data-valmsg-for='EndDate']").removeClass("field-validation-valid").addClass("field-validation-error");
+                $("span[data-valmsg-for='EndDate']").text("");
+            }
+        });
+    }
+
+    $("form").removeData("validator");
+    $("form").removeData("unobtrusiveValidation");
+    $.validator.unobtrusive.parse("form");
+</script>

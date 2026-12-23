@@ -1,0 +1,461 @@
+@model Eng360Web.Models.ViewModel.AttendanceRulesViewModel
+@{
+    Layout = null;
+    var policyId = string.IsNullOrWhiteSpace(Model.PolicyID) ? "AR01002" : Model.PolicyID;
+    var linkedShift = string.IsNullOrWhiteSpace(Model.LinkedShift) ? "None" : Model.LinkedShift;
+    var graceMins = Model.GracePeriodMinutes ?? 0;
+}
+
+<style>
+    .sts-ar-wrap {
+        --sts-navy-deep: #00307B;
+        --sts-blue: #00307B;
+        --sts-teal: #0d9488;
+        --sts-emerald: #059669;
+        --sts-indigo: #4f46e5;
+        --sts-amber: #d97706;
+        --sts-surface: #ffffff;
+        --sts-bg: #ffffff;
+        --sts-text: #1e293b;
+        --sts-muted: #64748b;
+        --sts-border: #e2e8f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--sts-text);
+        padding: 20px 24px 36px;
+        background: var(--sts-bg);
+        min-height: calc(100vh - 64px);
+    }
+
+    .sts-ar-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
+    .sts-ar-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sts-ar-title { margin: 0; font-size: 24px; font-weight: 700; color: var(--sts-navy-deep); letter-spacing: -0.02em; line-height: 1.2; }
+    .sts-ar-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #059669; font-size: 12.5px; font-weight: 700; }
+    .sts-ar-dot { width: 7px; height: 7px; border-radius: 50%; background: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18); }
+    .sts-ar-subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--sts-muted); }
+
+    .sts-ar-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 20px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25);
+        transition: all 0.18s ease;
+    }
+
+    .sts-ar-btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); transform: translateY(-1px); }
+    .sts-ar-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* 4 KPI Summary Cards */
+    .sts-ar-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .sts-ar-kpi-card { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--sts-border); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+    .sts-ar-kpi-card.kpi-blue { background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid #00307B; }
+    .sts-ar-kpi-card.kpi-teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .sts-ar-kpi-card.kpi-indigo { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; border-top: 3px solid #4f46e5; }
+    .sts-ar-kpi-card.kpi-emerald { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0; border-top: 3px solid #059669; }
+
+    .sts-ar-kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+    .kpi-blue .sts-ar-kpi-label { color: #00307B; }
+    .kpi-teal .sts-ar-kpi-label { color: #115e59; }
+    .kpi-indigo .sts-ar-kpi-label { color: #3730a3; }
+    .kpi-emerald .sts-ar-kpi-label { color: #065f46; }
+
+    .sts-ar-kpi-value { font-size: 20px; font-weight: 800; line-height: 1.2; }
+    .kpi-blue .sts-ar-kpi-value { color: #00307B; }
+    .kpi-teal .sts-ar-kpi-value { color: #0d9488; }
+    .kpi-indigo .sts-ar-kpi-value { color: #4f46e5; }
+    .kpi-emerald .sts-ar-kpi-value { color: #059669; }
+
+    .sts-ar-kpi-icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.88); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+    .kpi-blue .sts-ar-kpi-icon { color: #00307B; }
+    .kpi-teal .sts-ar-kpi-icon { color: #0d9488; }
+    .kpi-indigo .sts-ar-kpi-icon { color: #4f46e5; }
+    .kpi-emerald .sts-ar-kpi-icon { color: #059669; }
+
+    /* Sections Grid */
+    .sts-ar-sections-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .sts-ar-section { background: #ffffff; border: 1px solid var(--sts-border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+    .sts-ar-section.full { grid-column: 1 / -1; }
+    .sts-ar-section.accent-teal { border-top: 3px solid #0d9488; }
+    .sts-ar-section.accent-blue { border-top: 3px solid #00307B; }
+    .sts-ar-section.accent-indigo { border-top: 3px solid #4f46e5; }
+    .sts-ar-section.accent-emerald { border-top: 3px solid #059669; }
+    .sts-ar-section.accent-amber { border-top: 3px solid #d97706; }
+    .sts-ar-section.accent-navy { border-top: 3px solid #00307B; }
+
+    .sts-ar-sec-title { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 700; color: var(--sts-navy-deep); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
+    .sts-ar-sec-badge { width: 25px; height: 25px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-teal .sts-ar-sec-badge { background: #f0fdfa; color: #0d9488; }
+    .accent-blue .sts-ar-sec-badge { background: #EDF3FC; color: #00307B; }
+    .accent-indigo .sts-ar-sec-badge { background: #eef2ff; color: #4f46e5; }
+    .accent-emerald .sts-ar-sec-badge { background: #ecfdf5; color: #059669; }
+    .accent-amber .sts-ar-sec-badge { background: #fffbeb; color: #d97706; }
+    .accent-navy .sts-ar-sec-badge { background: #f1f5f9; color: #00307B; }
+
+    .sts-ar-fields-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sts-ar-fields-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sts-ar-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-ar-label { font-size: 12.5px; font-weight: 600; color: #334155; margin: 0; }
+    .sts-ar-label.required::after { content: " *"; color: #e11d48; font-weight: 700; }
+    .sts-ar-input { width: 100%; height: 38px; padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; color: #1e293b; background: #ffffff; outline: none; }
+    .sts-ar-input:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-ar-input[readonly] { background: #f8fafc; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .sts-ar-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .sts-ar-toggle-row:last-child { border-bottom: none; }
+    .sts-ar-toggle-title { font-size: 13.5px; font-weight: 600; color: #1e293b; }
+    .sts-ar-toggle-desc { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+    .sts-ar-switch { position: relative; display: inline-block; width: 46px; height: 24px; margin-bottom: 0; flex-shrink: 0; }
+    .sts-ar-switch input { opacity: 0; width: 0; height: 0; }
+    .sts-ar-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .25s; border-radius: 24px; }
+    .sts-ar-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .sts-ar-switch input:checked + .sts-ar-slider { background-color: #059669; }
+    .sts-ar-switch input:checked + .sts-ar-slider:before { transform: translateX(22px); }
+
+    .sts-ar-toast { position: fixed; right: 24px; bottom: 24px; z-index: 9999; background: #00307B; color: #ffffff; padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); display: none; align-items: center; gap: 8px; }
+    .sts-ar-toast.is-success { background: #047857; }
+    .sts-ar-toast.is-error { background: #be123c; }
+
+    @@media (max-width: 1100px) { .sts-ar-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 900px) { .sts-ar-sections-grid, .sts-ar-fields-2, .sts-ar-fields-3 { grid-template-columns: 1fr; } }
+    @@media (max-width: 640px) { .sts-ar-wrap { padding: 14px; } .sts-ar-kpi-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-ar-wrap" id="stsAttendanceRulesWorkspace">
+    <div class="sts-ar-header">
+        <div>
+            <div class="sts-ar-title-row">
+                <h1 class="sts-ar-title">Attendance Rules</h1>
+                <span class="sts-ar-pill">
+                    <span class="sts-ar-dot"></span>
+                    Active Policy: @policyId
+                </span>
+            </div>
+            <p class="sts-ar-subtitle">Configure the active attendance policy, shift link, working hours, and employee check-in requirements.</p>
+        </div>
+
+        <div>
+            <button type="button" class="sts-ar-btn-primary" id="btnSaveAttendancePolicy">
+                <i class="fa fa-check"></i>
+                <span>Save Policy</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="sts-ar-kpi-grid">
+        <div class="sts-ar-kpi-card kpi-blue">
+            <div>
+                <div class="sts-ar-kpi-label">Active Policy</div>
+                <div class="sts-ar-kpi-value">@policyId</div>
+            </div>
+            <div class="sts-ar-kpi-icon"><i class="fa fa-shield"></i></div>
+        </div>
+
+        <div class="sts-ar-kpi-card kpi-teal">
+            <div>
+                <div class="sts-ar-kpi-label">Linked Shift</div>
+                <div class="sts-ar-kpi-value" style="font-size:16px;">@linkedShift</div>
+            </div>
+            <div class="sts-ar-kpi-icon"><i class="fa fa-clock-o"></i></div>
+        </div>
+
+        <div class="sts-ar-kpi-card kpi-indigo">
+            <div>
+                <div class="sts-ar-kpi-label">Grace Period</div>
+                <div class="sts-ar-kpi-value">@graceMins mins</div>
+            </div>
+            <div class="sts-ar-kpi-icon"><i class="fa fa-hourglass-half"></i></div>
+        </div>
+
+        <div class="sts-ar-kpi-card kpi-emerald">
+            <div>
+                <div class="sts-ar-kpi-label">Auto Checkout</div>
+                <div class="sts-ar-kpi-value">@(Model.AutoCheckout ? "Enabled" : "Disabled")</div>
+            </div>
+            <div class="sts-ar-kpi-icon"><i class="fa fa-cogs"></i></div>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("Save", "AttendanceRules", FormMethod.Post, new { id = "attendanceRulesForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.RuleID)
+        @Html.HiddenFor(m => m.IsActive)
+
+        <div class="sts-ar-sections-grid">
+            <!-- A. General Policy Information -->
+            <div class="sts-ar-section accent-teal">
+                <div class="sts-ar-sec-title">
+                    <span class="sts-ar-sec-badge">A</span>
+                    <span>General Policy Information</span>
+                </div>
+                <div class="sts-ar-fields-2">
+                    <div class="sts-ar-form-group">
+                        <label class="sts-ar-label">Policy ID (Read-only)</label>
+                        @Html.TextBoxFor(m => m.PolicyID, new { @class = "sts-ar-input", @readonly = "readonly" })
+                    </div>
+
+                    <div class="sts-ar-form-group">
+                        <label class="sts-ar-label required">Policy Name</label>
+                        @Html.TextBoxFor(m => m.PolicyName, new { @class = "sts-ar-input", placeholder = "Enter Policy Name", maxlength = "150", id = "PolicyName" })
+                    </div>
+                </div>
+            </div>
+
+            <!-- B. Shift Configuration -->
+            <div class="sts-ar-section accent-blue">
+                <div class="sts-ar-sec-title">
+                    <span class="sts-ar-sec-badge">B</span>
+                    <span>Shift Configuration</span>
+                </div>
+                <div class="sts-ar-toggle-row" style="padding-top:0;">
+                    <div>
+                        <div class="sts-ar-toggle-title">Shift Required</div>
+                        <div class="sts-ar-toggle-desc">Require an active shift selection during employee check-in.</div>
+                    </div>
+                    <label class="sts-ar-switch">
+                        @Html.CheckBoxFor(m => m.ShiftRequired, new { id = "chkShiftRequired" })
+                        <span class="sts-ar-slider"></span>
+                    </label>
+                </div>
+
+                <div class="sts-ar-form-group" style="margin-top: 12px;">
+                    <label class="sts-ar-label required" id="lblLinkedShift">Linked Shift</label>
+                    @Html.DropDownListFor(m => m.LinkedShift, Model.AvailableShifts, new { @class = "sts-ar-input", id = "ddlLinkedShift" })
+                    <small style="color:#64748b; font-size:11.5px;" id="shiftHelpText">Loaded from Shift Master.</small>
+                </div>
+            </div>
+
+            <!-- C. Working Hours & Grace Period -->
+            <div class="sts-ar-section accent-indigo full">
+                <div class="sts-ar-sec-title">
+                    <span class="sts-ar-sec-badge">C</span>
+                    <span>Working Hours &amp; Grace Period</span>
+                </div>
+                <div class="sts-ar-fields-3" style="margin-bottom: 14px;">
+                    <div class="sts-ar-form-group">
+                        <label class="sts-ar-label required">Grace Period (Minutes)</label>
+                        @Html.TextBoxFor(m => m.GracePeriodMinutes, new { @class = "sts-ar-input", type = "number", min = "0", max = "180", placeholder = "15", id = "txtGracePeriod" })
+                    </div>
+
+                    <div class="sts-ar-form-group">
+                        <label class="sts-ar-label required">Min Work Hours</label>
+                        @Html.TextBoxFor(m => m.MinWorkHours, new { @class = "sts-ar-input", placeholder = "08:00 Hrs", id = "txtMinWorkHours" })
+                    </div>
+
+                    <div class="sts-ar-form-group">
+                        <label class="sts-ar-label required">Half Day Hours</label>
+                        @Html.TextBoxFor(m => m.HalfDayHours, new { @class = "sts-ar-input", placeholder = "04:00 Hrs", id = "txtHalfDayHours" })
+                    </div>
+                </div>
+
+                <div class="sts-ar-fields-3">
+                    <div class="sts-ar-form-group">
+                        <label class="sts-ar-label required">Overtime Starts After (Hours)</label>
+                        @Html.TextBoxFor(m => m.OvertimeStartsAfter, new { @class = "sts-ar-input", placeholder = "09:00 Hrs", id = "txtOvertimeStartsAfter" })
+                    </div>
+
+                    <div class="sts-ar-form-group">
+                        <label class="sts-ar-label required">Normal Check-in</label>
+                        @Html.TextBoxFor(m => m.NormalCheckIn, new { @class = "sts-ar-input", placeholder = "09:00 AM", id = "txtNormalCheckIn" })
+                    </div>
+
+                    <div class="sts-ar-form-group">
+                        <label class="sts-ar-label required">Normal Check-out</label>
+                        @Html.TextBoxFor(m => m.NormalCheckOut, new { @class = "sts-ar-input", placeholder = "06:00 PM", id = "txtNormalCheckOut" })
+                    </div>
+                </div>
+            </div>
+
+            <!-- D. Attendance Verification -->
+            <div class="sts-ar-section accent-emerald">
+                <div class="sts-ar-sec-title">
+                    <span class="sts-ar-sec-badge">D</span>
+                    <span>Attendance Verification</span>
+                </div>
+
+                <div class="sts-ar-toggle-row" style="padding-top:0;">
+                    <div>
+                        <div class="sts-ar-toggle-title">GPS Required</div>
+                        <div class="sts-ar-toggle-desc">Employee check-in must include valid GPS coordinates.</div>
+                    </div>
+                    <label class="sts-ar-switch">
+                        @Html.CheckBoxFor(m => m.GpsRequired, new { id = "chkGpsRequired" })
+                        <span class="sts-ar-slider"></span>
+                    </label>
+                </div>
+
+                <div class="sts-ar-toggle-row">
+                    <div>
+                        <div class="sts-ar-toggle-title">Geofence Required</div>
+                        <div class="sts-ar-toggle-desc">Check-in location must fall within an eligible office geofence.</div>
+                    </div>
+                    <label class="sts-ar-switch">
+                        @Html.CheckBoxFor(m => m.GeofenceRequired, new { id = "chkGeofenceRequired" })
+                        <span class="sts-ar-slider"></span>
+                    </label>
+                </div>
+
+                <div class="sts-ar-toggle-row">
+                    <div>
+                        <div class="sts-ar-toggle-title">Photo Required</div>
+                        <div class="sts-ar-toggle-desc">Employee check-in must include a photo for verification.</div>
+                    </div>
+                    <label class="sts-ar-switch">
+                        @Html.CheckBoxFor(m => m.PhotoRequired, new { id = "chkPhotoRequired" })
+                        <span class="sts-ar-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- E & F. Work From Home & Automatic Checkout -->
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+                <div class="sts-ar-section accent-amber">
+                    <div class="sts-ar-sec-title">
+                        <span class="sts-ar-sec-badge">E</span>
+                        <span>Work From Home Settings</span>
+                    </div>
+                    <div class="sts-ar-toggle-row" style="padding-top:0;">
+                        <div>
+                            <div class="sts-ar-toggle-title">Allow Work From Home</div>
+                            <div class="sts-ar-toggle-desc">Enables the existing remote WFH permission behaviour without geofencing.</div>
+                        </div>
+                        <label class="sts-ar-switch">
+                            @Html.CheckBoxFor(m => m.AllowWorkFromHome, new { id = "chkAllowWorkFromHome" })
+                            <span class="sts-ar-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="sts-ar-section accent-navy">
+                    <div class="sts-ar-sec-title">
+                        <span class="sts-ar-sec-badge">F</span>
+                        <span>Automatic Checkout</span>
+                    </div>
+                    <div class="sts-ar-toggle-row" style="padding-top:0;">
+                        <div>
+                            <div class="sts-ar-toggle-title">Auto Checkout</div>
+                            <div class="sts-ar-toggle-desc">Enables the automatic checkout schedule at Normal Check-out cutoff.</div>
+                        </div>
+                        <label class="sts-ar-switch">
+                            @Html.CheckBoxFor(m => m.AutoCheckout, new { id = "chkAutoCheckout" })
+                            <span class="sts-ar-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div id="stsArToast" class="sts-ar-toast">
+        <i class="fa fa-check-circle"></i>
+        <span id="stsArToastText"></span>
+    </div>
+</div>
+
+<script>
+    (function () {
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('Setup', 'Attendance Rules');
+        }
+
+        function showToast(msg, type) {
+            var $t = $('#stsArToast');
+            $t.removeClass('is-success is-error');
+            if (type === 'error') $t.addClass('is-error');
+            else if (type === 'success') $t.addClass('is-success');
+            $('#stsArToastText').text(msg);
+            $t.css('display', 'inline-flex');
+            clearTimeout($t.data('timer'));
+            $t.data('timer', setTimeout(function () { $t.fadeOut(180); }, 3000));
+        }
+
+        function handleShiftRequiredChange(isRequired) {
+            if (isRequired) {
+                $('#lblLinkedShift').addClass('required');
+                $('#shiftHelpText').text('Select the mandatory active shift from Shift Master.');
+            } else {
+                $('#lblLinkedShift').removeClass('required');
+                $('#shiftHelpText').text('Optional default shift when shift scheduling is not mandatory.');
+            }
+        }
+
+        function parseDurationMinutes(text) {
+            if (!text) return -1;
+            var clean = text.replace(/hrs|hours|hr/ig, '').trim();
+            if (clean.indexOf(':') !== -1) {
+                var parts = clean.split(':');
+                var h = parseFloat(parts[0]);
+                var m = parseFloat(parts[1]);
+                if (!isNaN(h) && !isNaN(m)) return (h * 60) + m;
+            }
+            var val = parseFloat(clean);
+            if (!isNaN(val)) return val * 60;
+            return -1;
+        }
+
+        function validateClientRules() {
+            if (!$.trim($('#PolicyName').val())) { showToast("Policy Name is required.", "error"); $('#PolicyName').focus(); return false; }
+            if ($('#chkShiftRequired').is(':checked') && !$('#ddlLinkedShift').val()) { showToast("Please select a Linked Shift from Shift Master.", "error"); $('#ddlLinkedShift').focus(); return false; }
+            var grace = parseInt($('#txtGracePeriod').val(), 10);
+            if (isNaN(grace) || grace < 0 || grace > 180) { showToast("Grace Period must be between 0 and 180 minutes.", "error"); $('#txtGracePeriod').focus(); return false; }
+            var minMins = parseDurationMinutes($('#txtMinWorkHours').val());
+            if (minMins <= 0) { showToast("Please enter valid Min Work Hours (e.g. 08:00 Hrs).", "error"); $('#txtMinWorkHours').focus(); return false; }
+            var halfMins = parseDurationMinutes($('#txtHalfDayHours').val());
+            if (halfMins <= 0) { showToast("Please enter valid Half Day Hours (e.g. 04:00 Hrs).", "error"); $('#txtHalfDayHours').focus(); return false; }
+            if (halfMins > minMins) { showToast("Half Day Hours cannot exceed Min Work Hours.", "error"); $('#txtHalfDayHours').focus(); return false; }
+            var otMins = parseDurationMinutes($('#txtOvertimeStartsAfter').val());
+            if (otMins < 0) { showToast("Please enter valid Overtime hours (e.g. 09:00 Hrs).", "error"); $('#txtOvertimeStartsAfter').focus(); return false; }
+            if (!$.trim($('#txtNormalCheckIn').val())) { showToast("Normal Check-in time is required.", "error"); $('#txtNormalCheckIn').focus(); return false; }
+            if (!$.trim($('#txtNormalCheckOut').val())) { showToast("Normal Check-out time is required.", "error"); $('#txtNormalCheckOut').focus(); return false; }
+            return true;
+        }
+
+        handleShiftRequiredChange($('#chkShiftRequired').is(':checked'));
+        $('#chkShiftRequired').on('change', function () { handleShiftRequiredChange($(this).is(':checked')); });
+
+        var isSaving = false;
+        $('#btnSaveAttendancePolicy').off('click').on('click', function () {
+            if (isSaving || !validateClientRules()) return;
+            isSaving = true;
+            var btn = $(this);
+            btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i><span>Saving...</span>');
+            showLoading();
+
+            $.ajax({
+                url: $('#attendanceRulesForm').attr('action') || '/AttendanceRules/Save',
+                type: 'POST',
+                data: $('#attendanceRulesForm').serialize(),
+                success: function (res) {
+                    hideLoading();
+                    if (res && res.success) {
+                        showToast(res.message || "Attendance policy saved successfully!", "success");
+                        setTimeout(function () {
+                            $.get("/AttendanceRules/Index", function (data) { $('#page-wrapper').html(data); });
+                        }, 500);
+                    } else {
+                        isSaving = false;
+                        btn.prop('disabled', false).html('<i class="fa fa-check"></i><span>Save Policy</span>');
+                        showToast((res && res.message) || "Failed to save attendance policy.", "error");
+                    }
+                },
+                error: function () {
+                    hideLoading();
+                    isSaving = false;
+                    btn.prop('disabled', false).html('<i class="fa fa-check"></i><span>Save Policy</span>');
+                    showToast("Error saving attendance policy. Please try again.", "error");
+                }
+            });
+        });
+    })();
+</script>

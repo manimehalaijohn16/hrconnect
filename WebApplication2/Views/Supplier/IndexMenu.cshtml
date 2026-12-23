@@ -1,0 +1,1371 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.ProjectPermissionViewModel>
+@{
+    Layout = null;
+    var projectSelectList = ViewBag.ProjectId as SelectList;
+    var employeeSelectList = ViewBag.EmployeeList as List<SelectListItem> ?? new List<SelectListItem>();
+
+    var selectedProjectId = 0;
+    if (projectSelectList != null && projectSelectList.SelectedValue != null)
+    {
+        int.TryParse(Convert.ToString(projectSelectList.SelectedValue), out selectedProjectId);
+    }
+
+    var projects = new List<object>();
+    var selectedProjectName = "";
+    if (projectSelectList != null)
+    {
+        foreach (var p in projectSelectList)
+        {
+            int pid = 0;
+            int.TryParse(p.Value, out pid);
+            if (pid > 0)
+            {
+                projects.Add(new { id = pid, name = p.Text ?? "" });
+                if (pid == selectedProjectId)
+                {
+                    selectedProjectName = p.Text ?? "";
+                }
+            }
+        }
+    }
+
+    var assignedIds = (Model ?? Enumerable.Empty<Eng360Web.Models.ViewModel.ProjectPermissionViewModel>())
+        .Where(m => m.EmployeeID.HasValue)
+        .Select(m => m.EmployeeID.Value.ToString())
+        .Distinct()
+        .ToList();
+
+    var employees = employeeSelectList.Select(e => new
+    {
+        id = e.Value ?? "",
+        name = e.Text ?? ""
+    }).ToList();
+
+    var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var serializedProjects = serializer.Serialize(projects);
+    var serializedEmployees = serializer.Serialize(employees);
+    var serializedAssigned = serializer.Serialize(assignedIds);
+}
+
+<style>
+    .sts-pm-wrap {
+        --sts-navy-deep: #00307B;
+        --sts-navy: #00307B;
+        --sts-blue: #00307B;
+        --sts-teal: #0d9488;
+        --sts-emerald: #059669;
+        --sts-indigo: #4f46e5;
+        --sts-amber: #d97706;
+        --sts-rose: #e11d48;
+        --sts-surface: #ffffff;
+        --sts-bg: #ffffff;
+        --sts-text: #1e293b;
+        --sts-muted: #64748b;
+        --sts-border: #e2e8f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--sts-text);
+        padding: 20px 24px 36px;
+        background: var(--sts-bg);
+        min-height: calc(100vh - 64px);
+    }
+
+    /* Header */
+    .sts-pm-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .sts-pm-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sts-pm-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    .sts-pm-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background: #EDF3FC;
+        border: 1px solid #C7D8F4;
+        color: #00245F;
+    }
+
+    .sts-pm-status-pill.is-empty {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #475569;
+    }
+
+    .sts-pm-unsaved-pill {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #b45309;
+    }
+
+    .sts-pm-unsaved-pill.visible { display: inline-flex; }
+
+    .sts-pm-subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--sts-muted); }
+
+    .sts-pm-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sts-pm-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+
+    .sts-pm-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    .sts-pm-btn-outline {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        color: #475569;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-pm-btn-outline:hover:not(:disabled) { background: #f1f5f9; color: var(--sts-navy-deep); }
+
+    .sts-pm-btn-primary {
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25);
+    }
+
+    .sts-pm-btn-primary:hover:not(:disabled) {
+        background: linear-gradient(135deg, #00245F 0%, #00245F 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 48, 123, 0.32);
+    }
+
+    /* KPI Summary Cards */
+    .sts-pm-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+    .sts-pm-kpi-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        border-radius: 14px;
+        border: 1px solid var(--sts-border);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sts-pm-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
+    .sts-pm-kpi-card.kpi-blue { background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid #00307B; }
+    .sts-pm-kpi-card.kpi-teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .sts-pm-kpi-card.kpi-emerald { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0; border-top: 3px solid #059669; }
+
+    .sts-pm-kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sts-muted); margin-bottom: 4px; }
+    .kpi-blue .sts-pm-kpi-label { color: #00307B; }
+    .kpi-teal .sts-pm-kpi-label { color: #115e59; }
+    .kpi-emerald .sts-pm-kpi-label { color: #065f46; }
+    .sts-pm-kpi-value { font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .sts-pm-kpi-desc { font-size: 12px; color: var(--sts-muted); margin-top: 4px; }
+    .kpi-blue .sts-pm-kpi-value { color: #00307B; }
+    .kpi-teal .sts-pm-kpi-value { color: #0d9488; }
+    .kpi-emerald .sts-pm-kpi-value { color: #059669; }
+
+    .sts-pm-kpi-icon { width: 46px; height: 46px; border-radius: 12px; background: rgba(255, 255, 255, 0.88); display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+    .kpi-blue .sts-pm-kpi-icon { color: #00307B; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.14); }
+    .kpi-teal .sts-pm-kpi-icon { color: #0d9488; box-shadow: 0 2px 6px rgba(13, 148, 136, 0.14); }
+    .kpi-emerald .sts-pm-kpi-icon { color: #059669; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14); }
+
+    /* Project Selector Card */
+    .sts-pm-project-card {
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-top: 3px solid #00307B;
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-pm-project-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .sts-pm-project-picker {
+        flex: 1 1 360px;
+        max-width: 520px;
+        position: relative;
+    }
+
+    .sts-pm-field-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #475569;
+        margin-bottom: 7px;
+    }
+
+    .sts-pm-select-wrap {
+        position: relative;
+    }
+
+    .sts-pm-select-trigger {
+        width: 100%;
+        height: 42px;
+        padding: 0 38px 0 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: var(--sts-navy-deep);
+        font-size: 14px;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.16s ease;
+    }
+
+    .sts-pm-select-trigger:hover,
+    .sts-pm-select-trigger.open {
+        background: #ffffff;
+        border-color: var(--sts-blue);
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-pm-select-caret {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        pointer-events: none;
+    }
+
+    .sts-pm-select-dropdown {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        box-shadow: 0 16px 32px rgba(15, 23, 42, 0.14);
+        z-index: 120;
+        display: none;
+        overflow: hidden;
+    }
+
+    .sts-pm-select-dropdown.open { display: block; }
+
+    .sts-pm-select-search-wrap {
+        padding: 10px;
+        border-bottom: 1px solid #f1f5f9;
+        background: #f8fafc;
+    }
+
+    .sts-pm-select-search {
+        width: 100%;
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .sts-pm-select-search:focus { border-color: var(--sts-blue); }
+
+    .sts-pm-select-list {
+        max-height: 240px;
+        overflow-y: auto;
+        padding: 6px;
+    }
+
+    .sts-pm-select-opt {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 9px 12px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--sts-text);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .sts-pm-select-opt:hover { background: #EDF3FC; color: #00245F; }
+    .sts-pm-select-opt.active { background: #00307B; color: #ffffff; font-weight: 600; }
+
+    .sts-pm-project-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sts-pm-meta-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 9px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    /* Assignment Summary Strip */
+    .sts-pm-summary-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .sts-pm-sum-box {
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sts-pm-sum-box.sum-emerald { border-left: 4px solid #059669; }
+    .sts-pm-sum-box.sum-blue { border-left: 4px solid #00307B; }
+    .sts-pm-sum-box.sum-rose { border-left: 4px solid #e11d48; }
+    .sts-pm-sum-box.sum-indigo { border-left: 4px solid #4f46e5; }
+
+    .sts-pm-sum-label { font-size: 11.5px; font-weight: 700; color: var(--sts-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .sts-pm-sum-val { font-size: 20px; font-weight: 800; color: var(--sts-navy-deep); }
+    .sum-emerald .sts-pm-sum-val { color: #059669; }
+    .sum-blue .sts-pm-sum-val { color: #00307B; }
+    .sum-rose .sts-pm-sum-val { color: #e11d48; }
+    .sum-indigo .sts-pm-sum-val { color: #4f46e5; }
+
+    /* Toolbar */
+    .sts-pm-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-pm-toolbar-left { display: flex; align-items: center; gap: 10px; flex: 1 1 500px; flex-wrap: wrap; }
+    .sts-pm-search-box { position: relative; flex: 1 1 220px; max-width: 300px; }
+    .sts-pm-search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 14px; pointer-events: none; }
+
+    .sts-pm-search-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 32px 0 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 13.5px;
+        color: var(--sts-text);
+        background: #f8fafc;
+        outline: none;
+    }
+
+    .sts-pm-search-input:focus { background: #ffffff; border-color: var(--sts-blue); box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+
+    .sts-pm-search-clear {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        border: none;
+        background: #e2e8f0;
+        color: #475569;
+        border-radius: 50%;
+        font-size: 12px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .sts-pm-search-clear.visible { display: inline-flex; }
+
+    .sts-pm-filter-group {
+        display: inline-flex;
+        align-items: center;
+        background: #f1f5f9;
+        padding: 3px;
+        border-radius: 9px;
+        border: 1px solid var(--sts-border);
+    }
+
+    .sts-pm-filter-btn {
+        height: 30px;
+        padding: 0 11px;
+        border: none;
+        background: transparent;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--sts-muted);
+        cursor: pointer;
+    }
+
+    .sts-pm-filter-btn.active { background: #ffffff; color: var(--sts-navy-deep); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); }
+
+    .sts-pm-toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sts-pm-mini-btn {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sts-pm-mini-btn:hover { background: #f1f5f9; color: var(--sts-navy-deep); }
+
+    .sts-pm-view-switcher { display: inline-flex; align-items: center; background: #f1f5f9; padding: 3px; border-radius: 9px; border: 1px solid var(--sts-border); }
+
+    .sts-pm-view-btn {
+        height: 28px;
+        padding: 0 10px;
+        border: none;
+        background: transparent;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--sts-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+    }
+
+    .sts-pm-view-btn.active { background: var(--sts-navy-deep); color: #ffffff; }
+
+    /* Table */
+    .sts-pm-table-card { background: #ffffff; border: 1px solid var(--sts-border); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .sts-pm-table-scroll { overflow-x: auto; }
+    .sts-pm-table { width: 100%; border-collapse: collapse; text-align: left; }
+
+    .sts-pm-table thead th {
+        background: var(--sts-navy-deep);
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 13px 16px;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sts-pm-table tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.14s ease; cursor: pointer; }
+    .sts-pm-table tbody tr:hover { background: #f8fafc; }
+    .sts-pm-table tbody tr.is-selected { background: #f0fdfa; }
+    .sts-pm-table tbody tr.is-selected:hover { background: #ccfbf1; }
+    .sts-pm-table tbody td { padding: 12px 16px; font-size: 13.5px; color: var(--sts-text); vertical-align: middle; }
+
+    .sts-pm-chk {
+        width: 18px;
+        height: 18px;
+        accent-color: #059669;
+        cursor: pointer;
+    }
+
+    .sts-pm-name-cell { display: flex; align-items: center; gap: 11px; }
+
+    .sts-pm-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .sts-pm-name-text { font-weight: 600; color: var(--sts-navy-deep); }
+
+    .sts-pm-id-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .sts-pm-assign-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 11px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .sts-pm-assign-badge.is-assigned { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .sts-pm-assign-badge.is-unassigned { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+    /* Grid View */
+    .sts-pm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+    .sts-pm-emp-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+
+    .sts-pm-emp-card:hover { border-color: #93c5fd; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06); }
+    .sts-pm-emp-card.is-selected { border-color: #059669; background: #f0fdfa; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.12); }
+
+    /* Pagination */
+    .sts-pm-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 16px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+    }
+
+    .sts-pm-page-info { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sts-muted); }
+    .sts-pm-page-select { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--sts-text); font-size: 12.5px; font-weight: 600; }
+    .sts-pm-page-btns { display: flex; align-items: center; gap: 5px; }
+
+    .sts-pm-page-btn {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--sts-border);
+        background: #ffffff;
+        color: var(--sts-text);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .sts-pm-page-btn.active { background: var(--sts-navy-deep); border-color: var(--sts-navy-deep); color: #ffffff; }
+    .sts-pm-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Empty State */
+    .sts-pm-empty {
+        text-align: center;
+        padding: 56px 24px;
+        background: #ffffff;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 16px;
+        color: var(--sts-muted);
+    }
+
+    .sts-pm-empty-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        background: #EDF3FC;
+        color: #00307B;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin-bottom: 14px;
+    }
+
+    /* Confirmation Modal */
+    .sts-pm-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        z-index: 9990;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .sts-pm-modal-backdrop.open { display: flex; }
+
+    .sts-pm-modal {
+        width: 100%;
+        max-width: 480px;
+        background: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+    }
+
+    .sts-pm-modal-hdr {
+        background: linear-gradient(135deg, #00307B 0%, #00307B 100%);
+        color: #ffffff;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sts-pm-modal-hdr.is-danger { background: linear-gradient(135deg, #9f1239 0%, #e11d48 100%); }
+    .sts-pm-modal-hdr.is-amber { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); }
+
+    .sts-pm-modal-title { margin: 0; font-size: 17px; font-weight: 700; color: #ffffff; }
+    .sts-pm-modal-x { background: rgba(255,255,255,0.14); border: none; color: #ffffff; width: 30px; height: 30px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+    .sts-pm-modal-body { padding: 20px 22px; font-size: 14px; color: #334155; background: #f8fafc; }
+    .sts-pm-modal-ftr { padding: 14px 22px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 10px; }
+
+    .sts-pm-confirm-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .sts-pm-confirm-stat {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+    }
+
+    .sts-pm-confirm-stat-num { font-size: 20px; font-weight: 800; color: var(--sts-navy-deep); }
+    .sts-pm-confirm-stat-lbl { font-size: 11px; font-weight: 700; color: var(--sts-muted); text-transform: uppercase; }
+
+    .sts-pm-toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 9999;
+        background: #00307B;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+        display: none;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sts-pm-toast.is-error { background: #be123c; }
+    .sts-pm-toast.is-success { background: #047857; }
+
+    @@media (max-width: 992px) {
+        .sts-pm-kpi-grid { grid-template-columns: 1fr; }
+        .sts-pm-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sts-pm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 640px) {
+        .sts-pm-wrap { padding: 14px; }
+        .sts-pm-summary-strip,
+        .sts-pm-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="sts-pm-wrap" id="stsProjectMapping">
+    <!-- Native hidden select preserved for compatibility -->
+    <div style="display:none;">
+        @Html.DropDownList("ProjectId", null, new { id = "ProjectId" })
+    </div>
+
+    <!-- Page Header -->
+    <div class="sts-pm-header">
+        <div>
+            <div class="sts-pm-title-row">
+                <h1 class="sts-pm-title">Project Mapping</h1>
+                <span class="sts-pm-status-pill @(selectedProjectId > 0 ? "" : "is-empty")" id="stsPmProjectBadge">
+                    <i class="fa fa-folder-open-o"></i>
+                    <span id="stsPmProjectBadgeText">@(selectedProjectId > 0 ? selectedProjectName : "No Project Selected")</span>
+                </span>
+                <span class="sts-pm-unsaved-pill" id="stsPmUnsavedBadge">
+                    <i class="fa fa-exclamation-circle"></i>
+                    <span>Unsaved Changes</span>
+                </span>
+            </div>
+            <p class="sts-pm-subtitle">Manage project-wise employee assignments and resource allocation.</p>
+        </div>
+
+        <div class="sts-pm-header-actions">
+            <button type="button" class="sts-pm-btn sts-pm-btn-outline" id="stsPmCancelBtn" disabled>
+                <i class="fa fa-undo"></i>
+                <span>Cancel Changes</span>
+            </button>
+            <button type="button" class="sts-pm-btn sts-pm-btn-primary" id="stsPmSaveBtn" @(selectedProjectId > 0 ? "" : "disabled")>
+                <i class="fa fa-check"></i>
+                <span>Save Mapping</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="sts-pm-kpi-grid">
+        <div class="sts-pm-kpi-card kpi-blue">
+            <div>
+                <div class="sts-pm-kpi-label">Available Projects</div>
+                <div class="sts-pm-kpi-value">@projects.Count</div>
+                <div class="sts-pm-kpi-desc">Active projects eligible for mapping</div>
+            </div>
+            <div class="sts-pm-kpi-icon"><i class="fa fa-briefcase"></i></div>
+        </div>
+
+        <div class="sts-pm-kpi-card kpi-teal">
+            <div>
+                <div class="sts-pm-kpi-label">Eligible Employees</div>
+                <div class="sts-pm-kpi-value">@employees.Count</div>
+                <div class="sts-pm-kpi-desc">Active workforce available for assignment</div>
+            </div>
+            <div class="sts-pm-kpi-icon"><i class="fa fa-users"></i></div>
+        </div>
+
+        <div class="sts-pm-kpi-card kpi-emerald">
+            <div>
+                <div class="sts-pm-kpi-label">Assigned Employees</div>
+                <div class="sts-pm-kpi-value" id="stsPmAssignedKpi">@assignedIds.Count</div>
+                <div class="sts-pm-kpi-desc">Assigned to currently selected project</div>
+            </div>
+            <div class="sts-pm-kpi-icon"><i class="fa fa-user-plus"></i></div>
+        </div>
+    </div>
+
+    <!-- Project Selection Card -->
+    <div class="sts-pm-project-card">
+        <div class="sts-pm-project-row">
+            <div class="sts-pm-project-picker">
+                <label class="sts-pm-field-label">Select Project</label>
+                <div class="sts-pm-select-wrap" id="stsPmProjectSelectWrap">
+                    <button type="button" class="sts-pm-select-trigger" id="stsPmProjectTrigger">
+                        <span id="stsPmProjectTriggerText">@(selectedProjectId > 0 ? selectedProjectName : "-- Select a project --")</span>
+                    </button>
+                    <i class="fa fa-chevron-down sts-pm-select-caret"></i>
+
+                    <div class="sts-pm-select-dropdown" id="stsPmProjectDropdown">
+                        <div class="sts-pm-select-search-wrap">
+                            <input type="text" id="stsPmProjectSearch" class="sts-pm-select-search" placeholder="Search projects..." autocomplete="off" />
+                        </div>
+                        <div class="sts-pm-select-list" id="stsPmProjectList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sts-pm-project-meta">
+                @if (selectedProjectId > 0)
+                {
+                    <span class="sts-pm-meta-chip">
+                        <i class="fa fa-check-circle"></i>
+                        <span>Assigned: <strong id="stsPmChipAssigned">@assignedIds.Count</strong> / @employees.Count</span>
+                    </span>
+                    <button type="button" class="sts-pm-btn sts-pm-btn-outline" id="stsPmClearProjBtn" style="height:38px;">
+                        <i class="fa fa-times"></i>
+                        <span>Clear Selection</span>
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (selectedProjectId <= 0)
+    {
+        <div class="sts-pm-empty">
+            <div class="sts-pm-empty-icon"><i class="fa fa-sitemap"></i></div>
+            <h3 style="margin:0 0 6px; font-size:18px; font-weight:700; color:#00307B;">Select a project to manage employee assignments.</h3>
+            <p style="margin:0; font-size:13.5px; color:#64748b;">Choose any active project from the searchable dropdown above to view, assign, or update employee mappings.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Assignment Summary Panel -->
+        <div class="sts-pm-summary-strip">
+            <div class="sts-pm-sum-box sum-emerald">
+                <div>
+                    <div class="sts-pm-sum-label">Currently Assigned</div>
+                    <div class="sts-pm-sum-val" id="stsPmSumCurrent">@assignedIds.Count</div>
+                </div>
+                <i class="fa fa-check-circle" style="font-size:20px; color:#059669;"></i>
+            </div>
+            <div class="sts-pm-sum-box sum-blue">
+                <div>
+                    <div class="sts-pm-sum-label">Newly Selected</div>
+                    <div class="sts-pm-sum-val" id="stsPmSumAdded">0</div>
+                </div>
+                <i class="fa fa-plus-circle" style="font-size:20px; color:#00307B;"></i>
+            </div>
+            <div class="sts-pm-sum-box sum-rose">
+                <div>
+                    <div class="sts-pm-sum-label">Pending Removal</div>
+                    <div class="sts-pm-sum-val" id="stsPmSumRemoved">0</div>
+                </div>
+                <i class="fa fa-minus-circle" style="font-size:20px; color:#e11d48;"></i>
+            </div>
+            <div class="sts-pm-sum-box sum-indigo">
+                <div>
+                    <div class="sts-pm-sum-label">Total Selected</div>
+                    <div class="sts-pm-sum-val" id="stsPmSumTotal">@assignedIds.Count</div>
+                </div>
+                <i class="fa fa-users" style="font-size:20px; color:#4f46e5;"></i>
+            </div>
+        </div>
+
+        <!-- Employee Toolbar -->
+        <div class="sts-pm-toolbar">
+            <div class="sts-pm-toolbar-left">
+                <div class="sts-pm-search-box">
+                    <i class="fa fa-search sts-pm-search-icon"></i>
+                    <input type="text" id="stsPmEmpSearch" class="sts-pm-search-input" placeholder="Search employee name or ID..." autocomplete="off" />
+                    <button type="button" id="stsPmEmpSearchClear" class="sts-pm-search-clear" title="Clear">&times;</button>
+                </div>
+
+                <div class="sts-pm-filter-group" role="group">
+                    <button type="button" class="sts-pm-filter-btn active" data-filter="all">All Employees</button>
+                    <button type="button" class="sts-pm-filter-btn" data-filter="assigned">Assigned</button>
+                    <button type="button" class="sts-pm-filter-btn" data-filter="unassigned">Unassigned</button>
+                </div>
+            </div>
+
+            <div class="sts-pm-toolbar-right">
+                <button type="button" class="sts-pm-mini-btn" id="stsPmSelectAllBtn">
+                    <i class="fa fa-check-square-o"></i> Select All
+                </button>
+                <button type="button" class="sts-pm-mini-btn" id="stsPmClearSelBtn">
+                    <i class="fa fa-square-o"></i> Clear Selection
+                </button>
+                <div class="sts-pm-view-switcher">
+                    <button type="button" class="sts-pm-view-btn active" data-view="table"><i class="fa fa-table"></i> Table</button>
+                    <button type="button" class="sts-pm-view-btn" data-view="grid"><i class="fa fa-th-large"></i> Grid</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="stsPmEmpHost"></div>
+
+        <div class="sts-pm-pagination" id="stsPmPagination">
+            <div class="sts-pm-page-info">
+                <span id="stsPmPageSummary">Showing 0 to 0 of 0 entries</span>
+                <select id="stsPmPageSize" class="sts-pm-page-select" aria-label="Rows per page">
+                    <option value="10" selected>10 / page</option>
+                    <option value="25">25 / page</option>
+                    <option value="50">50 / page</option>
+                    <option value="100">100 / page</option>
+                </select>
+            </div>
+            <div class="sts-pm-page-btns" id="stsPmPageBtns"></div>
+        </div>
+    }
+
+    <!-- Confirmation Modal -->
+    <div class="sts-pm-modal-backdrop" id="stsPmConfirmModal">
+        <div class="sts-pm-modal">
+            <div class="sts-pm-modal-hdr" id="stsPmModalHdr">
+                <h4 class="sts-pm-modal-title" id="stsPmModalTitle">Confirm</h4>
+                <button type="button" class="sts-pm-modal-x" id="stsPmModalClose">&times;</button>
+            </div>
+            <div class="sts-pm-modal-body" id="stsPmModalBody"></div>
+            <div class="sts-pm-modal-ftr" id="stsPmModalFtr"></div>
+        </div>
+    </div>
+
+    <div id="stsPmToast" class="sts-pm-toast">
+        <i class="fa fa-check-circle"></i>
+        <span id="stsPmToastText"></span>
+    </div>
+</div>
+
+<script>
+    (function () {
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('ERP Master', 'Project Mapping');
+        }
+
+        var projects = @Html.Raw(serializedProjects);
+        var employees = @Html.Raw(serializedEmployees);
+        var initialAssigned = @Html.Raw(serializedAssigned);
+        var currentProjectId = @selectedProjectId;
+        var currentProjectName = @Html.Raw(serializer.Serialize(selectedProjectName));
+
+        var initialSet = new Set(initialAssigned.map(String));
+        var selectedSet = new Set(initialAssigned.map(String));
+
+        var empFilter = 'all';
+        var currentView = 'table';
+        var currentPage = 1;
+        var pageSize = 10;
+        var sortField = 'name';
+        var sortAsc = true;
+        var isSaving = false;
+
+        var avatarColors = [
+            'linear-gradient(135deg, #00307B, #00245F)',
+            'linear-gradient(135deg, #0d9488, #0f766e)',
+            'linear-gradient(135deg, #4f46e5, #4338ca)',
+            'linear-gradient(135deg, #7c3aed, #6d28d9)',
+            'linear-gradient(135deg, #059669, #047857)',
+            'linear-gradient(135deg, #d97706, #b45309)'
+        ];
+
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return '';
+            return String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function getInitials(name) {
+            if (!name) return 'EM';
+            var parts = String(name).trim().split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return String(name).trim().substring(0, 2).toUpperCase();
+        }
+
+        function showToast(msg, type) {
+            var $t = $('#stsPmToast');
+            $t.removeClass('is-success is-error');
+            if (type === 'error') $t.addClass('is-error');
+            else if (type === 'success') $t.addClass('is-success');
+            $('#stsPmToastText').text(msg);
+            $t.css('display', 'inline-flex');
+            clearTimeout($t.data('timer'));
+            $t.data('timer', setTimeout(function () { $t.fadeOut(180); }, 3000));
+        }
+
+        function getDiffStats() {
+            var added = 0;
+            var removed = 0;
+            selectedSet.forEach(function (id) { if (!initialSet.has(id)) added++; });
+            initialSet.forEach(function (id) { if (!selectedSet.has(id)) removed++; });
+            return {
+                current: initialSet.size,
+                added: added,
+                removed: removed,
+                total: selectedSet.size,
+                hasChanges: added > 0 || removed > 0
+            };
+        }
+
+        function updateSummaryUI() {
+            var s = getDiffStats();
+            $('#stsPmSumCurrent').text(s.current);
+            $('#stsPmSumAdded').text(s.added);
+            $('#stsPmSumRemoved').text(s.removed);
+            $('#stsPmSumTotal').text(s.total);
+            $('#stsPmAssignedKpi').text(s.total);
+            $('#stsPmChipAssigned').text(s.total);
+            $('#stsPmUnsavedBadge').toggleClass('visible', s.hasChanges);
+            $('#stsPmCancelBtn').prop('disabled', !s.hasChanges || isSaving);
+            $('#stsPmSaveBtn').prop('disabled', currentProjectId <= 0 || isSaving);
+        }
+
+        function renderProjectOptions(query) {
+            var q = (query || '').trim().toLowerCase();
+            var html = '<button type="button" class="sts-pm-select-opt ' + (currentProjectId === 0 ? 'active' : '') + '" data-pid="0">-- Select a project --</button>';
+            projects.forEach(function (p) {
+                if (q && p.name.toLowerCase().indexOf(q) === -1) return;
+                html += '<button type="button" class="sts-pm-select-opt ' + (p.id === currentProjectId ? 'active' : '') + '" data-pid="' + p.id + '">' +
+                    '<span>' + escapeHtml(p.name) + '</span>' +
+                    (p.id === currentProjectId ? '<i class="fa fa-check"></i>' : '') +
+                    '</button>';
+            });
+            $('#stsPmProjectList').html(html);
+        }
+
+        function openModal(options) {
+            var $hdr = $('#stsPmModalHdr').removeClass('is-danger is-amber');
+            if (options.tone === 'danger') $hdr.addClass('is-danger');
+            else if (options.tone === 'amber') $hdr.addClass('is-amber');
+            $('#stsPmModalTitle').text(options.title);
+            $('#stsPmModalBody').html(options.body);
+            $('#stsPmModalFtr').html(options.footer);
+            $('#stsPmConfirmModal').addClass('open');
+        }
+
+        function closeModal() {
+            $('#stsPmConfirmModal').removeClass('open');
+        }
+
+        function navigateToProject(nextId) {
+            if (typeof window.ShowProjectMenu === 'function') {
+                window.ShowProjectMenu(nextId);
+            } else {
+                showLoading();
+                $.get("Supplier/IndexMenu?proid=" + nextId, function (data) {
+                    $('#page-wrapper').html(data);
+                }).always(function () { hideLoading(); });
+            }
+        }
+
+        function requestProjectSwitch(nextId) {
+            if (nextId === currentProjectId) return;
+            var stats = getDiffStats();
+            if (currentProjectId > 0 && stats.hasChanges) {
+                openModal({
+                    tone: 'amber',
+                    title: 'Unsaved Changes',
+                    body: '<p style="margin:0; line-height:1.5;">You have unsaved changes. Do you want to discard them and switch projects?</p>',
+                    footer: '<button type="button" class="sts-pm-btn sts-pm-btn-outline" id="stsPmStayBtn">Stay on Current Project</button>' +
+                            '<button type="button" class="sts-pm-btn sts-pm-btn-primary" id="stsPmDiscardBtn" style="background:#d97706;">Discard Changes and Continue</button>'
+                });
+                $('#stsPmStayBtn').on('click', closeModal);
+                $('#stsPmDiscardBtn').on('click', function () {
+                    closeModal();
+                    navigateToProject(nextId);
+                });
+            } else {
+                navigateToProject(nextId);
+            }
+        }
+
+        function getFilteredEmployees() {
+            var q = ($('#stsPmEmpSearch').val() || '').trim().toLowerCase();
+            $('#stsPmEmpSearchClear').toggleClass('visible', q.length > 0);
+
+            var list = employees.filter(function (e) {
+                var isSel = selectedSet.has(e.id);
+                if (empFilter === 'assigned' && !isSel) return false;
+                if (empFilter === 'unassigned' && isSel) return false;
+                if (!q) return true;
+                return (e.name && e.name.toLowerCase().indexOf(q) !== -1) ||
+                       (e.id && e.id.toLowerCase().indexOf(q) !== -1);
+            });
+
+            list.sort(function (a, b) {
+                var va, vb;
+                if (sortField === 'status') {
+                    va = selectedSet.has(a.id) ? '1' : '0';
+                    vb = selectedSet.has(b.id) ? '1' : '0';
+                } else if (sortField === 'id') {
+                    va = parseInt(a.id, 10) || 0;
+                    vb = parseInt(b.id, 10) || 0;
+                } else {
+                    va = (a.name || '').toLowerCase();
+                    vb = (b.name || '').toLowerCase();
+                }
+                if (va < vb) return sortAsc ? -1 : 1;
+                if (va > vb) return sortAsc ? 1 : -1;
+                return 0;
+            });
+
+            return list;
+        }
+
+        function sortIcon(field) {
+            if (sortField !== field) return ' <i class="fa fa-sort" style="opacity:0.45;"></i>';
+            return sortAsc ? ' <i class="fa fa-sort-asc"></i>' : ' <i class="fa fa-sort-desc"></i>';
+        }
+
+        function renderEmployees() {
+            if (currentProjectId <= 0) return;
+            var list = getFilteredEmployees();
+            var total = list.length;
+            var totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            var start = (currentPage - 1) * pageSize;
+            var items = list.slice(start, start + pageSize);
+            var $host = $('#stsPmEmpHost');
+
+            if (!employees.length) {
+                $host.html('<div class="sts-pm-empty"><div class="sts-pm-empty-icon"><i class="fa fa-users"></i></div><h3 style="margin:0 0 6px; font-size:17px; color:#00307B;">No eligible employees available</h3></div>');
+            } else if (!items.length) {
+                $host.html('<div class="sts-pm-empty"><div class="sts-pm-empty-icon"><i class="fa fa-search"></i></div><h3 style="margin:0 0 6px; font-size:17px; color:#00307B;">No matching employees</h3><p style="margin:0; font-size:13px;">Adjust your search or filter to view employees.</p></div>');
+            } else if (currentView === 'grid') {
+                var gHtml = '<div class="sts-pm-grid">';
+                items.forEach(function (emp, idx) {
+                    var isSel = selectedSet.has(emp.id);
+                    var color = avatarColors[(start + idx) % avatarColors.length];
+                    gHtml += '<div class="sts-pm-emp-card ' + (isSel ? 'is-selected' : '') + '" data-emp-id="' + escapeHtml(emp.id) + '">' +
+                        '<div class="sts-pm-name-cell">' +
+                            '<span class="sts-pm-avatar" style="background:' + color + ';">' + escapeHtml(getInitials(emp.name)) + '</span>' +
+                            '<div>' +
+                                '<div class="sts-pm-name-text">' + escapeHtml(emp.name) + '</div>' +
+                                '<div style="margin-top:4px; display:flex; align-items:center; gap:6px;">' +
+                                    '<span class="sts-pm-id-pill">ID ' + escapeHtml(emp.id) + '</span>' +
+                                    '<span class="sts-pm-assign-badge ' + (isSel ? 'is-assigned' : 'is-unassigned') + '">' + (isSel ? 'Assigned' : 'Unassigned') + '</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<input type="checkbox" class="sts-pm-chk" id="EmployeeId_' + escapeHtml(emp.id) + '" value="' + escapeHtml(emp.id) + '" ' + (isSel ? 'checked' : '') + ' />' +
+                        '</div>';
+                });
+                gHtml += '</div>';
+                $host.html(gHtml);
+            } else {
+                var tHtml = '<div class="sts-pm-table-card"><div class="sts-pm-table-scroll"><table class="sts-pm-table">' +
+                    '<thead><tr>' +
+                    '<th style="width:48px; text-align:center; cursor:default;">Select</th>' +
+                    '<th data-sort="name">Employee Name' + sortIcon('name') + '</th>' +
+                    '<th data-sort="id">Employee ID' + sortIcon('id') + '</th>' +
+                    '<th data-sort="status">Assignment Status' + sortIcon('status') + '</th>' +
+                    '</tr></thead><tbody>';
+
+                items.forEach(function (emp, idx) {
+                    var isSel = selectedSet.has(emp.id);
+                    var color = avatarColors[(start + idx) % avatarColors.length];
+                    tHtml += '<tr class="' + (isSel ? 'is-selected' : '') + '" data-emp-id="' + escapeHtml(emp.id) + '">' +
+                        '<td style="text-align:center;"><input type="checkbox" class="sts-pm-chk" id="EmployeeId_' + escapeHtml(emp.id) + '" value="' + escapeHtml(emp.id) + '" ' + (isSel ? 'checked' : '') + ' /></td>' +
+                        '<td><div class="sts-pm-name-cell">' +
+                            '<span class="sts-pm-avatar" style="background:' + color + ';">' + escapeHtml(getInitials(emp.name)) + '</span>' +
+                            '<span class="sts-pm-name-text">' + escapeHtml(emp.name) + '</span>' +
+                        '</div></td>' +
+                        '<td><span class="sts-pm-id-pill">#' + escapeHtml(emp.id) + '</span></td>' +
+                        '<td><span class="sts-pm-assign-badge ' + (isSel ? 'is-assigned' : 'is-unassigned') + '"><i class="fa ' + (isSel ? 'fa-check-circle' : 'fa-circle-o') + '"></i> ' + (isSel ? 'Assigned' : 'Unassigned') + '</span></td>' +
+                        '</tr>';
+                });
+
+                tHtml += '</tbody></table></div></div>';
+                $host.html(tHtml);
+            }
+
+            var startIdx = total === 0 ? 0 : start + 1;
+            var endIdx = Math.min(total, currentPage * pageSize);
+            $('#stsPmPageSummary').text('Showing ' + startIdx + ' to ' + endIdx + ' of ' + total + ' entries (Selected: ' + selectedSet.size + ')');
+
+            var btnsHtml = '<button type="button" class="sts-pm-page-btn" data-page="' + (currentPage - 1) + '" ' + (currentPage <= 1 ? 'disabled' : '') + '>Prev</button>';
+            for (var p = 1; p <= totalPages; p++) {
+                if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+                    btnsHtml += '<button type="button" class="sts-pm-page-btn ' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
+                } else if (Math.abs(p - currentPage) === 2) {
+                    btnsHtml += '<span style="padding:0 4px; color:#94a3b8;">...</span>';
+                }
+            }
+            btnsHtml += '<button type="button" class="sts-pm-page-btn" data-page="' + (currentPage + 1) + '" ' + (currentPage >= totalPages ? 'disabled' : '') + '>Next</button>';
+            $('#stsPmPageBtns').html(btnsHtml);
+        }
+
+        function executeSave() {
+            if (isSaving || currentProjectId <= 0) return;
+            isSaving = true;
+            updateSummaryUI();
+            var $saveBtn = $('#stsPmSaveBtn');
+            $saveBtn.html('<i class="fa fa-spinner fa-spin"></i><span>Saving...</span>');
+
+            var payloadIds = Array.from(selectedSet);
+            $.post("Supplier/CreateMenu", { projectid: currentProjectId, EmployeeList: payloadIds }, function (data) {
+                if (data && data.value === "OK") {
+                    showToast("Project mapping saved successfully!", "success");
+                    setTimeout(function () { navigateToProject(currentProjectId); }, 450);
+                } else {
+                    showToast("Unable to save mapping. Please verify employee selections and retry.", "error");
+                    isSaving = false;
+                    $saveBtn.html('<i class="fa fa-check"></i><span>Save Mapping</span>');
+                    updateSummaryUI();
+                }
+            }).fail(function () {
+                showToast("Network or server error while saving project mapping.", "error");
+                isSaving = false;
+                $saveBtn.html('<i class="fa fa-check"></i><span>Save Mapping</span>');
+                updateSummaryUI();
+            });
+        }
+
+        // Event Bindings
+        renderProjectOptions('');
+        updateSummaryUI();
+        renderEmployees();
+
+        $('#stsPmProjectTrigger').on('click', function (e) {
+            e.stopPropagation();
+            var isOpen = $('#stsPmProjectDropdown').hasClass('open');
+            $('#stsPmProjectDropdown, #stsPmProjectTrigger').toggleClass('open', !isOpen);
+            if (!isOpen) {
+                $('#stsPmProjectSearch').val('').focus();
+                renderProjectOptions('');
+            }
+        });
+
+        $('#stsPmProjectSearch').on('click', function (e) { e.stopPropagation(); })
+            .on('input', function () { renderProjectOptions($(this).val()); });
+
+        $('#stsPmProjectList').on('click', '.sts-pm-select-opt', function (e) {
+            e.stopPropagation();
+            var nextId = parseInt($(this).data('pid'), 10) || 0;
+            $('#stsPmProjectDropdown, #stsPmProjectTrigger').removeClass('open');
+            requestProjectSwitch(nextId);
+        });
+
+        $(document).off('click.stsPmDropdown').on('click.stsPmDropdown', function () {
+            $('#stsPmProjectDropdown, #stsPmProjectTrigger').removeClass('open');
+        });
+
+        $('#stsPmClearProjBtn').on('click', function () { requestProjectSwitch(0); });
+
+        $('#stsPmEmpSearch').on('input', function () { currentPage = 1; renderEmployees(); });
+        $('#stsPmEmpSearchClear').on('click', function () { $('#stsPmEmpSearch').val(''); currentPage = 1; renderEmployees(); });
+
+        $('.sts-pm-filter-btn').on('click', function () {
+            empFilter = $(this).data('filter') || 'all';
+            $('.sts-pm-filter-btn').removeClass('active');
+            $(this).addClass('active');
+            currentPage = 1;
+            renderEmployees();
+        });
+
+        $('.sts-pm-view-btn').on('click', function () {
+            currentView = $(this).data('view') || 'table';
+            $('.sts-pm-view-btn').removeClass('active');
+            $(this).addClass('active');
+            renderEmployees();
+        });
+
+        $('#stsPmEmpHost').on('click', 'th[data-sort]', function () {
+            var f = $(this).data('sort');
+            if (sortField === f) sortAsc = !sortAsc;
+            else { sortField = f; sortAsc = true; }
+            renderEmployees();
+        });
+
+        $('#stsPmEmpHost').on('click', '[data-emp-id]', function (e) {
+            var empId = String($(this).attr('data-emp-id'));
+            var isCheckbox = $(e.target).is('input[type="checkbox"]');
+            var nextChecked = isCheckbox ? $(e.target).is(':checked') : !selectedSet.has(empId);
+            if (nextChecked) selectedSet.add(empId);
+            else selectedSet.delete(empId);
+            updateSummaryUI();
+            renderEmployees();
+        });
+
+        $('#stsPmSelectAllBtn').on('click', function () {
+            employees.forEach(function (e) { selectedSet.add(e.id); });
+            updateSummaryUI();
+            renderEmployees();
+        });
+
+        $('#stsPmClearSelBtn').on('click', function () {
+            selectedSet.clear();
+            updateSummaryUI();
+            renderEmployees();
+        });
+
+        $('#stsPmCancelBtn').on('click', function () {
+            selectedSet = new Set(Array.from(initialSet));
+            updateSummaryUI();
+            renderEmployees();
+            showToast("Changes discarded", "success");
+        });
+
+        $('#stsPmPageSize').on('change', function () {
+            pageSize = parseInt($(this).val(), 10) || 10;
+            currentPage = 1;
+            renderEmployees();
+        });
+
+        $('#stsPmPageBtns').on('click', '.sts-pm-page-btn', function () {
+            var p = parseInt($(this).data('page'), 10);
+            if (!isNaN(p) && p >= 1) { currentPage = p; renderEmployees(); }
+        });
+
+        $('#stsPmSaveBtn').on('click', function () {
+            if (currentProjectId <= 0) {
+                showToast("Please select a project first.", "error");
+                return;
+            }
+            var stats = getDiffStats();
+
+            if (stats.total === 0) {
+                openModal({
+                    tone: 'danger',
+                    title: 'Remove All Assignments',
+                    body: '<p style="margin:0; line-height:1.55;">You\'re about to remove all employee assignments from this project. This will leave the project without any assigned employees. Do you want to continue?</p>',
+                    footer: '<button type="button" class="sts-pm-btn sts-pm-btn-outline" id="stsPmModalCancel">Cancel</button>' +
+                            '<button type="button" class="sts-pm-btn sts-pm-btn-primary" id="stsPmModalConfirm" style="background:#e11d48;">Confirm Remove All</button>'
+                });
+            } else {
+                openModal({
+                    tone: 'default',
+                    title: 'Confirm Save Mapping',
+                    body: '<p style="margin:0 0 8px;">Save employee assignments for <strong>' + escapeHtml(currentProjectName) + '</strong>?</p>' +
+                          '<div class="sts-pm-confirm-stats">' +
+                              '<div class="sts-pm-confirm-stat"><div class="sts-pm-confirm-stat-num">' + stats.total + '</div><div class="sts-pm-confirm-stat-lbl">Total Selected</div></div>' +
+                              '<div class="sts-pm-confirm-stat"><div class="sts-pm-confirm-stat-num" style="color:#00307B;">+' + stats.added + '</div><div class="sts-pm-confirm-stat-lbl">Newly Added</div></div>' +
+                              '<div class="sts-pm-confirm-stat"><div class="sts-pm-confirm-stat-num" style="color:#e11d48;">-' + stats.removed + '</div><div class="sts-pm-confirm-stat-lbl">Removed</div></div>' +
+                          '</div>',
+                    footer: '<button type="button" class="sts-pm-btn sts-pm-btn-outline" id="stsPmModalCancel">Cancel</button>' +
+                            '<button type="button" class="sts-pm-btn sts-pm-btn-primary" id="stsPmModalConfirm">Confirm Save</button>'
+                });
+            }
+
+            $('#stsPmModalCancel').on('click', closeModal);
+            $('#stsPmModalConfirm').on('click', function () {
+                closeModal();
+                executeSave();
+            });
+        });
+
+        $('#stsPmModalClose').on('click', closeModal);
+        $('#stsPmConfirmModal').on('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+    })();
+</script>

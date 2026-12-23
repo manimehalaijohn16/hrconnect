@@ -1,0 +1,234 @@
+@model Eng360Web.Models.ViewModel.EmployeeViewModel
+
+@{
+    Layout = null;
+}
+<script src="~/Scripts/moment.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.js"></script>
+<link href="~/Content/bootstrap-datetimepicker.css" rel="stylesheet" />
+
+<style>
+    #create-employee-dialog .modal-dialog {
+        width: 94% !important;
+        max-width: 780px !important;
+        margin: 30px auto !important;
+    }
+    #create-employee-dialog .modal-content {
+        border-radius: 16px;
+        border: none;
+        overflow: hidden;
+        box-shadow: 0 22px 50px rgba(0, 48, 123, 0.24);
+    }
+    .sts-ep-modal {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A; background: #FFFFFF; border-radius: 16px; overflow: hidden;
+    }
+    .sts-ep-header {
+        background: linear-gradient(135deg, #00307B 0%, #00307B 100%);
+        color: #FFFFFF; padding: 18px 24px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .sts-ep-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-ep-header-icon {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.14);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 17px; color: #FFFFFF; flex-shrink: 0;
+    }
+    .sts-ep-title { margin: 0; font-size: 18px; font-weight: 700; color: #FFFFFF; line-height: 1.25; }
+    .sts-ep-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-ep-close {
+        width: 32px; height: 32px; border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1);
+        color: #FFFFFF; font-size: 18px; line-height: 1; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    .sts-ep-close:hover { background: rgba(255, 255, 255, 0.22); }
+    .sts-ep-body {
+        padding: 20px 24px; background: #F8FAFC;
+        max-height: calc(100vh - 210px); overflow-y: auto;
+    }
+    .sts-ep-card {
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
+        padding: 18px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+    .sts-ep-grid {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+    }
+    @@media (max-width: 767px) { .sts-ep-grid { grid-template-columns: 1fr; } }
+    .sts-ep-field .control-label {
+        display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px;
+    }
+    .required::after { content: "*"; font-weight: bold; color: #E11D48; margin-left: 3px; }
+    .sts-ep-field .form-control {
+        height: 38px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 13px; color: #0F172A;
+        box-shadow: none;
+    }
+    .sts-ep-field .form-control[readonly] { background: #F1F5F9; color: #64748B; }
+    .sts-ep-field .form-control:focus { border-color: #00307B; box-shadow: 0 0 0 3px #EDF3FC; }
+    .sts-ep-footer {
+        display: flex; justify-content: flex-end; gap: 10px;
+        padding: 14px 24px; background: #FFFFFF; border-top: 1px solid #E2E8F0;
+    }
+    .sts-ep-btn-cancel {
+        height: 38px; padding: 0 16px; border-radius: 9px; border: 1px solid #CBD5E1;
+        background: #FFFFFF; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .sts-ep-btn-cancel:hover { background: #F8FAFC; border-color: #94A3B8; }
+    .sts-ep-btn-save {
+        height: 38px; padding: 0 20px; border-radius: 9px; border: none;
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25);
+    }
+    .sts-ep-btn-save:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); }
+    .table-condensed tbody > tr > td > a { color: #00307B !important; }
+</style>
+
+<div class="sts-ep-modal">
+    <div class="sts-ep-header">
+        <div class="sts-ep-title-wrap">
+            <div class="sts-ep-header-icon"><i class="fa fa-user"></i></div>
+            <div>
+                <h4 class="sts-ep-title">Edit Profile</h4>
+                <p class="sts-ep-sub">Update your personal and contact information.</p>
+            </div>
+        </div>
+        <button type="button" class="sts-ep-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    @using (Html.BeginForm("EditProfile", "Employee", FormMethod.Post, new { role = "form", id = "employeeEditForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.UserID)
+        @Html.HiddenFor(model => model.AddressID)
+        @Html.HiddenFor(model => model.IsActive)
+        @Html.HiddenFor(model => model.CreatedDate)
+        @Html.HiddenFor(model => model.CreatedBy)
+        @Html.HiddenFor(model => model.eng_address_master.AddressID)
+        @Html.HiddenFor(model => model.Phone)
+        @Html.HiddenFor(model => model.Phone2)
+        @Html.HiddenFor(model => model.Relationship)
+        @Html.HiddenFor(model => model.RelName)
+        @Html.HiddenFor(model => model.BankName)
+        @Html.HiddenFor(model => model.AccountNo)
+        @Html.HiddenFor(model => model.IFSCCode)
+
+        <div class="sts-ep-body">
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            <div class="sts-ep-card">
+                <div class="sts-ep-grid">
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.EmpID, htmlAttributes: new { @class = "control-label" })
+                        @Html.EditorFor(model => model.EmpID, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                        @Html.ValidationMessageFor(model => model.EmpID, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.FirstName, htmlAttributes: new { @class = "control-label required" })
+                        @Html.EditorFor(model => model.FirstName, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.FirstName, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.LastName, htmlAttributes: new { @class = "control-label required" })
+                        @Html.EditorFor(model => model.LastName, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.LastName, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.Nationality, htmlAttributes: new { @class = "control-label" })
+                        @Html.EditorFor(model => model.Nationality, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Nationality, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.DoB, htmlAttributes: new { @class = "control-label" })
+                        @if (Model.DoB == null)
+                        {
+                            @Html.EditorFor(model => model.DoB, new { htmlAttributes = new { @class = "form-control" } })
+                        }
+                        else
+                        {
+                            @Html.EditorFor(model => model.DoB, new { htmlAttributes = new { @class = "form-control", @Value = Convert.ToDateTime(Model.DoB).ToString("dd/MM/yyyy") } })
+                        }
+                        @Html.ValidationMessageFor(model => model.DoB, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.Gender, "Gender", htmlAttributes: new { @class = "control-label required" })
+                        @Html.DropDownListFor(m => m.Gender, new List<SelectListItem>
+                        {
+                            new SelectListItem { Text = "Male", Value = "Male" },
+                            new SelectListItem { Text = "Female", Value = "Female" }
+                        }, "-Select-", htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Gender, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.Designation, "Designation", htmlAttributes: new { @class = "control-label required" })
+                        @Html.EditorFor(model => model.Designation, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                        @Html.ValidationMessageFor(model => model.Designation, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.DoJ, htmlAttributes: new { @class = "control-label required" })
+                        @if (Model.DoJ == null)
+                        {
+                            @Html.EditorFor(model => model.DoJ, new { htmlAttributes = new { @class = "form-control" } })
+                        }
+                        else
+                        {
+                            @Html.EditorFor(model => model.DoJ, new { htmlAttributes = new { @class = "form-control", @Value = Convert.ToDateTime(Model.DoJ).ToString("dd/MM/yyyy"), @readonly = "readonly" } })
+                        }
+                        @Html.ValidationMessageFor(model => model.DoJ, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.eng_usergroup.GroupName, "Job Group", htmlAttributes: new { @class = "control-label required" })
+                        @Html.EditorFor(model => model.eng_usergroup.GroupName, new { htmlAttributes = new { @class = "form-control", @Value = ViewBag.jobgrp, @readonly = "readonly" } })
+                        @Html.ValidationMessageFor(model => model.eng_usergroup.GroupName, "", new { @class = "text-danger" })
+                    </div>
+
+                    @if (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030 || Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 10)
+                    {
+                        <div class="sts-ep-field">
+                            @Html.LabelFor(model => model.ReportManager, htmlAttributes: new { @class = "control-label required" })
+                            @Html.EditorFor(model => model.ReportManager, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                            @Html.ValidationMessageFor(model => model.ReportManager, "", new { @class = "text-danger" })
+                        </div>
+                    }
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.eng_address_master.Email, htmlAttributes: new { @class = "control-label required" })
+                        @Html.EditorFor(model => model.eng_address_master.Email, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                    </div>
+
+                    <div class="sts-ep-field">
+                        @Html.LabelFor(model => model.eng_address_master.Mobile, htmlAttributes: new { @class = "control-label required" })
+                        @Html.EditorFor(model => model.eng_address_master.Mobile, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.eng_address_master.Mobile, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-ep-footer">
+            <button type="button" class="sts-ep-btn-cancel" data-dismiss="modal">Cancel</button>
+            <button type="button" id="create-employeeprofile-dialog-Edit" class="sts-ep-btn-save">
+                <i class="fa fa-check"></i> Save Changes
+            </button>
+        </div>
+    }
+</div>
+
+<script>
+    $(function () {
+        if ($("#tabsEmployeeProfile").length) { $("#tabsEmployeeProfile").tabs(); }
+        $('#DoB').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#DoJ').datetimepicker({ format: 'DD/MM/YYYY' });
+    });
+    $("form").removeData("validator");
+    $("form").removeData("unobtrusiveValidation");
+    $.validator.unobtrusive.parse("form");
+</script>

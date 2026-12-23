@@ -1,0 +1,942 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.HolidayMasterViewModel>
+@{
+    Layout = null;
+    var holidayList = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.HolidayMasterViewModel>();
+    var totalHolidays = holidayList.Count;
+    var flexiCount = holidayList.Count(h => string.Equals(h.FlexiLeave, "True", StringComparison.OrdinalIgnoreCase));
+    var publicCount = totalHolidays - flexiCount;
+    var dateFormat = Eng360Web.Models.Utility.AppSettings.GetDateFormat();
+
+    var countries = holidayList
+        .Where(h => !string.IsNullOrWhiteSpace(h.Country))
+        .Select(h => h.Country.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(c => c)
+        .ToList();
+
+    Func<string, string> formatDateStr = (raw) =>
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "";
+        DateTime dt;
+        return (DateTime.TryParse(raw, out dt) && dt.Year > 1900) ? dt.ToString(dateFormat) : raw.Trim();
+    };
+
+    var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var serializedHolidays = serializer.Serialize(holidayList.Select(h => new
+    {
+        holidayId = h.HolidayId,
+        holidayCode = h.HolidayCode ?? "",
+        description = h.Description ?? "",
+        date = formatDateStr(h.Date),
+        day = h.Day ?? "",
+        country = h.Country ?? "",
+        holidayType = string.Equals(h.FlexiLeave, "True", StringComparison.OrdinalIgnoreCase) ? "Flexi Holiday" : "Public Holiday",
+        isFlexi = string.Equals(h.FlexiLeave, "True", StringComparison.OrdinalIgnoreCase)
+    }));
+}
+
+<style>
+    .sts-hol-wrap {
+        --sts-navy-deep: #00307B;
+        --sts-blue: #00307B;
+        --sts-teal: #0d9488;
+        --sts-indigo: #4f46e5;
+        --sts-surface: #ffffff;
+        --sts-bg: #ffffff;
+        --sts-text: #1e293b;
+        --sts-muted: #64748b;
+        --sts-border: #e2e8f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--sts-text);
+        padding: 20px 24px 32px;
+        background: var(--sts-bg);
+        min-height: calc(100vh - 64px);
+    }
+
+    .sts-hol-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
+    .sts-hol-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sts-hol-title { margin: 0; font-size: 24px; font-weight: 700; color: var(--sts-navy-deep); letter-spacing: -0.02em; line-height: 1.2; }
+
+    .sts-hol-roster-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        background: #EDF3FC;
+        border: 1px solid #C7D8F4;
+        color: #00245F;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .sts-hol-roster-dot { width: 7px; height: 7px; border-radius: 50%; background: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.18); }
+    .sts-hol-subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--sts-muted); }
+    .sts-hol-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sts-hol-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .sts-hol-btn-outline { background: var(--sts-surface); border-color: var(--sts-border); color: var(--sts-text); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .sts-hol-btn-outline:hover { background: #f1f5f9; border-color: #cbd5e1; color: var(--sts-navy-deep); }
+
+    .sts-hol-btn-primary { background: linear-gradient(135deg, #00307B 0%, #00245F 100%); color: #ffffff; box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25); }
+    .sts-hol-btn-primary:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); transform: translateY(-1px); color: #ffffff; }
+
+    .sts-hol-export-wrap { position: relative; display: inline-block; }
+
+    .sts-hol-export-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 170px;
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+        padding: 6px;
+        z-index: 90;
+        display: none;
+    }
+
+    .sts-hol-export-menu.open { display: block; }
+
+    .sts-hol-export-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 8px 12px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--sts-text);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .sts-hol-export-item:hover { background: #f1f5f9; color: var(--sts-blue); }
+
+    .sts-hol-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+    .sts-hol-kpi-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        border-radius: 14px;
+        border: 1px solid var(--sts-border);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sts-hol-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
+    .sts-hol-kpi-card.kpi-blue { background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid #00307B; }
+    .sts-hol-kpi-card.kpi-teal { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0; border-top: 3px solid #059669; }
+    .sts-hol-kpi-card.kpi-indigo { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border-color: #fecdd3; border-top: 3px solid #e11d48; }
+
+    .sts-hol-kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sts-muted); margin-bottom: 6px; }
+    .kpi-blue .sts-hol-kpi-label { color: #00307B; }
+    .kpi-teal .sts-hol-kpi-label { color: #065f46; }
+    .kpi-indigo .sts-hol-kpi-label { color: #9f1239; }
+
+    .sts-hol-kpi-value { font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .kpi-blue .sts-hol-kpi-value { color: #00307B; }
+    .kpi-teal .sts-hol-kpi-value { color: #059669; }
+    .kpi-indigo .sts-hol-kpi-value { color: #e11d48; }
+
+    .sts-hol-kpi-icon { width: 46px; height: 46px; border-radius: 12px; background: rgba(255, 255, 255, 0.88); display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+    .kpi-blue .sts-hol-kpi-icon { color: #00307B; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.14); }
+    .kpi-teal .sts-hol-kpi-icon { color: #059669; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14); }
+    .kpi-indigo .sts-hol-kpi-icon { color: #e11d48; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.14); }
+
+    .sts-hol-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: var(--sts-surface);
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-hol-toolbar-left { display: flex; align-items: center; gap: 10px; flex: 1 1 540px; flex-wrap: wrap; }
+    .sts-hol-search-box { position: relative; flex: 1 1 220px; max-width: 320px; }
+    .sts-hol-search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 14px; pointer-events: none; }
+
+    .sts-hol-search-input {
+        width: 100%;
+        height: 38px;
+        padding: 0 34px 0 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 13.5px;
+        color: var(--sts-text);
+        background: #f8fafc;
+        outline: none;
+    }
+
+    .sts-hol-search-input:focus { background: #ffffff; border-color: var(--sts-blue); box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+
+    .sts-hol-search-clear {
+        position: absolute;
+        right: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 22px;
+        border: none;
+        background: #e2e8f0;
+        color: #475569;
+        border-radius: 50%;
+        font-size: 12px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .sts-hol-search-clear.visible { display: inline-flex; }
+
+    .sts-hol-filter-select {
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: #ffffff;
+        color: var(--sts-text);
+        font-size: 13px;
+        font-weight: 500;
+        min-width: 150px;
+    }
+
+    .sts-hol-reset-btn {
+        height: 38px;
+        padding: 0 13px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+
+    .sts-hol-reset-btn:hover { background: #f1f5f9; color: var(--sts-navy-deep); border-color: #94a3b8; }
+
+    .sts-hol-view-switcher { display: inline-flex; align-items: center; background: #f1f5f9; padding: 3px; border-radius: 10px; border: 1px solid var(--sts-border); }
+
+    .sts-hol-view-btn {
+        height: 32px;
+        padding: 0 12px;
+        border: none;
+        background: transparent;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--sts-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+
+    .sts-hol-view-btn.active { background: var(--sts-navy-deep); color: #ffffff; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); }
+
+    .sts-hol-table-card { background: var(--sts-surface); border: 1px solid var(--sts-border); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .sts-hol-table-scroll { overflow-x: auto; }
+    .sts-hol-table { width: 100%; border-collapse: collapse; text-align: left; }
+
+    .sts-hol-table thead th {
+        background: var(--sts-navy-deep);
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 13px 16px;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sts-hol-table tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.14s ease; }
+    .sts-hol-table tbody tr:hover { background: #f8fafc; }
+    .sts-hol-table tbody td { padding: 13px 16px; font-size: 13.5px; color: var(--sts-text); vertical-align: middle; }
+
+    .sts-hol-name-cell { display: flex; align-items: center; gap: 11px; }
+
+    .sts-hol-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .sts-hol-name-text { font-weight: 600; color: var(--sts-navy-deep); }
+
+    .sts-hol-code-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .sts-hol-type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .sts-hol-type-badge.is-public { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .sts-hol-type-badge.is-flexi { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+
+    .sts-hol-actions { display: inline-flex; align-items: center; gap: 6px; }
+
+    .sts-hol-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .sts-hol-icon-btn.view-btn { color: #00307B; }
+    .sts-hol-icon-btn.view-btn:hover { background: #EDF3FC; border-color: #93c5fd; }
+    .sts-hol-icon-btn.edit-btn { color: #0d9488; }
+    .sts-hol-icon-btn.edit-btn:hover { background: #f0fdfa; border-color: #5eead4; }
+    .sts-hol-icon-btn.del-btn { color: #e11d48; }
+    .sts-hol-icon-btn.del-btn:hover { background: #fff1f2; border-color: #fda4af; }
+
+    .sts-hol-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+
+    .sts-hol-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        border: 1.5px solid #cbd5e1;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-hol-card:hover { transform: translateY(-3px); }
+    .sts-hol-card.accent-0 { border-color: #93c5fd; box-shadow: 0 4px 16px rgba(0, 48, 123, 0.10); }
+    .sts-hol-card.accent-1 { border-color: #5eead4; box-shadow: 0 4px 16px rgba(13, 148, 136, 0.10); }
+    .sts-hol-card.accent-2 { border-color: #a5b4fc; box-shadow: 0 4px 16px rgba(79, 70, 229, 0.10); }
+    .sts-hol-card.accent-3 { border-color: #c4b5fd; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.10); }
+    .sts-hol-card.accent-4 { border-color: #6ee7b7; box-shadow: 0 4px 16px rgba(5, 150, 105, 0.10); }
+    .sts-hol-card.accent-5 { border-color: #fcd34d; box-shadow: 0 4px 16px rgba(217, 119, 6, 0.10); }
+
+    .sts-hol-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sts-hol-card-center { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 4px 0; }
+    .sts-hol-card-avatar { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #ffffff; box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12); }
+    .sts-hol-card-title { font-size: 16px; font-weight: 700; color: var(--sts-navy-deep); margin: 0; }
+
+    .sts-hol-card-meta { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+    .sts-hol-card-meta-row { display: flex; justify-content: space-between; gap: 10px; }
+    .sts-hol-card-meta-label { color: var(--sts-muted); font-weight: 500; flex-shrink: 0; }
+    .sts-hol-card-meta-val { color: var(--sts-text); font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .sts-hol-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+
+    .sts-hol-card-view-btn {
+        flex: 1;
+        height: 34px;
+        border-radius: 8px;
+        border: none;
+        background: var(--sts-navy-deep);
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+
+    .sts-hol-card-view-btn:hover { background: #00245F; }
+
+    .sts-hol-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .sts-hol-list-item {
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .sts-hol-list-item:hover { border-color: #93c5fd; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); }
+    .sts-hol-list-left { display: flex; align-items: center; gap: 14px; min-width: 220px; flex: 1 1 260px; }
+    .sts-hol-list-mid { display: flex; align-items: center; gap: 16px; flex: 2 1 360px; flex-wrap: wrap; font-size: 13px; color: #475569; }
+
+    .sts-hol-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 18px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+    }
+
+    .sts-hol-page-info { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sts-muted); }
+    .sts-hol-page-select { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--sts-text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .sts-hol-page-btns { display: flex; align-items: center; gap: 5px; }
+
+    .sts-hol-page-btn {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--sts-border);
+        background: #ffffff;
+        color: var(--sts-text);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .sts-hol-page-btn.active { background: var(--sts-navy-deep); border-color: var(--sts-navy-deep); color: #ffffff; }
+    .sts-hol-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .sts-hol-empty { text-align: center; padding: 48px 20px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 14px; color: var(--sts-muted); }
+
+    .sts-hol-toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 9999;
+        background: #00307B;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+        display: none;
+        align-items: center;
+        gap: 8px;
+    }
+
+    @@media (max-width: 992px) {
+        .sts-hol-kpi-grid { grid-template-columns: 1fr; }
+        .sts-hol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 640px) {
+        .sts-hol-wrap { padding: 14px; }
+        .sts-hol-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="sts-hol-wrap" id="stsHolidayDirectory">
+    <div class="sts-hol-header">
+        <div>
+            <div class="sts-hol-title-row">
+                <h1 class="sts-hol-title">Holiday Details</h1>
+                <span class="sts-hol-roster-pill">
+                    <span class="sts-hol-roster-dot"></span>
+                    Live Roster (<span id="stsHolRosterCount">@totalHolidays</span>)
+                </span>
+            </div>
+            <p class="sts-hol-subtitle">Manage public and flexi holidays across countries and import holiday calendars via CSV.</p>
+        </div>
+
+        <div class="sts-hol-header-actions">
+            <div class="sts-hol-export-wrap" id="stsHolExportWrap">
+                <button type="button" class="sts-hol-btn sts-hol-btn-outline" id="stsHolExportBtn">
+                    <i class="fa fa-download"></i>
+                    <span>Export</span>
+                    <i class="fa fa-caret-down"></i>
+                </button>
+                <div class="sts-hol-export-menu" id="stsHolExportMenu">
+                    <button type="button" class="sts-hol-export-item" data-export="copy"><i class="fa fa-files-o"></i> Copy</button>
+                    <button type="button" class="sts-hol-export-item" data-export="excel"><i class="fa fa-file-excel-o"></i> Excel</button>
+                    <button type="button" class="sts-hol-export-item" data-export="csv"><i class="fa fa-file-text-o"></i> CSV</button>
+                    <button type="button" class="sts-hol-export-item" data-export="pdf"><i class="fa fa-file-pdf-o"></i> PDF</button>
+                </div>
+            </div>
+
+            <button type="button" class="sts-hol-btn sts-hol-btn-primary" onclick="CreateHoliday()">
+                <i class="fa fa-upload"></i>
+                <span>Upload Holiday CSV</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="sts-hol-kpi-grid">
+        <div class="sts-hol-kpi-card kpi-blue">
+            <div>
+                <div class="sts-hol-kpi-label">Total Holidays</div>
+                <div class="sts-hol-kpi-value">@totalHolidays</div>
+            </div>
+            <div class="sts-hol-kpi-icon">
+                <i class="fa fa-calendar"></i>
+            </div>
+        </div>
+
+        <div class="sts-hol-kpi-card kpi-teal">
+            <div>
+                <div class="sts-hol-kpi-label">Public Holidays</div>
+                <div class="sts-hol-kpi-value">@publicCount</div>
+            </div>
+            <div class="sts-hol-kpi-icon">
+                <i class="fa fa-globe"></i>
+            </div>
+        </div>
+
+        <div class="sts-hol-kpi-card kpi-indigo">
+            <div>
+                <div class="sts-hol-kpi-label">Flexi Holidays</div>
+                <div class="sts-hol-kpi-value">@flexiCount</div>
+            </div>
+            <div class="sts-hol-kpi-icon">
+                <i class="fa fa-star-o"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="sts-hol-toolbar">
+        <div class="sts-hol-toolbar-left">
+            <div class="sts-hol-search-box">
+                <i class="fa fa-search sts-hol-search-icon"></i>
+                <input type="text" id="stsHolSearchInput" class="sts-hol-search-input" placeholder="Search holiday code, name, date, day, or country..." autocomplete="off" />
+                <button type="button" id="stsHolSearchClear" class="sts-hol-search-clear" title="Clear search">&times;</button>
+            </div>
+            <select id="stsHolCountryFilter" class="sts-hol-filter-select">
+                <option value="">All Countries</option>
+                @foreach (var c in countries)
+                {
+                    <option value="@c">@c</option>
+                }
+            </select>
+            <select id="stsHolTypeFilter" class="sts-hol-filter-select">
+                <option value="">All Types</option>
+                <option value="Public Holiday">Public Holiday</option>
+                <option value="Flexi Holiday">Flexi Holiday</option>
+            </select>
+            <button type="button" id="stsHolResetBtn" class="sts-hol-reset-btn">
+                <i class="fa fa-refresh"></i>
+                <span>Reset Filters</span>
+            </button>
+        </div>
+
+        <div class="sts-hol-view-switcher" role="group" aria-label="View Switcher">
+            <button type="button" class="sts-hol-view-btn active" data-view="table"><i class="fa fa-table"></i> Table</button>
+            <button type="button" class="sts-hol-view-btn" data-view="grid"><i class="fa fa-th-large"></i> Grid</button>
+            <button type="button" class="sts-hol-view-btn" data-view="list"><i class="fa fa-list"></i> List</button>
+        </div>
+    </div>
+
+    <div id="stsHolContentHost"></div>
+
+    <div class="sts-hol-pagination" id="stsHolPagination">
+        <div class="sts-hol-page-info">
+            <span id="stsHolPageSummary">Showing 0 to 0 of 0 entries</span>
+            <select id="stsHolPageSize" class="sts-hol-page-select" aria-label="Rows per page">
+                <option value="9">9 / page</option>
+                <option value="10" selected>10 / page</option>
+                <option value="25">25 / page</option>
+                <option value="50">50 / page</option>
+                <option value="100">100 / page</option>
+            </select>
+        </div>
+        <div class="sts-hol-page-btns" id="stsHolPageBtns"></div>
+    </div>
+
+    <div style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden;">
+        <table id="holidayExportTable">
+            <thead>
+                <tr>
+                    <th>Holiday Code</th>
+                    <th>Holiday Name</th>
+                    <th>Date</th>
+                    <th>Day</th>
+                    <th>Country</th>
+                    <th>Holiday Type</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="stsHolToast" class="sts-hol-toast">
+        <i class="fa fa-check-circle"></i>
+        <span id="stsHolToastText"></span>
+    </div>
+</div>
+
+<script>
+    window.ViewHoliday = function (id) {
+        var url = "Supplier/HolidayDetails/" + id;
+        $.get(url, function (data) {
+            $('#create-holiday-dialog-container').html(data);
+            $('#create-holiday-dialog').modal('show');
+        });
+    };
+
+    (function () {
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('ERP Master', 'Holiday Settings');
+        }
+
+        var allHolidays = @Html.Raw(serializedHolidays);
+        var filteredHolidays = allHolidays.slice();
+        var currentView = 'table';
+        var currentPage = 1;
+        var pageSize = 10;
+        var sortField = '';
+        var sortAsc = true;
+        var exportDt = null;
+
+        var avatarColors = [
+            'linear-gradient(135deg, #00307B, #00245F)',
+            'linear-gradient(135deg, #0d9488, #0f766e)',
+            'linear-gradient(135deg, #4f46e5, #4338ca)',
+            'linear-gradient(135deg, #7c3aed, #6d28d9)',
+            'linear-gradient(135deg, #059669, #047857)',
+            'linear-gradient(135deg, #d97706, #b45309)'
+        ];
+
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return '';
+            return String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function getInitials(name) {
+            if (!name) return 'HD';
+            var parts = String(name).trim().split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return String(name).trim().substring(0, 2).toUpperCase();
+        }
+
+        function showToast(msg) {
+            var $t = $('#stsHolToast');
+            $('#stsHolToastText').text(msg);
+            $t.css('display', 'inline-flex');
+            clearTimeout($t.data('timer'));
+            $t.data('timer', setTimeout(function () { $t.fadeOut(180); }, 2600));
+        }
+
+        function applyFilters() {
+            var q = ($('#stsHolSearchInput').val() || '').trim().toLowerCase();
+            var country = ($('#stsHolCountryFilter').val() || '').trim().toLowerCase();
+            var hType = ($('#stsHolTypeFilter').val() || '').trim().toLowerCase();
+            $('#stsHolSearchClear').toggleClass('visible', q.length > 0);
+
+            filteredHolidays = allHolidays.filter(function (item) {
+                if (country && (!item.country || item.country.toLowerCase() !== country)) return false;
+                if (hType && (!item.holidayType || item.holidayType.toLowerCase() !== hType)) return false;
+                if (!q) return true;
+                return (item.holidayCode && item.holidayCode.toLowerCase().indexOf(q) !== -1) ||
+                       (item.description && item.description.toLowerCase().indexOf(q) !== -1) ||
+                       (item.date && item.date.toLowerCase().indexOf(q) !== -1) ||
+                       (item.day && item.day.toLowerCase().indexOf(q) !== -1) ||
+                       (item.country && item.country.toLowerCase().indexOf(q) !== -1) ||
+                       (item.holidayType && item.holidayType.toLowerCase().indexOf(q) !== -1);
+            });
+
+            if (sortField) {
+                filteredHolidays.sort(function (a, b) {
+                    var va = (a[sortField] || '').toString().toLowerCase();
+                    var vb = (b[sortField] || '').toString().toLowerCase();
+                    if (va < vb) return sortAsc ? -1 : 1;
+                    if (va > vb) return sortAsc ? 1 : -1;
+                    return 0;
+                });
+            }
+
+            $('#stsHolRosterCount').text(filteredHolidays.length);
+            currentPage = 1;
+            renderCurrentView();
+            syncExportTable();
+        }
+
+        function getPagedItems() {
+            var start = (currentPage - 1) * pageSize;
+            return filteredHolidays.slice(start, start + pageSize);
+        }
+
+        function renderTypeBadge(item) {
+            var cls = item.isFlexi ? 'is-flexi' : 'is-public';
+            var icon = item.isFlexi ? 'fa-star' : 'fa-calendar-check-o';
+            return '<span class="sts-hol-type-badge ' + cls + '"><i class="fa ' + icon + '"></i> ' + escapeHtml(item.holidayType) + '</span>';
+        }
+
+        function renderActions(id) {
+            return '<div class="sts-hol-actions">' +
+                '<button type="button" class="sts-hol-icon-btn view-btn" title="View Holiday Details" onclick="ViewHoliday(' + id + ')"><i class="fa fa-eye"></i></button>' +
+                '<button type="button" class="sts-hol-icon-btn edit-btn" title="Edit Holiday" onclick="EditHoliday(' + id + ')"><i class="fa fa-pencil"></i></button>' +
+                '<button type="button" class="sts-hol-icon-btn del-btn" title="Delete Holiday" onclick="DeleteHoliday(' + id + ')"><i class="fa fa-trash-o"></i></button>' +
+                '</div>';
+        }
+
+        function sortIcon(field) {
+            if (sortField !== field) return ' <i class="fa fa-sort" style="opacity:0.45;"></i>';
+            return sortAsc ? ' <i class="fa fa-sort-asc"></i>' : ' <i class="fa fa-sort-desc"></i>';
+        }
+
+        function renderTable(items) {
+            var html = '<div class="sts-hol-table-card"><div class="sts-hol-table-scroll"><table class="sts-hol-table">' +
+                '<thead><tr>' +
+                '<th data-sort="holidayCode">Holiday Code' + sortIcon('holidayCode') + '</th>' +
+                '<th data-sort="description">Holiday Name' + sortIcon('description') + '</th>' +
+                '<th data-sort="date">Date' + sortIcon('date') + '</th>' +
+                '<th data-sort="day">Day' + sortIcon('day') + '</th>' +
+                '<th data-sort="country">Country' + sortIcon('country') + '</th>' +
+                '<th data-sort="holidayType">Holiday Type' + sortIcon('holidayType') + '</th>' +
+                '<th style="text-align:right; cursor:default;">Actions</th>' +
+                '</tr></thead><tbody>';
+
+            items.forEach(function (item, idx) {
+                var color = avatarColors[(idx + (currentPage - 1) * pageSize) % avatarColors.length];
+                html += '<tr>' +
+                    '<td><span class="sts-hol-code-pill">' + escapeHtml(item.holidayCode || '-') + '</span></td>' +
+                    '<td><div class="sts-hol-name-cell">' +
+                        '<span class="sts-hol-avatar" style="background:' + color + ';">' + escapeHtml(getInitials(item.description)) + '</span>' +
+                        '<span class="sts-hol-name-text">' + escapeHtml(item.description || '-') + '</span>' +
+                    '</div></td>' +
+                    '<td>' + escapeHtml(item.date || '-') + '</td>' +
+                    '<td>' + escapeHtml(item.day || '-') + '</td>' +
+                    '<td>' + escapeHtml(item.country || '-') + '</td>' +
+                    '<td>' + renderTypeBadge(item) + '</td>' +
+                    '<td style="text-align:right;">' + renderActions(item.holidayId) + '</td>' +
+                    '</tr>';
+            });
+
+            html += '</tbody></table></div></div>';
+            return html;
+        }
+
+        function renderGrid(items) {
+            var html = '<div class="sts-hol-grid">';
+            items.forEach(function (item, idx) {
+                var globalIdx = idx + (currentPage - 1) * pageSize;
+                var color = avatarColors[globalIdx % avatarColors.length];
+                var accentClass = 'accent-' + (globalIdx % 6);
+                html += '<div class="sts-hol-card ' + accentClass + '">' +
+                    '<div class="sts-hol-card-top">' +
+                        '<span class="sts-hol-code-pill">' + escapeHtml(item.holidayCode || '-') + '</span>' +
+                        renderTypeBadge(item) +
+                    '</div>' +
+                    '<div class="sts-hol-card-center">' +
+                        '<div class="sts-hol-card-avatar" style="background:' + color + ';">' + escapeHtml(getInitials(item.description)) + '</div>' +
+                        '<h3 class="sts-hol-card-title">' + escapeHtml(item.description || '-') + '</h3>' +
+                    '</div>' +
+                    '<div class="sts-hol-card-meta">' +
+                        '<div class="sts-hol-card-meta-row"><span class="sts-hol-card-meta-label">Date</span><span class="sts-hol-card-meta-val">' + escapeHtml(item.date || '-') + '</span></div>' +
+                        '<div class="sts-hol-card-meta-row"><span class="sts-hol-card-meta-label">Day</span><span class="sts-hol-card-meta-val">' + escapeHtml(item.day || '-') + '</span></div>' +
+                        '<div class="sts-hol-card-meta-row"><span class="sts-hol-card-meta-label">Country</span><span class="sts-hol-card-meta-val">' + escapeHtml(item.country || '-') + '</span></div>' +
+                    '</div>' +
+                    '<div class="sts-hol-card-footer">' +
+                        '<button type="button" class="sts-hol-card-view-btn" onclick="ViewHoliday(' + item.holidayId + ')"><i class="fa fa-eye"></i> View Details</button>' +
+                        '<button type="button" class="sts-hol-icon-btn edit-btn" title="Edit Holiday" onclick="EditHoliday(' + item.holidayId + ')"><i class="fa fa-pencil"></i></button>' +
+                        '<button type="button" class="sts-hol-icon-btn del-btn" title="Delete Holiday" onclick="DeleteHoliday(' + item.holidayId + ')"><i class="fa fa-trash-o"></i></button>' +
+                    '</div>' +
+                '</div>';
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function renderList(items) {
+            var html = '<div class="sts-hol-list">';
+            items.forEach(function (item, idx) {
+                var color = avatarColors[(idx + (currentPage - 1) * pageSize) % avatarColors.length];
+                html += '<div class="sts-hol-list-item">' +
+                    '<div class="sts-hol-list-left">' +
+                        '<span class="sts-hol-avatar" style="background:' + color + ';">' + escapeHtml(getInitials(item.description)) + '</span>' +
+                        '<div>' +
+                            '<div class="sts-hol-name-text">' + escapeHtml(item.description || '-') + '</div>' +
+                            '<div style="margin-top:4px;"><span class="sts-hol-code-pill">' + escapeHtml(item.holidayCode || '-') + '</span></div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="sts-hol-list-mid">' +
+                        renderTypeBadge(item) +
+                        '<span><strong>Date:</strong> ' + escapeHtml(item.date || '-') + '</span>' +
+                        '<span><strong>Day:</strong> ' + escapeHtml(item.day || '-') + '</span>' +
+                        '<span><strong>Country:</strong> ' + escapeHtml(item.country || '-') + '</span>' +
+                    '</div>' +
+                    '<div>' + renderActions(item.holidayId) + '</div>' +
+                '</div>';
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function renderPagination() {
+            var total = filteredHolidays.length;
+            var totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            var startIdx = total === 0 ? 0 : ((currentPage - 1) * pageSize) + 1;
+            var endIdx = Math.min(total, currentPage * pageSize);
+            $('#stsHolPageSummary').text('Showing ' + startIdx + ' to ' + endIdx + ' of ' + total + ' entries');
+
+            var btnsHtml = '<button type="button" class="sts-hol-page-btn" data-page="' + (currentPage - 1) + '" ' + (currentPage <= 1 ? 'disabled' : '') + '>Prev</button>';
+            for (var p = 1; p <= totalPages; p++) {
+                if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+                    btnsHtml += '<button type="button" class="sts-hol-page-btn ' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
+                } else if (Math.abs(p - currentPage) === 2) {
+                    btnsHtml += '<span style="padding:0 4px; color:#94a3b8;">...</span>';
+                }
+            }
+            btnsHtml += '<button type="button" class="sts-hol-page-btn" data-page="' + (currentPage + 1) + '" ' + (currentPage >= totalPages ? 'disabled' : '') + '>Next</button>';
+
+            $('#stsHolPageBtns').html(btnsHtml);
+        }
+
+        function renderCurrentView() {
+            var items = getPagedItems();
+            var $host = $('#stsHolContentHost');
+            if (!items.length) {
+                $host.html('<div class="sts-hol-empty"><i class="fa fa-calendar-times-o" style="font-size:28px; margin-bottom:10px; display:block;"></i><strong>No holidays found</strong><div style="font-size:13px; margin-top:4px;">Try adjusting your search or filter, or upload a holiday CSV.</div></div>');
+                renderPagination();
+                return;
+            }
+
+            if (currentView === 'grid') $host.html(renderGrid(items));
+            else if (currentView === 'list') $host.html(renderList(items));
+            else $host.html(renderTable(items));
+
+            renderPagination();
+        }
+
+        function syncExportTable() {
+            if (!$.fn.DataTable) return;
+            if (exportDt) { exportDt.destroy(); exportDt = null; }
+            var tbodyHtml = '';
+            filteredHolidays.forEach(function (item) {
+                tbodyHtml += '<tr>' +
+                    '<td>' + escapeHtml(item.holidayCode) + '</td>' +
+                    '<td>' + escapeHtml(item.description) + '</td>' +
+                    '<td>' + escapeHtml(item.date) + '</td>' +
+                    '<td>' + escapeHtml(item.day) + '</td>' +
+                    '<td>' + escapeHtml(item.country) + '</td>' +
+                    '<td>' + escapeHtml(item.holidayType) + '</td>' +
+                    '</tr>';
+            });
+            $('#holidayExportTable tbody').html(tbodyHtml);
+            exportDt = $('#holidayExportTable').DataTable({
+                dom: 'Bfrtip',
+                paging: false,
+                searching: false,
+                info: false,
+                buttons: ['copyHtml5', 'excelHtml5', 'csvHtml5', 'pdfHtml5']
+            });
+        }
+
+        $('#stsHolSearchInput').on('input', applyFilters);
+        $('#stsHolCountryFilter, #stsHolTypeFilter').on('change', applyFilters);
+        $('#stsHolSearchClear').on('click', function () { $('#stsHolSearchInput').val(''); applyFilters(); });
+        $('#stsHolResetBtn').on('click', function () {
+            $('#stsHolSearchInput').val('');
+            $('#stsHolCountryFilter').val('');
+            $('#stsHolTypeFilter').val('');
+            sortField = '';
+            applyFilters();
+            showToast('Filters reset');
+        });
+
+        $('#stsHolContentHost').on('click', 'th[data-sort]', function () {
+            var field = $(this).data('sort');
+            if (!field) return;
+            if (sortField === field) sortAsc = !sortAsc;
+            else { sortField = field; sortAsc = true; }
+            applyFilters();
+        });
+
+        $('.sts-hol-view-btn').on('click', function () {
+            var nextView = $(this).data('view');
+            if (!nextView || nextView === currentView) return;
+            currentView = nextView;
+            $('.sts-hol-view-btn').removeClass('active');
+            $(this).addClass('active');
+            if (currentView === 'grid' && pageSize === 10) { pageSize = 9; $('#stsHolPageSize').val('9'); }
+            else if (currentView !== 'grid' && pageSize === 9) { pageSize = 10; $('#stsHolPageSize').val('10'); }
+            currentPage = 1;
+            renderCurrentView();
+        });
+
+        $('#stsHolPageSize').on('change', function () { pageSize = parseInt($(this).val(), 10) || 10; currentPage = 1; renderCurrentView(); });
+        $('#stsHolPageBtns').on('click', '.sts-hol-page-btn', function () {
+            var p = parseInt($(this).data('page'), 10);
+            if (!isNaN(p) && p >= 1) { currentPage = p; renderCurrentView(); }
+        });
+
+        $('#stsHolExportBtn').on('click', function (e) { e.stopPropagation(); $('#stsHolExportMenu').toggleClass('open'); });
+        $(document).off('click.stsHolExport').on('click.stsHolExport', function () { $('#stsHolExportMenu').removeClass('open'); });
+        $('#stsHolExportMenu').on('click', '.sts-hol-export-item', function () {
+            var type = $(this).data('export');
+            $('#stsHolExportMenu').removeClass('open');
+            if (!exportDt) return;
+            var idxMap = { copy: 0, excel: 1, csv: 2, pdf: 3 };
+            if (idxMap[type] !== undefined) {
+                exportDt.button(idxMap[type]).trigger();
+                showToast('Exported Holidays (' + type.toUpperCase() + ')');
+            }
+        });
+
+        renderCurrentView();
+        syncExportTable();
+    })();
+</script>

@@ -1,0 +1,109 @@
+@model Eng360Web.Models.ViewModel.HolidayMasterViewModel
+
+@{
+    Layout = null;
+    var dateFormat = Eng360Web.Models.Utility.AppSettings.GetDateFormat();
+    var holidayCode = string.IsNullOrWhiteSpace(Model.HolidayCode) ? "-" : Model.HolidayCode;
+    var holidayName = string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description;
+    DateTime parsedHolidayDate;
+    var holidayDate = (!string.IsNullOrWhiteSpace(Model.Date) && DateTime.TryParse(Model.Date, out parsedHolidayDate) && parsedHolidayDate.Year > 1900)
+        ? parsedHolidayDate.ToString(dateFormat)
+        : (string.IsNullOrWhiteSpace(Model.Date) ? "-" : Model.Date.Trim());
+    var holidayDay = string.IsNullOrWhiteSpace(Model.Day) ? "-" : Model.Day;
+    var country = string.IsNullOrWhiteSpace(Model.Country) ? "-" : Model.Country;
+    var holidayType = string.Equals(Model.FlexiLeave, "True", StringComparison.OrdinalIgnoreCase) ? "Flexi Holiday" : "Public Holiday";
+}
+
+<style>
+    .sts-mod-modal { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; background: #ffffff; border-radius: 16px; overflow: hidden; }
+    .sts-mod-modal-header { background: linear-gradient(135deg, #00307B 0%, #00307B 100%); color: #ffffff; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sts-mod-modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-mod-modal-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #ffffff; flex-shrink: 0; }
+    .sts-mod-modal-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #ffffff; }
+    .sts-mod-modal-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-mod-modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1); color: #ffffff; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sts-mod-modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+    .sts-mod-modal-body { padding: 20px 24px; background: #f8fafc; }
+    .sts-mod-section { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03); }
+    .sts-mod-section:last-child { margin-bottom: 0; }
+    .sts-mod-section.accent-teal { border-top: 3px solid #0d9488; }
+    .sts-mod-section.accent-indigo { border-top: 3px solid #4f46e5; }
+    .sts-mod-section-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #00307B; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
+    .sts-mod-section-badge { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-teal .sts-mod-section-badge { background: #f0fdfa; color: #0d9488; }
+    .accent-indigo .sts-mod-section-badge { background: #eef2ff; color: #4f46e5; }
+    .sts-mod-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-mod-label { font-size: 12.5px; font-weight: 600; color: #334155; margin: 0; }
+    .sts-mod-input-ro { width: 100%; height: 38px; padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: #1e293b; background: #f8fafc; outline: none; cursor: default; }
+    .sts-mod-modal-footer { padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .sts-mod-btn { height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+    .sts-mod-btn-cancel { background: #ffffff; border-color: #cbd5e1; color: #475569; }
+    .sts-mod-btn-cancel:hover { background: #f1f5f9; color: #1e293b; }
+    @@media (max-width: 640px) { .sts-mod-grid-2 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon"><i class="fa fa-eye"></i></div>
+            <div>
+                <h4 class="sts-mod-modal-title">View Holiday Details</h4>
+                <p class="sts-mod-modal-sub">Read-only holiday configuration details</p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sts-mod-modal-body">
+        <div class="sts-mod-section accent-teal">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">A</span>
+                <span>Holiday Information</span>
+            </div>
+            <div class="sts-mod-grid-2">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Holiday Code</label>
+                    <input type="text" class="sts-mod-input-ro" value="@holidayCode" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Holiday Name</label>
+                    <input type="text" class="sts-mod-input-ro" value="@holidayName" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Date</label>
+                    <input type="text" class="sts-mod-input-ro" value="@holidayDate" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Day</label>
+                    <input type="text" class="sts-mod-input-ro" value="@holidayDay" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-indigo">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">B</span>
+                <span>Classification</span>
+            </div>
+            <div class="sts-mod-grid-2">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Country</label>
+                    <input type="text" class="sts-mod-input-ro" value="@country" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Holiday Type</label>
+                    <input type="text" class="sts-mod-input-ro" value="@holidayType" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sts-mod-modal-footer">
+        <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">Close</button>
+    </div>
+</div>

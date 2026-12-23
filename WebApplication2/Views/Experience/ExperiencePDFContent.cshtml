@@ -1,0 +1,343 @@
+﻿@functions {
+    public IHtmlString GetOrdinalHtml(int day)
+    {
+        string suffix;
+
+        if (day % 100 >= 11 && day % 100 <= 13)
+            suffix = "th";
+        else
+        {
+            switch (day % 10)
+            {
+                case 1: suffix = "st"; break;
+                case 2: suffix = "nd"; break;
+                case 3: suffix = "rd"; break;
+                default:
+                    suffix = "th";
+                    break;
+            }
+        }
+
+        return new HtmlString($"{day}<sup>{suffix}</sup>");
+    }
+}
+
+@{
+    Layout = null;
+
+    var todayDate = (DateTime)ViewBag.TodayDate;
+    var exitDate = (DateTime)ViewBag.ExperienceDate;
+    var name = ViewBag.EmployeeName?.ToString();
+    var designation = ViewBag.EmployeeDesignation?.ToString();
+
+    var companyName = ViewBag.CompanyName?.ToString();
+
+    string companyTitle = "";
+    string companyAddress = "";
+    string city = "";
+    string directorTitle = "";
+    string directorCompany = "";
+
+    if (companyName == "Cybervault Consultancy Services")
+    {
+        companyTitle = "Cybervault Consultancy Services";
+
+        companyAddress =
+    @"Level 24-01, CapitaGreen,
+138 Market Street,
+Singapore - 048946";
+
+        city = "Singapore";
+        directorTitle = "Director";
+        directorCompany = companyTitle;
+    }
+    else
+    {
+        companyTitle =
+    "Cybervault Innovation and Technologies Pte Ltd";
+
+        companyAddress =
+    @"4C & 4D Heaven Rathakrishnan Enclave,
+Trichy Road,
+Ramanathapuram,
+Coimbatore - 641045";
+
+        city = "Coimbatore";
+        directorTitle = "Director-India";
+        directorCompany = companyTitle;
+    }
+}
+
+<div class="pdf-container">
+
+    <style>
+        .pdf-container {
+            font-family: Calibri,sans-serif;
+            font-size: 11pt;
+        }
+
+        .container {
+            width: 100%;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            position: relative;
+            height: 90px;
+        }
+
+        .logo {
+            position: absolute;
+            top: -10px;
+            right: 0;
+        }
+
+            .logo img {
+                height: 45px;
+            }
+
+        .date {
+            position: absolute;
+            top: 45px;
+            right: 0;
+            text-align: right;
+        }
+
+        .content {
+            line-height: 1.6;
+            text-align: justify;
+            margin-top: 20px;
+        }
+
+            .content p {
+                margin: 0 0 10px 0;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+            table td {
+                border: 1px solid #000;
+                padding: 6px;
+            }
+
+        .signature {
+            margin-top: 35px;
+        }
+
+            .signature img {
+                height: 60px;
+            }
+
+        .sign-name {
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .awards {
+            margin-top: 35px;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+            .awards img {
+                height: 55px;
+            }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 10pt;
+        }
+
+        .footer-line {
+            border-top: 1px solid #2d83ff;
+            margin-bottom: 10px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+
+
+
+    <div class="container">
+
+        <div class="header">
+
+            <div class="logo">
+                <img src="@(
+Request.Url.Scheme + "://" +
+Request.Url.Authority +
+Url.Content("~/images/CompanyLogo/6c84f96e-ac7a-4f5d-9b0f-cd0b1eded353.PNG")
+)" />
+            </div>
+
+
+            <div class="date">
+                @city <br />
+                @GetOrdinalHtml(todayDate.Day)
+                @todayDate.ToString("MMMM yyyy")
+            </div>
+
+        </div>
+
+
+
+        <div class="content">
+
+            <p><b>From</b></p>
+
+            <p>
+                HR Team,<br />
+                @companyTitle<br />
+                @Html.Raw(companyAddress.Replace("\n", "<br/>"))
+            </p>
+
+
+            <p style="text-align:center;font-weight:bold;margin-top:20px;">
+                To whom it may concern
+            </p>
+
+
+            <p>Dear @name,</p>
+
+
+            <p>
+                With reference to your notice period based on clients decision
+                to release from their project,
+                we hereby confirm your last working day with us will be on
+
+                <b>
+                    @GetOrdinalHtml(exitDate.Day)
+                    @exitDate.ToString("MMMM yyyy")
+                </b>.
+
+                You are relieved from duties and responsibilities from
+                the closing hours of
+
+                <b>
+                    @GetOrdinalHtml(exitDate.Day)
+                    @exitDate.ToString("MMMM yyyy")
+                </b>.
+            </p>
+
+
+            <p>Your service record is as follows:</p>
+
+            <table>
+
+                <tr>
+                    <td>Staff Name</td>
+                    <td>@name</td>
+                </tr>
+
+                <tr>
+                    <td>Last Held Designation</td>
+                    <td>@designation</td>
+                </tr>
+
+                <tr>
+                    <td>Date of Joining</td>
+                    <td>7<sup>th</sup> March 2022</td>
+                </tr>
+
+                <tr>
+                    <td>Date of Exit</td>
+                    <td>
+                        @GetOrdinalHtml(exitDate.Day)
+                        @exitDate.ToString("MMMM yyyy")
+                    </td>
+                </tr>
+
+            </table>
+
+
+            <p style="margin-top:15px;">
+                We draw your attention to your continuing obligation
+                of confidentiality with respect to proprietary
+                and confidential information of the Company.
+            </p>
+
+            <p>
+                Thank you for your contribution to @companyTitle
+                and wishing you the best.
+            </p>
+
+            <p>Thanks & Regards,</p>
+
+        </div>
+
+
+
+        <div class="signature">
+
+            <img src="@(
+Request.Url.Scheme + "://" +
+Request.Url.Authority +
+Url.Content("~/images/CompanyLogo/sign.jpg")
+)" />
+
+            <div class="sign-name">
+                Raj Babu Gunaseelan
+            </div>
+
+            <div>@directorTitle</div>
+            <div>@directorCompany</div>
+
+        </div>
+
+
+
+        <div class="awards">
+
+            <img src="@(
+Request.Url.Scheme + "://" +
+Request.Url.Authority +
+Url.Content("~/images/CompanyLogo/SME.jpeg")
+)" />
+
+            <img src="@(
+Request.Url.Scheme + "://" +
+Request.Url.Authority +
+Url.Content("~/images/CompanyLogo/IndianAchievers2023.jpeg")
+)" />
+
+            <img src="@(
+Request.Url.Scheme + "://" +
+Request.Url.Authority +
+Url.Content("~/images/CompanyLogo/IndianAchievers2024.jpeg")
+)" />
+
+        </div>
+
+
+    </div>
+
+
+
+    <div class="footer">
+
+        <div class="footer-line"></div>
+
+        <div class="footer-content">
+
+            <div>
+                <b>@companyTitle</b><br />
+                @Html.Raw(companyAddress.Replace("\n", "<br/>"))
+            </div>
+
+            <div>
+                1
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

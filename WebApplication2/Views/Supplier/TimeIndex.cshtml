@@ -1,0 +1,586 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.TimeEntryMasterViewModel>
+
+@{
+    Layout = null;
+    var tePending = Model != null ? Model.Count(x => x.Status == 1) : 0;
+    var teApproved = Model != null ? Model.Count(x => x.Status == 2) : 0;
+    var teRejected = Model != null ? Model.Count(x => x.Status == 3) : 0;
+    var teMonths = Model != null
+        ? Model.Where(x => !string.IsNullOrWhiteSpace(x.Month))
+               .Select(x => { DateTime d; return DateTime.TryParse(x.Month, out d) ? d.ToString("MMM-yyyy") : ""; })
+               .Where(m => !string.IsNullOrEmpty(m))
+               .Distinct()
+               .ToList()
+        : new List<string>();
+}
+<style>
+    .btncheck { color: #1976d2; }
+    .sts-te-wrap {
+        padding: 20px 24px 32px; background: #FFFFFF; min-height: calc(100vh - 60px);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .sts-te-crumb { font-size: 12px; font-weight: 500; color: #64748B; margin-bottom: 6px; }
+    .sts-te-crumb span { color: #00307B; font-weight: 600; }
+    .sts-te-header {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 14px; margin-bottom: 18px;
+    }
+    .sts-te-title-box { display: flex; align-items: center; gap: 12px; }
+    .sts-te-accent {
+        width: 5px; height: 42px; border-radius: 9999px;
+        background: linear-gradient(180deg, #00307B 0%, #06B6D4 55%, #289868 100%);
+    }
+    .sts-te-title { margin: 0; font-size: 22px; font-weight: 700; color: #00307B; line-height: 1.2; }
+    .sts-te-sub { margin: 3px 0 0; font-size: 13px; color: #64748B; }
+    .sts-te-kpi-grid {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px; margin-bottom: 16px;
+    }
+    @@media (max-width: 767px) { .sts-te-kpi-grid { grid-template-columns: 1fr; } }
+    .sts-te-kpi {
+        border-radius: 12px; padding: 16px 20px;
+        display: flex; align-items: center; justify-content: space-between;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05); cursor: pointer;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .sts-te-kpi:hover { box-shadow: 0 4px 12px rgba(0, 48, 123, 0.07); }
+    .sts-te-kpi.is-amber { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #fde68a; border-top: 3px solid #d97706; }
+    .sts-te-kpi.is-amber .sts-te-kpi-label { color: #92400e; }
+    .sts-te-kpi.is-amber .sts-te-kpi-val { color: #b45309; }
+    .sts-te-kpi.is-amber .sts-te-kpi-ico { color: #d97706; }
+    .sts-te-kpi.is-emerald { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .sts-te-kpi.is-emerald .sts-te-kpi-label { color: #115e59; }
+    .sts-te-kpi.is-emerald .sts-te-kpi-val { color: #0d9488; }
+    .sts-te-kpi.is-emerald .sts-te-kpi-ico { color: #0d9488; }
+    .sts-te-kpi.is-violet { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; border-top: 3px solid #4f46e5; }
+    .sts-te-kpi.is-violet .sts-te-kpi-label { color: #3730a3; }
+    .sts-te-kpi.is-violet .sts-te-kpi-val { color: #4f46e5; }
+    .sts-te-kpi.is-violet .sts-te-kpi-ico { color: #4f46e5; }
+    .sts-te-kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .sts-te-kpi-val { font-size: 26px; font-weight: 700; line-height: 1.1; }
+    .sts-te-kpi-ico {
+        width: 44px; height: 44px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.1);
+        display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .sts-te-btn-primary {
+        display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
+        border-radius: 9px; font-size: 13px; font-weight: 600;
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #FFFFFF !important; border: none; cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); text-decoration: none !important;
+        transition: all .18s ease;
+    }
+    .sts-te-btn-reset {
+        height: 36px; padding: 0 12px; border-radius: 8px;
+        border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155;
+        font-size: 13px; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 6px; transition: all .15s ease;
+    }
+    .sts-te-btn-reset:hover { border-color: #00307B; color: #00307B; background: #EDF3FC; }
+    .sts-te-btn-primary:hover {
+        background: linear-gradient(135deg, #00245F 0%, #00245F 100%); transform: translateY(-1px);
+    }
+
+    .sts-te-card {
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
+        padding: 0 20px 20px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .sts-te-tabs-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #E2E8F0;
+        margin-bottom: 16px;
+    }
+    .sts-te-tabs { display: flex; align-items: center; gap: 4px; }
+    .sts-te-tab {
+        padding: 14px 16px; font-size: 13.5px; font-weight: 600; color: #64748B;
+        background: transparent; border: none; border-bottom: 2px solid transparent;
+        cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 8px;
+        margin-bottom: -1px;
+    }
+    .sts-te-tab:hover { color: #00307B; }
+    .sts-te-tab.active { color: #00307B; border-bottom-color: #00307B; }
+    .sts-te-tab-count {
+        padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+        background: #F1F5F9; color: #475569;
+    }
+    .sts-te-tab.active .sts-te-tab-count { background: #EDF3FC; color: #00307B; }
+
+    .sts-te-filters { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding: 10px 0; }
+    .sts-te-search { position: relative; width: 230px; flex: 0 0 230px; }
+    .sts-te-search i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px; }
+    .sts-te-search input {
+        width: 100%; height: 36px; padding: 6px 12px 6px 32px;
+        border-radius: 8px; border: 1px solid #CBD5E1; font-size: 13px; color: #0F172A;
+    }
+    .sts-te-search input:focus { outline: none; border-color: #00307B; box-shadow: 0 0 0 3px #EDF3FC; }
+    .sts-te-select {
+        height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid #CBD5E1;
+        font-size: 13px; color: #0F172A; background: #FFFFFF; width: 160px; flex: 0 0 auto;
+    }
+    .sts-te-filters .sts-gcselect {
+        width: 160px !important; flex: 0 0 160px !important; display: inline-block !important; margin: 0 !important;
+    }
+    .sts-te-filters .sts-gcselect-btn { height: 36px !important; }
+    @@media (max-width: 767px) {
+        .sts-te-filters { flex-wrap: wrap; width: 100%; }
+        .sts-te-search, .sts-te-select, .sts-te-filters .sts-gcselect { width: 100% !important; flex: 1 1 100% !important; }
+    }
+    .sts-te-select:focus { outline: none; border-color: #00307B; box-shadow: 0 0 0 3px #EDF3FC; }
+
+    .sts-te-pane { display: none; }
+    .sts-te-pane.active { display: block; }
+    .sts-te-table thead th {
+        background: #00307B !important; color: #FFFFFF !important;
+        font-size: 12px !important; font-weight: 600 !important;
+        padding: 11px 12px !important; border-color: #1E3A5F !important; white-space: nowrap;
+    }
+    .sts-te-table tbody td {
+        vertical-align: middle !important; padding: 10px 12px !important;
+        font-size: 13px; color: #0F172A; border-color: #E2E8F0 !important;
+    }
+    .sts-te-table tbody tr:hover { background: #F8FAFC !important; }
+    .sts-te-table .btn { padding: 4px 8px; }
+    .sts-te-badge {
+        display: inline-block; padding: 3px 10px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 600;
+    }
+    .sts-te-badge.is-pending { background: #FFF5E5; color: #D97706; }
+    .sts-te-badge.is-approved { background: #EAF7F1; color: #289868; }
+    .sts-te-badge.is-rejected { background: #FFF1F2; color: #E11D48; }
+</style>
+
+<div class="sts-te-wrap inner-page--container">
+    <div class="sts-te-header">
+        <div class="sts-te-title-box">
+            <div class="sts-te-accent"></div>
+            <div>
+                @if (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 2 || Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030 || Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1023)
+                {
+                    <h2 class="sts-te-title">Team Timesheet Report</h2>
+                    <p class="sts-te-sub">Review and approve team timesheets and track your submissions.</p>
+                }
+                else
+                {
+                    <h2 class="sts-te-title">Time Entry History</h2>
+                    <p class="sts-te-sub">Review your submitted and processed timesheets.</p>
+                }
+            </div>
+        </div>
+        <div>
+            <button type="button" class="sts-te-btn-primary TimeEntryNew">
+                <i class="fa fa-calendar-plus-o"></i> Open Monthly Timesheet
+            </button>
+        </div>
+    </div>
+
+    <div class="sts-te-kpi-grid">
+        <div class="sts-te-kpi is-amber" onclick="stsTeSwitchTab('tabs-1')">
+            <div>
+                <div class="sts-te-kpi-label">Pending Approval</div>
+                <div class="sts-te-kpi-val">@tePending</div>
+            </div>
+            <div class="sts-te-kpi-ico"><i class="fa fa-clock-o"></i></div>
+        </div>
+        <div class="sts-te-kpi is-emerald" onclick="stsTeSwitchTab('tabs-2')">
+            <div>
+                <div class="sts-te-kpi-label">Approved Timesheets</div>
+                <div class="sts-te-kpi-val">@teApproved</div>
+            </div>
+            <div class="sts-te-kpi-ico"><i class="fa fa-check-circle"></i></div>
+        </div>
+        <div class="sts-te-kpi is-violet" onclick="stsTeSwitchTab('tabs-3')">
+            <div>
+                <div class="sts-te-kpi-label">Rejected Timesheets</div>
+                <div class="sts-te-kpi-val">@teRejected</div>
+            </div>
+            <div class="sts-te-kpi-ico"><i class="fa fa-times-circle"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-te-card" id="testpanel">
+        <div class="sts-te-tabs-bar">
+            <div class="sts-te-tabs">
+                <button type="button" class="sts-te-tab active" data-target="tabs-1" onclick="stsTeSwitchTab('tabs-1')">
+                    Pending <span class="sts-te-tab-count">@tePending</span>
+                </button>
+                <button type="button" class="sts-te-tab" data-target="tabs-2" onclick="stsTeSwitchTab('tabs-2')">
+                    Approved <span class="sts-te-tab-count">@teApproved</span>
+                </button>
+                <button type="button" class="sts-te-tab" data-target="tabs-3" onclick="stsTeSwitchTab('tabs-3')">
+                    Rejected <span class="sts-te-tab-count">@teRejected</span>
+                </button>
+            </div>
+            <div class="sts-te-filters">
+                <div class="sts-te-search">
+                    <i class="fa fa-search"></i>
+                    <input type="text" id="stsTeSearchInput" placeholder="Search code, employee, month..." />
+                </div>
+                <select id="stsTeMonthFilter" class="sts-te-select">
+                    <option value="">All Months</option>
+                    @foreach (var m in teMonths)
+                    {
+                        <option value="@m">@m</option>
+                    }
+                </select>
+                <button type="button" id="stsTeResetBtn" class="sts-te-btn-reset">
+                    <i class="fa fa-refresh"></i> Reset
+                </button>
+            </div>
+        </div>
+
+        <div id="tabsClaim">
+            <div id="tabs-1" class="sts-te-pane active">
+                <table class="table table-bordered sts-te-table" id="claimTablePending" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Time Entry Code
+                                    </th>
+                                    <th>
+                                        Employee Name
+                                    </th>
+
+
+                                    <th>
+                                        Month
+                                    </th>
+                                    <th>
+                                        Total Working Days
+                                    </th>
+                                    <th>
+                                        Total Leave Days
+                                    </th>
+
+                                    <th>Submitted On</th>
+
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    if (item.Status == 1)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.TimeEntryCode)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.EmployeeName)
+                                            </td>
+
+                                            <td>
+                                                @{
+                                                    DateTime mont;
+                                                    var mon = DateTime.TryParse(Convert.ToString(item.Month), out mont) ? mont.ToString("MMM-yyyy") : "-";
+                                                }
+                                                @mon
+                                            </td>
+                                            <td>
+
+                                                @Html.DisplayFor(modelItem => item.TotalWorkingHour)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.TotalLeaveHour)
+                                            </td>
+                                            <td>
+                                                @{
+                                                    DateTime subDt;
+                                                    var condt = DateTime.TryParse(Convert.ToString(item.SubmittedDate), out subDt)
+                                                        ? subDt.ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat())
+                                                        : "-";
+                                                }
+                                                @condt
+                                            </td>
+                                            <td>
+                                                @if (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 2 || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1023 && item.ClientID == "CIT") || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030 && item.ClientID == "CIT"))
+                                                {
+                                                    if (item.EmpID != @ViewBag.userid)
+                                                    {
+                                                        <a class="btn" title="View TimeEntry" onclick="ViewTimeEntry(@item.TEMasterID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i>   </a>
+                                                        <a class="btn" title=" To Approve" onclick="ApproveTimeEntry(@item.TEMasterID)"> <i class="fa fa-check action-check" aria-hidden="true"></i>   </a>
+                                                        <a class="btn" title="To Reject" onclick="RejectTimeEntry(@item.TEMasterID)"> <i class="fa fa-times action-times" aria-hidden="true"></i>   </a>
+
+                                                    }
+                                                    else
+                                                    {
+                                                        <a class="btn" title="View TimeEntry" onclick="ViewTimeEntry(@item.TEMasterID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i>   </a>
+
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <a class="btn" title="View TimeEntry" onclick="ViewTimeEntry(@item.TEMasterID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i>   </a>
+                                                }
+
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <div id="tabs-2" class="sts-te-pane">
+                        <table class="table table-bordered sts-te-table" id="claimTableApproved" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Time Entry Code
+                                    </th>
+                                    <th>
+                                        Employee Name
+                                    </th>
+
+
+                                    <th>
+                                        Month
+                                    </th>
+                                    <th>
+                                        Total Working Days
+                                    </th>
+                                    <th>
+                                        Total Leave Days
+                                    </th>
+
+                                    <th>
+                                        Approved on
+                                    </th>
+
+
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    if (item.Status == 2)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.TimeEntryCode)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.EmployeeName)
+                                            </td>
+
+
+                                            <td>
+                                                @{
+                                                    DateTime mont1;
+                                                    var mon1 = DateTime.TryParse(Convert.ToString(item.Month), out mont1) ? mont1.ToString("MMM-yyyy") : "-";
+                                                }
+                                                @mon1
+                                            </td>
+
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.TotalWorkingHour)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.TotalLeaveHour)
+                                            </td>
+
+                                            <td>
+                                                @{
+                                                    DateTime appDt;
+                                                    var condt = DateTime.TryParse(Convert.ToString(item.ApprovalDate), out appDt)
+                                                        ? appDt.ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat())
+                                                        : "-";
+                                                }
+                                                @condt
+                                            </td>
+                                            <td>
+
+                                                @if ((Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 2 || Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1023 && item.ClientID == "CIT") || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030 && item.ClientID == "CIT"))
+                                                {
+                                                    if ((item.EmpID == @ViewBag.userid))
+                                                    {
+
+                                                        <a class="btn" title="View TimeEntry" onclick="ViewTimeEntry(@item.TEMasterID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i>   </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a class="btn" title="View TimeEntry" onclick="ViewTimeEntry(@item.TEMasterID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i>   </a>
+                                                        <a class="btn" title="To Reject" onclick="RejectTimeEntry(@item.TEMasterID)"> <i class="fa fa-times action-times" aria-hidden="true"></i>   </a>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <a class="btn" title="View TimeEntry" onclick="ViewTimeEntry(@item.TEMasterID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i>   </a>
+
+                                                }
+
+                                            </td>
+
+
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <div id="tabs-3" class="sts-te-pane">
+                        <table class="table table-bordered sts-te-table" id="claimTableRejected" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Time Entry Code
+                                    </th>
+                                    <th>
+                                        Employee Name
+                                    </th>
+
+
+                                    <th>
+                                        Month
+                                    </th>
+                                    <th>
+                                        Total Working Days
+                                    </th>
+                                    <th>
+                                        Total Leave Days
+                                    </th>
+                                    <th>
+                                        Submitted On
+                                    </th>
+                                    <th>
+                                        Rejected on
+                                    </th>
+                                    <th>
+                                        Remarks
+                                    </th>
+
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    if (item.Status == 3)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.TimeEntryCode)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.EmployeeName)
+                                            </td>
+
+
+
+                                            <td>
+                                                @{
+                                                    DateTime mont2;
+                                                    var mon2 = DateTime.TryParse(Convert.ToString(item.Month), out mont2) ? mont2.ToString("MMM-yyyy") : "-";
+                                                }
+                                                @mon2
+                                            </td>
+
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.TotalWorkingHour)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.TotalLeaveHour)
+                                            </td>
+                                            <td>
+                                                @{
+                                                    DateTime rejSubDt;
+                                                    var condt = DateTime.TryParse(Convert.ToString(item.SubmittedDate), out rejSubDt)
+                                                        ? rejSubDt.ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat())
+                                                        : "-";
+                                                }
+                                                @condt
+                                            </td>
+                                            <td>
+                                                @{
+                                                    DateTime rejDt;
+                                                    var recondt = DateTime.TryParse(Convert.ToString(item.RejectedDate), out rejDt)
+                                                        ? rejDt.ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat())
+                                                        : "-";
+                                                }
+                                                @recondt
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.RejectedRemarks)
+                                            </td>
+
+                                            <td>
+
+
+                                                @if ((item.EmpID == @ViewBag.userid))
+                                                {
+
+                                                    <a class="btn" title="Edit TimeEntry" onclick="EditTimeEntry(@item.TEMasterID)"> <i class="fa fa-pencil action-pencil" aria-hidden="true"></i>   </a>
+                                                }
+                                                else
+                                                {
+                                                    <a class="btn" title="View TimeEntry" onclick="ViewTimeEntry(@item.TEMasterID)"> <i class="fa fa-eye action-search" aria-hidden="true"></i>   </a>
+
+                                                }
+
+
+
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
+                    </div>
+
+
+        </div>
+    </div>
+</div>
+<script>
+    var stsTeDtPending, stsTeDtApproved, stsTeDtRejected;
+
+    function stsTeSwitchTab(tabId) {
+        $('.sts-te-tab').removeClass('active');
+        $('.sts-te-tab[data-target="' + tabId + '"]').addClass('active');
+        $('.sts-te-pane').removeClass('active');
+        $('#' + tabId).addClass('active');
+        if ($.fn.dataTable) {
+            $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+        }
+    }
+
+    $(document).ready(function () {
+        if ($.fn.DataTable.isDataTable('#claimTablePending')) { $('#claimTablePending').DataTable().destroy(); }
+        if ($.fn.DataTable.isDataTable('#claimTableApproved')) { $('#claimTableApproved').DataTable().destroy(); }
+        if ($.fn.DataTable.isDataTable('#claimTableRejected')) { $('#claimTableRejected').DataTable().destroy(); }
+
+        stsTeDtPending = $('#claimTablePending').DataTable({ dom: 'rtip', order: [], pageLength: 10 });
+        stsTeDtApproved = $('#claimTableApproved').DataTable({ autoWidth: true, dom: 'rtip', order: [], pageLength: 10 });
+        stsTeDtRejected = $('#claimTableRejected').DataTable({ dom: 'rtip', order: [], pageLength: 10 });
+
+        $('#stsTeSearchInput').on('keyup change', function () {
+            var q = $(this).val();
+            if (stsTeDtPending) stsTeDtPending.search(q).draw();
+            if (stsTeDtApproved) stsTeDtApproved.search(q).draw();
+            if (stsTeDtRejected) stsTeDtRejected.search(q).draw();
+        });
+
+        $('#stsTeMonthFilter').on('change', function () {
+            var m = $(this).val();
+            if (stsTeDtPending) stsTeDtPending.column(2).search(m).draw();
+            if (stsTeDtApproved) stsTeDtApproved.column(2).search(m).draw();
+            if (stsTeDtRejected) stsTeDtRejected.column(2).search(m).draw();
+        });
+
+        $('#stsTeResetBtn').on('click', function () {
+            $('#stsTeSearchInput').val('');
+            $('#stsTeMonthFilter').val('').trigger('change');
+            if (stsTeDtPending) stsTeDtPending.search('').draw();
+            if (stsTeDtApproved) stsTeDtApproved.search('').draw();
+            if (stsTeDtRejected) stsTeDtRejected.search('').draw();
+        });
+    });
+</script>

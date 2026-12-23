@@ -1,0 +1,2094 @@
+@model Eng360Web.Models.ViewModel.EmployeeViewModel
+@{
+    Layout = null;
+    bool isEdit = (ViewBag.IsEditMode != null && (bool)ViewBag.IsEditMode) || (Model != null && Model.UserID > 0);
+    bool isView = isEdit && string.Equals(Request.QueryString["mode"], "view", StringComparison.OrdinalIgnoreCase);
+    string pageTitle = isView ? "Employee Details" : (isEdit ? "Edit Employee" : "Add New Employee");
+    string pageSubtitle = isView
+        ? "Review employee profile, emergency contact, banking, and account details."
+        : (isEdit
+            ? "Update employee profile, emergency contact, banking, and account details."
+            : "Complete the four-step onboarding wizard to register a new employee.");
+    string primaryBtnLabel = isEdit ? "Update Employee" : "Create Employee";
+    string primaryBtnIcon = isEdit ? "save" : "person_add";
+    string formAction = isEdit ? Url.Action("Edit", "Employee") : Url.Action("Create", "Employee");
+
+    DateTime parsedDob;
+    string dobValue = (isEdit && Model != null && !string.IsNullOrWhiteSpace(Model.DoB))
+        ? (DateTime.TryParse(Model.DoB, out parsedDob) ? parsedDob.ToString("dd/MM/yyyy") : Model.DoB)
+        : "";
+    DateTime parsedDoj;
+    string dojValue = (isEdit && Model != null && !string.IsNullOrWhiteSpace(Model.DoJ))
+        ? (DateTime.TryParse(Model.DoJ, out parsedDoj) ? parsedDoj.ToString("dd/MM/yyyy") : Model.DoJ)
+        : "";
+
+    string fullName = isEdit && Model != null ? (string.Format("{0} {1}", Model.FirstName, Model.LastName)).Trim() : "";
+    var existingDocs = ViewBag.ExistingDocuments as IEnumerable<Eng360Web.Models.ViewModel.ProjectReportFilesViewModel>;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+
+<style>
+    .sts-ef-root {
+        --sts-navy-deep: #00307B;
+        --sts-navy: #00307B;
+        --sts-navy-dark: #22325C;
+        --sts-blue: #00307B;
+        --sts-blue-hover: #00245F;
+        --sts-orange: #f98715;
+        --sts-amber: #f59e0b;
+
+        --employee-success: #059669;
+        --employee-success-soft: #ecfdf5;
+        --employee-teal: #0d9488;
+        --employee-teal-soft: #f0fdfa;
+        --employee-cyan: #0891b2;
+        --employee-cyan-soft: #ecfeff;
+        --employee-violet: #7c3aed;
+        --employee-violet-soft: #f5f3ff;
+        --employee-indigo: #4f46e5;
+        --employee-indigo-soft: #eef2ff;
+        --employee-warning: #d97706;
+        --employee-warning-soft: #fffbeb;
+        --employee-danger: #e11d48;
+        --employee-danger-soft: #fff1f2;
+
+        --ef-primary: var(--sts-navy);
+        --ef-primary-hover: var(--sts-navy-deep);
+        --ef-royal: var(--sts-blue);
+        --ef-royal-hover: var(--sts-blue-hover);
+        --ef-royal-bg: #EDF3FC;
+        --ef-emerald: var(--employee-success);
+        --ef-emerald-bg: var(--employee-success-soft);
+        --ef-emerald-text: #065f46;
+        --ef-amber: var(--employee-warning);
+        --ef-amber-bg: var(--employee-warning-soft);
+        --ef-amber-text: #92400E;
+        --ef-surface: #F8FAFC;
+        --ef-card: #FFFFFF;
+        --ef-muted: #F1F5F9;
+        --ef-border: #E2E8F0;
+        --ef-text: #1e293b;
+        --ef-text-sec: #64748b;
+        --ef-error: var(--employee-danger);
+        --ef-error-bg: var(--employee-danger-soft);
+        --ef-error-text: #be123c;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--ef-surface);
+        color: var(--ef-text);
+        margin: -15px -30px 0 -30px;
+        padding: 20px 28px 28px 28px;
+        min-height: calc(100vh - 51px);
+        box-sizing: border-box;
+    }
+
+    .sts-ef-root *, .sts-ef-root *::before, .sts-ef-root *::after {
+        box-sizing: border-box;
+    }
+
+    .sts-ef-root .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        overflow: hidden;
+        white-space: nowrap;
+        vertical-align: middle;
+        font-size: 18px;
+        user-select: none;
+    }
+
+    .sts-ef-container {
+        max-width: 1240px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    /* Header */
+    .sts-ef-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .sts-ef-breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--ef-text-sec);
+        margin-bottom: 4px;
+    }
+
+    .sts-ef-breadcrumb a {
+        color: var(--ef-text-sec);
+        text-decoration: none;
+        transition: color 150ms ease;
+    }
+
+    .sts-ef-breadcrumb a:hover {
+        color: var(--ef-royal);
+    }
+
+    .sts-ef-breadcrumb-curr {
+        font-weight: 600;
+        color: var(--ef-text);
+    }
+
+    .sts-ef-title-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sts-ef-title-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--ef-primary);
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 1px 2px rgba(0, 48, 123, 0.16);
+    }
+
+    .sts-ef-h1 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 21px;
+        line-height: 27px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+        color: var(--ef-primary);
+        margin: 0;
+    }
+
+    .sts-ef-subtitle {
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--ef-text-sec);
+        margin: 2px 0 0 0;
+    }
+
+    /* Buttons */
+    .sts-ef-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .sts-ef-btn:focus-visible {
+        outline: 2px solid var(--ef-royal);
+        outline-offset: 2px;
+    }
+
+    .sts-ef-btn-secondary {
+        background: var(--ef-card);
+        color: var(--ef-text);
+        border-color: var(--ef-border);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-ef-btn-secondary:hover {
+        background: var(--ef-muted);
+        color: var(--ef-primary);
+    }
+
+    .sts-ef-btn-danger-outline {
+        background: var(--ef-card);
+        color: var(--ef-error-text);
+        border-color: var(--ef-error);
+    }
+
+    .sts-ef-btn-danger-outline:hover {
+        background: var(--ef-error-bg);
+    }
+
+    .sts-ef-btn-royal {
+        background: var(--ef-primary);
+        color: #FFFFFF;
+        padding: 0 22px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.24);
+    }
+
+    .sts-ef-btn-royal:hover:not(:disabled) {
+        background: var(--ef-primary-hover);
+    }
+
+    .sts-ef-btn-primary {
+        background: var(--ef-primary);
+        color: #FFFFFF;
+        padding: 0 24px;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.24);
+    }
+
+    .sts-ef-btn-primary:hover:not(:disabled) {
+        background: var(--ef-primary-hover);
+    }
+
+    .sts-ef-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    /* Horizontal 4-Step Wizard Navigation */
+    .sts-wiz-nav-card {
+        background: var(--ef-card);
+        border: 1px solid var(--ef-border);
+        border-radius: 12px;
+        padding: 16px 22px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-wiz-stepper {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        position: relative;
+    }
+
+    .sts-wiz-step {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--ef-border);
+        background: var(--ef-surface);
+        cursor: pointer;
+        text-align: left;
+        transition: all 160ms ease;
+        z-index: 1;
+    }
+
+    .sts-wiz-step:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: -13px;
+        width: 12px;
+        height: 2px;
+        background: var(--ef-border);
+        transform: translateY(-50%);
+        z-index: 0;
+        transition: background-color 160ms ease;
+    }
+
+    .sts-wiz-step.is-completed:not(:last-child)::after {
+        background: var(--ef-emerald);
+    }
+
+    .sts-wiz-step:hover {
+        border-color: #CBD5E1;
+        background: var(--ef-card);
+    }
+
+    .sts-wiz-step.is-active {
+        background: var(--sts-blue);
+        border-color: var(--sts-blue);
+        box-shadow: 0 2px 8px rgba(0, 48, 123, 0.25);
+    }
+
+    .sts-wiz-step[data-step="2"].is-active {
+        background: var(--employee-teal);
+        border-color: var(--employee-teal);
+        box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+    }
+
+    .sts-wiz-step[data-step="3"].is-active {
+        background: var(--employee-success);
+        border-color: var(--employee-success);
+        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+    }
+
+    .sts-wiz-step[data-step="4"].is-active {
+        background: var(--employee-violet);
+        border-color: var(--employee-violet);
+        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+    }
+
+    .sts-wiz-step.is-active:hover {
+        filter: brightness(0.95);
+    }
+
+    .sts-wiz-step.is-completed {
+        background: var(--ef-card);
+        border-color: var(--ef-emerald);
+    }
+
+    .sts-wiz-step-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12.5px;
+        font-weight: 600;
+        flex-shrink: 0;
+        background: var(--ef-muted);
+        color: var(--ef-text-sec);
+        border: 1px solid var(--ef-border);
+        transition: all 160ms ease;
+    }
+
+    .sts-wiz-step.is-active .sts-wiz-step-badge {
+        background: rgba(255, 255, 255, 0.18);
+        color: #FFFFFF;
+        border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .sts-wiz-step.is-completed .sts-wiz-step-badge {
+        background: var(--ef-emerald-bg);
+        color: var(--ef-emerald-text);
+        border-color: var(--ef-emerald);
+    }
+
+    .sts-wiz-step-meta {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .sts-wiz-step-kicker {
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--ef-text-sec);
+    }
+
+    .sts-wiz-step.is-active .sts-wiz-step-kicker {
+        color: var(--ef-royal);
+    }
+
+    .sts-wiz-step.is-completed .sts-wiz-step-kicker {
+        color: var(--ef-emerald-text);
+    }
+
+    .sts-wiz-step-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ef-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sts-wiz-step.is-active .sts-wiz-step-title {
+        color: #FFFFFF;
+    }
+
+    /* Banner */
+    .sts-ef-banner {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .sts-ef-banner.show {
+        display: flex;
+    }
+
+    .sts-ef-banner.error {
+        background: var(--ef-error-bg);
+        border: 1px solid var(--ef-error);
+        color: var(--ef-error-text);
+    }
+
+    .sts-ef-banner.success {
+        background: var(--ef-emerald-bg);
+        border: 1px solid var(--ef-emerald);
+        color: var(--ef-emerald-text);
+    }
+
+    /* Wizard Step Panels */
+    .sts-wiz-panel {
+        display: none;
+        animation: stsWizFade 180ms ease-out;
+    }
+
+    .sts-wiz-panel.is-active {
+        display: block;
+    }
+
+    @@keyframes stsWizFade {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card */
+    .sts-ef-card {
+        background: var(--ef-card);
+        border: 1px solid var(--ef-border);
+        border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        overflow: visible;
+    }
+
+    .sts-ef-card-head {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--ef-border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .sts-ef-card-head.login-head {
+        background: var(--ef-surface);
+        border-top-left-radius: 14px;
+        border-top-right-radius: 14px;
+    }
+
+    .sts-ef-card-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sts-ef-sec-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .sts-ef-h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 17px;
+        line-height: 22px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+        color: var(--ef-primary);
+        margin: 0;
+    }
+
+    .sts-ef-sec-desc {
+        font-size: 12.5px;
+        color: var(--ef-text-sec);
+        margin: 2px 0 0 0;
+    }
+
+    .sts-ef-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 11px;
+        border-radius: 9999px;
+        background: var(--ef-muted);
+        border: 1px solid var(--ef-border);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--ef-text);
+    }
+
+    .sts-ef-card-body {
+        padding: 20px 24px 24px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .sts-ef-group-title {
+        font-size: 11.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ef-primary);
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--ef-border);
+        margin-bottom: 14px;
+    }
+
+    .sts-ef-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px 20px;
+    }
+
+    .sts-ef-field {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .sts-ef-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ef-text);
+        margin-bottom: 5px;
+    }
+
+    .sts-ef-req {
+        color: var(--ef-error-text);
+        margin-left: 2px;
+    }
+
+    .sts-ef-input, .sts-ef-select {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        background-color: var(--ef-card);
+        border: 1px solid var(--ef-border);
+        border-radius: 9px;
+        font-family: 'Inter', sans-serif;
+        font-size: 13.5px;
+        color: var(--ef-text);
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .sts-ef-input.mono {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12.5px;
+    }
+
+    .sts-ef-input:hover:not([readonly]), .sts-ef-select:hover {
+        border-color: #CBD5E1;
+    }
+
+    .sts-ef-input:focus, .sts-ef-select:focus {
+        outline: none;
+        border-color: var(--ef-royal);
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.14);
+    }
+
+    .sts-ef-input[readonly] {
+        background-color: var(--ef-muted);
+        color: var(--ef-text);
+        cursor: not-allowed;
+        padding-right: 36px;
+    }
+
+    .sts-ef-input.is-invalid, .sts-ef-select.is-invalid, .sts-cselect.is-invalid .sts-cselect-btn {
+        border-color: var(--ef-error);
+        box-shadow: 0 0 0 3px rgba(220, 100, 100, 0.14);
+    }
+
+    .sts-ef-cal-btn {
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--ef-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .sts-ef-cal-btn:hover:not(:disabled) {
+        background: var(--ef-royal-bg);
+        color: var(--ef-royal);
+    }
+
+    .sts-ef-cal-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Premium STS Calendar Popover */
+    .sts-cal-popover {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        width: 296px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 14px 32px -6px rgba(0, 48, 123, 0.18), 0 4px 12px -2px rgba(0, 48, 123, 0.08);
+        padding: 12px;
+        z-index: 1050;
+        display: none;
+    }
+
+    .sts-cal-popover.open {
+        display: block;
+    }
+
+    .sts-cal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+
+    .sts-cal-nav {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        border: 1px solid #E2E8F0;
+        background: #F8FAFC;
+        color: #00307B;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .sts-cal-nav:hover {
+        background: #00307B;
+        color: #FFFFFF;
+        border-color: #00307B;
+    }
+
+    .sts-cal-selectors {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+    }
+
+    .sts-cal-pill-btn {
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid #E2E8F0;
+        border-radius: 7px;
+        background: #F8FAFC;
+        color: #00307B;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        flex: 1;
+        min-width: 0;
+        transition: all 140ms ease;
+    }
+
+    .sts-cal-pill-btn:hover, .sts-cal-pill-btn.is-active {
+        background: #00307B;
+        color: #FFFFFF;
+        border-color: #00307B;
+    }
+
+    .sts-cal-card-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .sts-cal-year-scroll {
+        max-height: 204px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    .sts-cal-card-item {
+        height: 36px;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        background: #F8FAFC;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #0F172A;
+        cursor: pointer;
+        transition: all 120ms ease;
+    }
+
+    .sts-cal-card-item:hover {
+        background: #EDF3FC;
+        border-color: #00307B;
+        color: #00307B;
+    }
+
+    .sts-cal-card-item.is-selected {
+        background: #00307B;
+        border-color: #00307B;
+        color: #FFFFFF;
+    }
+
+    .sts-cal-weekdays, .sts-cal-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 3px;
+        text-align: center;
+    }
+
+    .sts-cal-weekdays span {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748B;
+        padding: 4px 0;
+    }
+
+    .sts-cal-day {
+        height: 32px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #0F172A;
+        cursor: pointer;
+        transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .sts-cal-day:hover:not(:disabled) {
+        background: #EDF3FC;
+        color: #00307B;
+    }
+
+    .sts-cal-day.is-today {
+        border: 1px solid #00307B;
+        color: #00307B;
+        font-weight: 700;
+    }
+
+    .sts-cal-day.is-selected {
+        background: #00307B !important;
+        color: #FFFFFF !important;
+        font-weight: 700;
+    }
+
+    .sts-cal-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid #F1F5F9;
+    }
+
+    .sts-cal-foot-btn {
+        border: none;
+        background: none;
+        font-size: 12px;
+        font-weight: 600;
+        color: #00307B;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+    .sts-cal-foot-btn:hover {
+        background: #EDF3FC;
+    }
+
+    /* Premium STS Custom Dropdown (Replaces Ash-Grey OS Select Popup) */
+    .sts-cselect {
+        position: relative;
+        width: 100%;
+    }
+
+    .sts-cselect-btn {
+        width: 100%;
+        height: 40px;
+        padding: 0 34px 0 12px;
+        background: #FFFFFF;
+        border: 1px solid var(--ef-border);
+        border-radius: 9px;
+        font-family: 'Inter', sans-serif;
+        font-size: 13.5px;
+        color: var(--ef-text);
+        text-align: left;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .sts-cselect-btn:hover:not(:disabled) {
+        border-color: #CBD5E1;
+    }
+
+    .sts-cselect.open .sts-cselect-btn, .sts-cselect-btn:focus {
+        outline: none;
+        border-color: var(--ef-primary);
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-cselect-btn:disabled {
+        background: var(--ef-muted);
+        cursor: not-allowed;
+    }
+
+    .sts-cselect-caret {
+        position: absolute;
+        right: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ef-primary);
+        pointer-events: none;
+        font-size: 18px !important;
+        transition: transform 150ms ease;
+    }
+
+    .sts-cselect.open .sts-cselect-caret {
+        transform: translateY(-50%) rotate(180deg);
+    }
+
+    .sts-cselect-menu {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        right: 0;
+        max-height: 230px;
+        overflow-y: auto;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        box-shadow: 0 12px 28px -6px rgba(0, 48, 123, 0.18);
+        padding: 4px;
+        z-index: 1060;
+        display: none;
+    }
+
+    .sts-cselect.open .sts-cselect-menu {
+        display: block;
+    }
+
+    .sts-cselect-opt {
+        display: block;
+        width: 100%;
+        padding: 8px 10px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        text-align: left;
+        font-size: 13px;
+        color: #0F172A;
+        cursor: pointer;
+        transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .sts-cselect-opt:hover {
+        background: #EDF3FC;
+        color: #00307B;
+    }
+
+    .sts-cselect-opt.is-selected {
+        background: #00307B;
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+
+    .sts-ef-input-wrap {
+        position: relative;
+    }
+
+    .sts-ef-input-wrap .sts-ef-input {
+        padding-right: 36px;
+    }
+
+    .sts-ef-input-icon {
+        position: absolute;
+        right: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ef-text-sec);
+        font-size: 17px !important;
+        pointer-events: none;
+    }
+
+    .sts-ef-err-msg {
+        display: none;
+        font-size: 11.5px;
+        color: var(--ef-error-text);
+        margin: 4px 0 0 0;
+    }
+
+    .sts-ef-err-msg.show {
+        display: block;
+    }
+
+    /* Dropzone */
+    .sts-ef-dropzone {
+        height: 40px;
+        padding: 0 9px 0 12px;
+        background: var(--ef-surface);
+        border: 1px dashed var(--ef-border);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .sts-ef-dropzone:hover, .sts-ef-dropzone.dragover {
+        border-color: var(--ef-royal);
+        background: var(--ef-royal-bg);
+    }
+
+    .sts-ef-file-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 11px;
+        border-radius: 6px;
+        background: var(--ef-card);
+        border: 1px solid var(--ef-border);
+        color: var(--ef-primary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .sts-ef-file-btn:hover {
+        background: var(--ef-muted);
+    }
+
+    .sts-ef-file-meta {
+        font-size: 11.5px;
+        color: var(--ef-text-sec);
+        margin-top: 4px;
+    }
+
+    .sts-ef-doc-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+    }
+
+    .sts-ef-doc-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: var(--ef-surface);
+        border: 1px solid var(--ef-border);
+        font-size: 12px;
+        color: var(--ef-text);
+    }
+
+    .sts-ef-doc-chip a {
+        color: var(--ef-royal);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .sts-ef-doc-chip a:hover {
+        text-decoration: underline;
+    }
+
+    .sts-ef-doc-del {
+        background: none;
+        border: none;
+        color: var(--ef-error-text);
+        cursor: pointer;
+        padding: 1px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .sts-ef-info-note {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        background: var(--ef-royal-bg);
+        border: 1px solid var(--ef-border);
+        border-radius: 9px;
+        font-size: 12.5px;
+        color: var(--ef-primary);
+    }
+
+    /* Wizard Bottom Navigation Bar */
+    .sts-wiz-footer {
+        background: var(--ef-card);
+        border: 1px solid var(--ef-border);
+        border-radius: 12px;
+        padding: 14px 22px;
+        margin-top: 16px;
+        box-shadow: 0 4px 12px -2px rgba(0, 48, 123, 0.08);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .sts-wiz-footer-left, .sts-wiz-footer-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    @@media (max-width: 1024px) {
+        .sts-wiz-stepper {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .sts-wiz-step:not(:last-child)::after {
+            display: none;
+        }
+        .sts-ef-grid-3 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .sts-ef-root {
+            padding: 14px;
+            margin: -15px -15px 0 -15px;
+        }
+        .sts-wiz-stepper {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .sts-wiz-step {
+            padding: 8px 9px;
+            gap: 8px;
+        }
+        .sts-ef-grid-3 {
+            grid-template-columns: 1fr;
+        }
+        .sts-wiz-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+        .sts-wiz-footer-left, .sts-wiz-footer-right {
+            justify-content: space-between;
+        }
+        .sts-wiz-footer-right .sts-ef-btn {
+            flex: 1;
+        }
+    }
+</style>
+
+<div class="sts-ef-root" id="sts-employee-form-workspace">
+    <div class="sts-ef-container">
+
+        <!-- Modal Header -->
+        <section class="sts-ef-header" style="background: linear-gradient(135deg, #00307B 0%, #00307B 100%); color: #ffffff; padding: 18px 24px; border-radius: 14px; margin-bottom: 16px;">
+            <div>
+                <div class="sts-ef-title-row">
+                    <div class="sts-ef-title-icon" style="background: rgba(255,255,255,0.14); color: #ffffff;">
+                        <span class="material-symbols-outlined" aria-hidden="true">@(isView ? "visibility" : (isEdit ? "edit" : "person_add"))</span>
+                    </div>
+                    <div>
+                        <h1 class="sts-ef-h1" style="color: #ffffff;">@pageTitle</h1>
+                        <p class="sts-ef-subtitle" style="color: rgba(255,255,255,0.78);">
+                            @if (isEdit && !string.IsNullOrWhiteSpace(fullName))
+                            {
+                                <span>@(isView ? "Viewing" : "Editing") <strong style="color:#ffffff;">@fullName</strong> (@Model.EmpID) &mdash; @pageSubtitle</span>
+                            }
+                            else
+                            {
+                                @pageSubtitle
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <button type="button" data-dismiss="modal" aria-label="Close" style="width:34px; height:34px; border-radius:8px; border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.1); color:#ffffff; font-size:20px; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">&times;</button>
+            </div>
+        </section>
+
+        <!-- Clickable Horizontal 4-Step Progress Navigation -->
+        <nav aria-label="Employee onboarding steps" class="sts-wiz-nav-card">
+            <div class="sts-wiz-stepper" id="sts-wiz-stepper">
+                <button type="button" class="sts-wiz-step is-active" data-step="1">
+                    <span class="sts-wiz-step-badge">1</span>
+                    <span class="sts-wiz-step-meta">
+                        <span class="sts-wiz-step-title">Personal Information</span>
+                    </span>
+                </button>
+
+                <button type="button" class="sts-wiz-step" data-step="2">
+                    <span class="sts-wiz-step-badge">2</span>
+                    <span class="sts-wiz-step-meta">
+                        <span class="sts-wiz-step-title">Emergency Contact</span>
+                    </span>
+                </button>
+
+                <button type="button" class="sts-wiz-step" data-step="3">
+                    <span class="sts-wiz-step-badge">3</span>
+                    <span class="sts-wiz-step-meta">
+                        <span class="sts-wiz-step-title">Bank Information</span>
+                    </span>
+                </button>
+
+                <button type="button" class="sts-wiz-step" data-step="4">
+                    <span class="sts-wiz-step-badge">4</span>
+                    <span class="sts-wiz-step-meta">
+                        <span class="sts-wiz-step-title">Account Information</span>
+                    </span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Validation / Feedback Banner -->
+        <div id="sts-ef-banner" role="alert" class="sts-ef-banner">
+            <div style="display:flex; align-items:center; gap:9px;">
+                <span id="sts-ef-banner-icon" class="material-symbols-outlined" aria-hidden="true">error</span>
+                <span id="sts-ef-banner-text">Please complete all required fields before continuing.</span>
+            </div>
+            <button type="button" onclick="$('#sts-ef-banner').removeClass('show');" aria-label="Dismiss message" style="background:none; border:none; color:inherit; cursor:pointer;">
+                <span class="material-symbols-outlined" style="font-size:17px;">close</span>
+            </button>
+        </div>
+
+        <!-- Multi-Step Wizard Form -->
+        <form id="employeeForm" action="@formAction" method="post" enctype="multipart/form-data" novalidate>
+            @Html.AntiForgeryToken()
+
+            @if (isEdit && Model != null)
+            {
+                @Html.HiddenFor(m => m.UserID)
+                @Html.HiddenFor(m => m.AddressID)
+                @Html.HiddenFor(m => m.IsActive)
+                @Html.HiddenFor(m => m.CreatedDate)
+                @Html.HiddenFor(m => m.CreatedBy)
+                if (Model.eng_address_master != null)
+                {
+                    @Html.HiddenFor(m => m.eng_address_master.AddressID)
+                }
+            }
+
+            <!-- STEP 1: PERSONAL INFORMATION (Blue) -->
+            <div class="sts-wiz-panel is-active" data-step-panel="1">
+                <section aria-labelledby="sec-personal-title" class="sts-ef-card" style="border-top: 3px solid var(--sts-blue);">
+                    <div class="sts-ef-card-head">
+                        <div class="sts-ef-card-title-wrap">
+                            <div class="sts-ef-sec-icon" style="background:#EDF3FC; color:var(--sts-blue);">
+                                <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                            </div>
+                            <div>
+                                <h2 id="sec-personal-title" class="sts-ef-h2">Personal Information</h2>
+                                <p class="sts-ef-sec-desc">Basic identity, employment details, compensation, and attachments.</p>
+                            </div>
+                        </div>
+                        <span class="sts-ef-pill" style="background:#EDF3FC; color:var(--sts-blue); border-color:#C7D8F4;">Step 1 of 4</span>
+                    </div>
+
+                    <div class="sts-ef-card-body">
+                        <!-- Group A: Personal Identity -->
+                        <div>
+                            <div class="sts-ef-group-title" style="color:var(--sts-blue);">A. Personal Identity</div>
+                            <div class="sts-ef-grid-3">
+                                <div class="sts-ef-field">
+                                    <label for="ob-first-name" class="sts-ef-label">First Name <span class="sts-ef-req">*</span></label>
+                                    <input id="ob-first-name" name="FirstName" type="text" class="sts-ef-input" data-required="true" placeholder="Enter first name" value="@(isEdit && Model != null ? Model.FirstName : "")" />
+                                    <p class="sts-ef-err-msg">First name is required.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-last-name" class="sts-ef-label">Last Name <span class="sts-ef-req">*</span></label>
+                                    <input id="ob-last-name" name="LastName" type="text" class="sts-ef-input" data-required="true" placeholder="Enter last name" value="@(isEdit && Model != null ? Model.LastName : "")" />
+                                    <p class="sts-ef-err-msg">Last name is required.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-employee-id" class="sts-ef-label">Employee ID <span class="sts-ef-req">*</span></label>
+                                    <input id="ob-employee-id" name="EmpID" type="text" class="sts-ef-input mono" data-required="true" placeholder="e.g. EMP050" value="@(isEdit && Model != null ? Model.EmpID : "")" />
+                                    <p class="sts-ef-err-msg">Employee ID is required.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-nationality" class="sts-ef-label">Nationality</label>
+                                    <input id="ob-nationality" name="Nationality" type="text" class="sts-ef-input" placeholder="Enter nationality" value="@(isEdit && Model != null ? Model.Nationality : "")" />
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-dob" class="sts-ef-label">Date of Birth</label>
+                                    <div class="sts-ef-input-wrap">
+                                        <input id="ob-dob" name="DoB" type="text" class="sts-ef-input" placeholder="DD/MM/YYYY" value="@dobValue" autocomplete="off" />
+                                        <button type="button" class="sts-ef-cal-btn" data-cal-target="ob-dob" aria-label="Open Date of Birth calendar">
+                                            <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">calendar_today</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-gender" class="sts-ef-label">Gender <span class="sts-ef-req">*</span></label>
+                                    <select id="ob-gender" name="Gender" class="sts-ef-select" data-required="true">
+                                        <option value="">-Select-</option>
+                                        <option value="Male" @(isEdit && Model != null && string.Equals(Model.Gender, "Male", StringComparison.OrdinalIgnoreCase) ? "selected" : "")>Male</option>
+                                        <option value="Female" @(isEdit && Model != null && string.Equals(Model.Gender, "Female", StringComparison.OrdinalIgnoreCase) ? "selected" : "")>Female</option>
+                                    </select>
+                                    <p class="sts-ef-err-msg">Please select gender.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Group B: Employment Details -->
+                        <div>
+                            <div class="sts-ef-group-title" style="color:var(--employee-violet);">B. Employment Details</div>
+                            <div class="sts-ef-grid-3">
+                                <div class="sts-ef-field">
+                                    <label for="ob-designation" class="sts-ef-label">Designation <span class="sts-ef-req">*</span></label>
+                                    <input id="ob-designation" name="Designation" type="text" class="sts-ef-input" data-required="true" placeholder="e.g. Software Engineer" value="@(isEdit && Model != null ? Model.Designation : "")" />
+                                    <p class="sts-ef-err-msg">Designation is required.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-doj" class="sts-ef-label">Date of Joining <span class="sts-ef-req">*</span></label>
+                                    <div class="sts-ef-input-wrap">
+                                        <input id="ob-doj" name="DoJ" type="text" class="sts-ef-input" data-required="true" placeholder="DD/MM/YYYY" value="@dojValue" autocomplete="off" />
+                                        <button type="button" class="sts-ef-cal-btn" data-cal-target="ob-doj" aria-label="Open Date of Joining calendar">
+                                            <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">calendar_today</span>
+                                        </button>
+                                    </div>
+                                    <p class="sts-ef-err-msg">Date of joining is required.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-job-group" class="sts-ef-label">Job Group <span class="sts-ef-req">*</span></label>
+                                    @Html.DropDownList("GroupID", null, new { @class = "sts-ef-select", id = "ob-job-group", data_required = "true" })
+                                    <p class="sts-ef-err-msg">Please select a job group.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-client-name" class="sts-ef-label">Client Name <span class="sts-ef-req">*</span></label>
+                                    @Html.DropDownList("ClientID", null, new { @class = "sts-ef-select", id = "ob-client-name", data_required = "true" })
+                                    <p class="sts-ef-err-msg">Client name is required.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-report-manager" class="sts-ef-label">Reporting Manager <span class="sts-ef-req">*</span></label>
+                                    @if (isEdit)
+                                    {
+                                        @Html.DropDownList("Report_Manager", null, new { @class = "sts-ef-select", id = "ob-report-manager", data_required = "true" })
+                                    }
+                                    else
+                                    {
+                                        @Html.DropDownList("ReportManager", null, new { @class = "sts-ef-select", id = "ob-report-manager", data_required = "true" })
+                                    }
+                                    <p class="sts-ef-err-msg">Reporting manager is required.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-email" class="sts-ef-label">Email <span class="sts-ef-req">*</span></label>
+                                    <input id="ob-email" name="Email" type="email" class="sts-ef-input" data-required="true" placeholder="name@company.com" value="@(isEdit && Model != null ? Model.Email : "")" />
+                                    <p class="sts-ef-err-msg">Valid email address is required.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Group C: Contact & Compensation -->
+                        <div>
+                            <div class="sts-ef-group-title" style="color:var(--employee-teal);">C. Contact &amp; Compensation</div>
+                            <div class="sts-ef-grid-3">
+                                <div class="sts-ef-field">
+                                    <label for="ob-mobile" class="sts-ef-label">Mobile Number <span class="sts-ef-req">*</span></label>
+                                    <input id="ob-mobile" name="eng_address_master.Mobile" type="tel" class="sts-ef-input" data-required="true" placeholder="+91 98765 43210" value="@(isEdit && Model != null && Model.eng_address_master != null ? Model.eng_address_master.Mobile : "")" />
+                                    <p class="sts-ef-err-msg">Mobile number is required.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label for="ob-salary" class="sts-ef-label">Salary <span class="sts-ef-req">*</span></label>
+                                    <input id="ob-salary" name="Salary" type="number" step="any" min="0" class="sts-ef-input" data-required="true" placeholder="Enter monthly salary" value="@(isEdit && Model != null && Model.Salary.HasValue ? Model.Salary.Value.ToString() : "")" />
+                                    <p class="sts-ef-err-msg">Salary must be greater than zero.</p>
+                                </div>
+
+                                <div class="sts-ef-field">
+                                    <label class="sts-ef-label">Add Files / Attachments</label>
+                                    <div id="ob-dropzone" class="sts-ef-dropzone">
+                                        <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                                            <span class="material-symbols-outlined" style="font-size:17px; color:var(--ef-royal); flex-shrink:0;" aria-hidden="true">cloud_upload</span>
+                                            <span id="ob-file-name" style="font-size:12.5px; color:var(--ef-text-sec); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Drop files or browse</span>
+                                        </div>
+                                        <label for="ob-file-input" class="sts-ef-file-btn">
+                                            Choose Files
+                                            <input id="ob-file-input" name="files" type="file" multiple="multiple" style="display:none;" />
+                                        </label>
+                                    </div>
+                                    <div id="ob-file-meta" class="sts-ef-file-meta">PDF, PNG, JPG, DOCX supported</div>
+                                </div>
+                            </div>
+
+                            @if (isEdit && existingDocs != null && existingDocs.Any())
+                            {
+                                <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--ef-border);">
+                                    <div class="sts-ef-label" style="margin-bottom:4px;">Existing Uploaded Documents</div>
+                                    <div class="sts-ef-doc-list" id="sts-ef-existing-docs">
+                                        @foreach (var doc in existingDocs)
+                                        {
+                                            <div class="sts-ef-doc-chip" data-doc-id="@doc.ProjectSupportFileID">
+                                                <span class="material-symbols-outlined" style="font-size:15px; color:var(--ef-amber);" aria-hidden="true">description</span>
+                                                <a href="@Url.Action("DownloadDoc", "Employee", new { id = doc.ProjectSupportFileID })" target="_blank" title="Download @doc.FileName">@doc.FileName</a>
+                                                <button type="button" class="sts-ef-doc-del" title="Delete document" onclick="stsEfDeleteDoc(@doc.ProjectSupportFileID, this);">
+                                                    <span class="material-symbols-outlined" style="font-size:15px;" aria-hidden="true">close</span>
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- STEP 2: EMERGENCY CONTACT (Teal / Cyan) -->
+            <div class="sts-wiz-panel" data-step-panel="2">
+                <section aria-labelledby="sec-emergency-title" class="sts-ef-card" style="border-top: 3px solid var(--employee-teal);">
+                    <div class="sts-ef-card-head">
+                        <div class="sts-ef-card-title-wrap">
+                            <div class="sts-ef-sec-icon" style="background:var(--employee-teal-soft); color:var(--employee-teal);">
+                                <span class="material-symbols-outlined" aria-hidden="true">contact_phone</span>
+                            </div>
+                            <div>
+                                <h2 id="sec-emergency-title" class="sts-ef-h2">Emergency Contact</h2>
+                                <p class="sts-ef-sec-desc">Maintain a reliable primary contact for urgent situations.</p>
+                            </div>
+                        </div>
+                        <span class="sts-ef-pill" style="background:var(--employee-cyan-soft); color:var(--employee-cyan); border-color:#a5f3fc;">Step 2 of 4</span>
+                    </div>
+
+                    <div class="sts-ef-card-body">
+                        <div class="sts-ef-grid-3">
+                            <div class="sts-ef-field">
+                                <label for="ob-relation-name" class="sts-ef-label">Relation Name <span class="sts-ef-req">*</span></label>
+                                <input id="ob-relation-name" name="RelName" type="text" class="sts-ef-input" data-required="true" placeholder="Enter contact full name" value="@(isEdit && Model != null ? Model.RelName : "")" />
+                                <p class="sts-ef-err-msg">Relation name is required.</p>
+                            </div>
+
+                            <div class="sts-ef-field">
+                                <label for="ob-relationship" class="sts-ef-label">Relationship <span class="sts-ef-req">*</span></label>
+                                <input id="ob-relationship" name="Relationship" type="text" class="sts-ef-input" data-required="true" placeholder="e.g. Spouse, Parent" value="@(isEdit && Model != null ? Model.Relationship : "")" />
+                                <p class="sts-ef-err-msg">Relationship is required.</p>
+                            </div>
+
+                            <div class="sts-ef-field">
+                                <label for="ob-emergency-phone" class="sts-ef-label">Phone Number <span class="sts-ef-req">*</span></label>
+                                <input id="ob-emergency-phone" name="Phone" type="tel" class="sts-ef-input" data-required="true" placeholder="+91 98765 43210" value="@(isEdit && Model != null ? Model.Phone : "")" />
+                                <p class="sts-ef-err-msg">Emergency phone number is required.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- STEP 3: BANK INFORMATION (Emerald) -->
+            <div class="sts-wiz-panel" data-step-panel="3">
+                <section aria-labelledby="sec-bank-title" class="sts-ef-card" style="border-top: 3px solid var(--employee-success);">
+                    <div class="sts-ef-card-head">
+                        <div class="sts-ef-card-title-wrap">
+                            <div class="sts-ef-sec-icon" style="background:var(--employee-success-soft); color:var(--employee-success);">
+                                <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
+                            </div>
+                            <div>
+                                <h2 id="sec-bank-title" class="sts-ef-h2">Bank Information</h2>
+                                <p class="sts-ef-sec-desc">Banking details used for payroll and salary disbursement (optional).</p>
+                            </div>
+                        </div>
+                        <span class="sts-ef-pill" style="background:var(--employee-success-soft); color:var(--employee-success); border-color:#a7f3d0;">Step 3 of 4 &bull; Optional</span>
+                    </div>
+
+                    <div class="sts-ef-card-body">
+                        <div class="sts-ef-grid-3">
+                            <div class="sts-ef-field">
+                                <label for="ob-bank-name" class="sts-ef-label">Bank Name</label>
+                                <input id="ob-bank-name" name="BankName" type="text" class="sts-ef-input" placeholder="Enter bank name" value="@(isEdit && Model != null ? Model.BankName : "")" />
+                            </div>
+
+                            <div class="sts-ef-field">
+                                <label for="ob-bank-account" class="sts-ef-label">Bank Account Number</label>
+                                <input id="ob-bank-account" name="AccountNo" type="text" class="sts-ef-input mono" placeholder="Enter account number" value="@(isEdit && Model != null ? Model.AccountNo : "")" />
+                            </div>
+
+                            <div class="sts-ef-field">
+                                <label for="ob-ifsc" class="sts-ef-label">IFSC Code</label>
+                                <input id="ob-ifsc" name="IFSCCode" type="text" class="sts-ef-input mono" placeholder="e.g. HDFC0001234" value="@(isEdit && Model != null ? Model.IFSCCode : "")" />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- STEP 4: ACCOUNT INFORMATION (Violet) -->
+            <div class="sts-wiz-panel" data-step-panel="4">
+                <section aria-labelledby="sec-login-title" class="sts-ef-card" style="border-top: 3px solid var(--employee-violet);">
+                    <div class="sts-ef-card-head login-head">
+                        <div class="sts-ef-card-title-wrap">
+                            <div class="sts-ef-sec-icon" style="background:var(--employee-violet-soft); color:var(--employee-violet);">
+                                <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+                            </div>
+                            <div>
+                                <h2 id="sec-login-title" class="sts-ef-h2">Account Information</h2>
+                                <p class="sts-ef-sec-desc">Application access credentials associated with this employee.</p>
+                            </div>
+                        </div>
+                        <span class="sts-ef-pill" style="background:var(--employee-violet-soft); color:var(--employee-violet); border-color:#ddd6fe;">
+                            <span class="material-symbols-outlined" style="font-size:14px;" aria-hidden="true">lock</span>
+                            Step 4 of 4 &bull; Read-only
+                        </span>
+                    </div>
+
+                    <div class="sts-ef-card-body">
+                        <div class="sts-ef-info-note">
+                            <span class="material-symbols-outlined" style="font-size:18px; color:var(--ef-royal); flex-shrink:0;" aria-hidden="true">admin_panel_settings</span>
+                            <span>Login credentials are managed by the system and cannot be manually edited here. Review and click <strong>@primaryBtnLabel</strong> to finish.</span>
+                        </div>
+
+                        <div class="sts-ef-grid-3">
+                            <div class="sts-ef-field">
+                                <label for="ob-username" class="sts-ef-label">User Name</label>
+                                <div class="sts-ef-input-wrap">
+                                    <input id="ob-username" name="UserName" type="text" readonly="readonly" class="sts-ef-input" placeholder="Auto-generated from email" value="@(isEdit && Model != null ? Model.UserName : "")" />
+                                    <span class="material-symbols-outlined sts-ef-input-icon" aria-hidden="true">lock</span>
+                                </div>
+                            </div>
+
+                            <div class="sts-ef-field">
+                                <label for="ob-password" class="sts-ef-label">Password</label>
+                                <div class="sts-ef-input-wrap">
+                                    <input id="ob-password" name="Password" type="password" readonly="readonly" class="sts-ef-input" placeholder="Auto-generated on creation" value="@(isEdit && Model != null ? Model.Password : "")" />
+                                    <span class="material-symbols-outlined sts-ef-input-icon" aria-hidden="true">lock</span>
+                                </div>
+                            </div>
+
+                            <div class="sts-ef-field">
+                                <label for="ob-login-type" class="sts-ef-label">Login Type</label>
+                                <div class="sts-ef-input-wrap">
+                                    <input id="ob-login-type" name="LoginType" type="text" readonly="readonly" class="sts-ef-input" placeholder="Assigned by system" value="@(isEdit && Model != null ? Model.LoginType : "Employee")" />
+                                    <span class="material-symbols-outlined sts-ef-input-icon" aria-hidden="true">lock</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Wizard Bottom Navigation Bar -->
+            <div class="sts-wiz-footer">
+                <div class="sts-wiz-footer-left">
+                    <button type="button" id="sts-wiz-cancel-btn" class="sts-ef-btn sts-ef-btn-danger-outline" onclick="stsEfBackToDirectory();">Cancel</button>
+                    <button type="button" id="sts-wiz-prev-btn" class="sts-ef-btn sts-ef-btn-secondary" style="display:none;">
+                        <span class="material-symbols-outlined" style="font-size:17px;" aria-hidden="true">arrow_back</span>
+                        <span>Previous</span>
+                    </button>
+                </div>
+
+                <div class="sts-wiz-footer-right">
+                    <button type="button" id="sts-wiz-next-btn" class="sts-ef-btn sts-ef-btn-royal">
+                        <span>Next</span>
+                        <span class="material-symbols-outlined" style="font-size:17px;" aria-hidden="true">arrow_forward</span>
+                    </button>
+                    @if (isView)
+                    {
+                        <button type="button" id="sts-ef-submit-btn" class="sts-ef-btn sts-ef-btn-primary" style="display:none;" data-dismiss="modal">
+                            <span id="sts-ef-submit-label">Close</span>
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="submit" id="sts-ef-submit-btn" class="sts-ef-btn sts-ef-btn-primary" style="display:none;">
+                            <span class="material-symbols-outlined" style="font-size:17px;" aria-hidden="true">@primaryBtnIcon</span>
+                            <span id="sts-ef-submit-label">@primaryBtnLabel</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    (function () {
+        var isEditMode = @(isEdit ? "true" : "false");
+        var isViewMode = @(isView ? "true" : "false");
+        var form = document.getElementById('employeeForm');
+        var currentStep = 1;
+        var totalSteps = 4;
+        var completedSteps = isEditMode ? { 1: true, 2: true, 3: true } : {};
+
+        if (isViewMode) {
+            completedSteps = { 1: true, 2: true, 3: true, 4: true };
+            $(form).find('input, select').prop('disabled', true);
+            $('#ob-dropzone').closest('.sts-ef-field').hide();
+            $('.sts-ef-doc-del').hide();
+        }
+
+        var stepButtons = document.querySelectorAll('#sts-wiz-stepper .sts-wiz-step');
+        var stepPanels = document.querySelectorAll('#employeeForm .sts-wiz-panel');
+        var cancelBtn = document.getElementById('sts-wiz-cancel-btn');
+        var prevBtn = document.getElementById('sts-wiz-prev-btn');
+        var nextBtn = document.getElementById('sts-wiz-next-btn');
+        var submitBtn = document.getElementById('sts-ef-submit-btn');
+        var submitLabel = document.getElementById('sts-ef-submit-label');
+        var banner = document.getElementById('sts-ef-banner');
+        var bannerIcon = document.getElementById('sts-ef-banner-icon');
+        var bannerText = document.getElementById('sts-ef-banner-text');
+        var fileInput = document.getElementById('ob-file-input');
+        var fileNameEl = document.getElementById('ob-file-name');
+        var fileMetaEl = document.getElementById('ob-file-meta');
+        var dropzone = document.getElementById('ob-dropzone');
+        var isSubmitting = false;
+
+        // Premium STS Custom Dropdown (replaces ash-grey OS popup)
+        function initStsCustomSelects() {
+            $(form).find('select.sts-ef-select').each(function () {
+                var $sel = $(this);
+                if ($sel.data('stsCselectInit')) return;
+                $sel.data('stsCselectInit', true);
+                $sel.css({ position: 'absolute', opacity: 0, pointerEvents: 'none', width: '1px', height: '1px' });
+
+                var $wrap = $('<div class="sts-cselect"></div>');
+                var $btn = $('<button type="button" class="sts-cselect-btn"></button>');
+                var $caret = $('<span class="material-symbols-outlined sts-cselect-caret" aria-hidden="true">expand_more</span>');
+                var $menu = $('<div class="sts-cselect-menu"></div>');
+
+                function syncLabelAndSelected() {
+                    var currVal = $sel.val();
+                    var $opt = $sel.find('option:selected');
+                    $btn.text($opt.length ? $opt.text() : '-Select-');
+                    $btn.prop('disabled', $sel.prop('disabled'));
+                    $menu.find('.sts-cselect-opt').each(function () {
+                        $(this).toggleClass('is-selected', $(this).attr('data-val') === String(currVal));
+                    });
+                }
+
+                $sel.find('option').each(function () {
+                    var val = $(this).attr('value');
+                    if (val === undefined) val = $(this).text();
+                    var $item = $('<button type="button" class="sts-cselect-opt"></button>')
+                        .attr('data-val', val)
+                        .text($(this).text());
+                    $item.on('click', function (e) {
+                        e.stopPropagation();
+                        $sel.val(val).trigger('change');
+                        syncLabelAndSelected();
+                        $wrap.removeClass('open');
+                    });
+                    $menu.append($item);
+                });
+
+                $btn.on('click', function (e) {
+                    e.stopPropagation();
+                    if ($btn.prop('disabled')) return;
+                    var wasOpen = $wrap.hasClass('open');
+                    $('.sts-cselect.open, .sts-cal-popover.open').removeClass('open');
+                    if (!wasOpen) $wrap.addClass('open');
+                });
+
+                $sel.on('change', syncLabelAndSelected);
+                $sel.after($wrap.append($btn, $caret, $menu));
+                syncLabelAndSelected();
+            });
+        }
+
+        // Premium STS Calendar Picker (Month + Year selectors, DD/MM/YYYY output)
+        function initStsDatePicker(inputId) {
+            var input = document.getElementById(inputId);
+            if (!input) return;
+            var wrap = input.closest('.sts-ef-input-wrap');
+            var calBtn = wrap.querySelector('.sts-ef-cal-btn');
+            if (isViewMode && calBtn) calBtn.disabled = true;
+
+            var pop = document.createElement('div');
+            pop.className = 'sts-cal-popover';
+            wrap.appendChild(pop);
+
+            var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            var shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            var now = new Date();
+            var viewYear = now.getFullYear();
+            var viewMonth = now.getMonth();
+            var calMode = 'days'; // 'days' | 'months' | 'years'
+
+            function parseDDMMYYYY(str) {
+                var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((str || '').trim());
+                if (!m) return null;
+                var d = parseInt(m[1], 10), mo = parseInt(m[2], 10) - 1, y = parseInt(m[3], 10);
+                var dt = new Date(y, mo, d);
+                return (dt.getFullYear() === y && dt.getMonth() === mo && dt.getDate() === d) ? dt : null;
+            }
+
+            function formatDDMMYYYY(dt) {
+                var dd = ('0' + dt.getDate()).slice(-2);
+                var mm = ('0' + (dt.getMonth() + 1)).slice(-2);
+                return dd + '/' + mm + '/' + dt.getFullYear();
+            }
+
+            function renderCal() {
+                var selectedDt = parseDDMMYYYY(input.value);
+                var bodyHtml = '';
+
+                if (calMode === 'months') {
+                    bodyHtml = '<div class="sts-cal-card-grid">' +
+                        shortMonths.map(function (mn, idx) {
+                            return '<button type="button" class="sts-cal-card-item' + (idx === viewMonth ? ' is-selected' : '') + '" data-pick-month="' + idx + '">' + mn + '</button>';
+                        }).join('') +
+                    '</div>';
+                } else if (calMode === 'years') {
+                    var yearCards = '';
+                    for (var y = 1950; y <= now.getFullYear() + 10; y++) {
+                        yearCards += '<button type="button" class="sts-cal-card-item' + (y === viewYear ? ' is-selected' : '') + '" data-pick-year="' + y + '">' + y + '</button>';
+                    }
+                    bodyHtml = '<div class="sts-cal-year-scroll"><div class="sts-cal-card-grid">' + yearCards + '</div></div>';
+                } else {
+                    var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+                    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+                    var daysHtml = '';
+                    for (var b = 0; b < firstDay; b++) {
+                        daysHtml += '<span></span>';
+                    }
+                    for (var d = 1; d <= daysInMonth; d++) {
+                        var isToday = (viewYear === now.getFullYear() && viewMonth === now.getMonth() && d === now.getDate());
+                        var isSel = selectedDt && (viewYear === selectedDt.getFullYear() && viewMonth === selectedDt.getMonth() && d === selectedDt.getDate());
+                        var cls = 'sts-cal-day' + (isToday ? ' is-today' : '') + (isSel ? ' is-selected' : '');
+                        daysHtml += '<button type="button" class="' + cls + '" data-day="' + d + '">' + d + '</button>';
+                    }
+                    bodyHtml = '<div class="sts-cal-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>' +
+                               '<div class="sts-cal-days">' + daysHtml + '</div>';
+                }
+
+                pop.innerHTML =
+                    '<div class="sts-cal-head">' +
+                        '<button type="button" class="sts-cal-nav" data-nav="-1" title="Previous">&lsaquo;</button>' +
+                        '<div class="sts-cal-selectors">' +
+                            '<button type="button" class="sts-cal-pill-btn' + (calMode === 'months' ? ' is-active' : '') + '" data-toggle-mode="months">' + months[viewMonth] + '</button>' +
+                            '<button type="button" class="sts-cal-pill-btn' + (calMode === 'years' ? ' is-active' : '') + '" data-toggle-mode="years">' + viewYear + '</button>' +
+                        '</div>' +
+                        '<button type="button" class="sts-cal-nav" data-nav="1" title="Next">&rsaquo;</button>' +
+                    '</div>' +
+                    bodyHtml +
+                    '<div class="sts-cal-foot">' +
+                        '<button type="button" class="sts-cal-foot-btn" data-cal-clear>Clear</button>' +
+                        '<button type="button" class="sts-cal-foot-btn" data-cal-today>Today</button>' +
+                    '</div>';
+
+                if (calMode === 'years') {
+                    var scroller = pop.querySelector('.sts-cal-year-scroll');
+                    var activeYr = pop.querySelector('.sts-cal-card-item.is-selected');
+                    if (scroller && activeYr) {
+                        scroller.scrollTop = Math.max(0, activeYr.offsetTop - 75);
+                    }
+                }
+            }
+
+            function openCal() {
+                if (isViewMode) return;
+                calMode = 'days';
+                var existing = parseDDMMYYYY(input.value);
+                if (existing) {
+                    viewYear = existing.getFullYear();
+                    viewMonth = existing.getMonth();
+                }
+                $('.sts-cselect.open, .sts-cal-popover.open').removeClass('open');
+                renderCal();
+                pop.classList.add('open');
+            }
+
+            if (calBtn) {
+                calBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (pop.classList.contains('open')) pop.classList.remove('open');
+                    else openCal();
+                });
+            }
+
+            input.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (!pop.classList.contains('open')) openCal();
+            });
+
+            pop.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var toggleMode = e.target.getAttribute('data-toggle-mode');
+                if (toggleMode) {
+                    calMode = (calMode === toggleMode) ? 'days' : toggleMode;
+                    renderCal();
+                    return;
+                }
+                var pickMonth = e.target.getAttribute('data-pick-month');
+                if (pickMonth !== null) {
+                    viewMonth = parseInt(pickMonth, 10);
+                    calMode = 'days';
+                    renderCal();
+                    return;
+                }
+                var pickYear = e.target.getAttribute('data-pick-year');
+                if (pickYear !== null) {
+                    viewYear = parseInt(pickYear, 10);
+                    calMode = 'days';
+                    renderCal();
+                    return;
+                }
+                var nav = e.target.getAttribute('data-nav');
+                if (nav) {
+                    var delta = parseInt(nav, 10);
+                    if (calMode === 'years') {
+                        viewYear += delta * 12;
+                    } else if (calMode === 'months') {
+                        viewYear += delta;
+                    } else {
+                        viewMonth += delta;
+                        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+                        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+                    }
+                    renderCal();
+                    return;
+                }
+                var day = e.target.getAttribute('data-day');
+                if (day) {
+                    var picked = new Date(viewYear, viewMonth, parseInt(day, 10));
+                    input.value = formatDDMMYYYY(picked);
+                    $(input).trigger('input').trigger('change');
+                    pop.classList.remove('open');
+                    return;
+                }
+                if (e.target.hasAttribute('data-cal-today')) {
+                    var today = new Date();
+                    viewYear = today.getFullYear();
+                    viewMonth = today.getMonth();
+                    input.value = formatDDMMYYYY(today);
+                    $(input).trigger('input').trigger('change');
+                    pop.classList.remove('open');
+                    return;
+                }
+                if (e.target.hasAttribute('data-cal-clear')) {
+                    input.value = '';
+                    $(input).trigger('input').trigger('change');
+                    pop.classList.remove('open');
+                }
+            });
+        }
+
+        initStsCustomSelects();
+        initStsDatePicker('ob-dob');
+        initStsDatePicker('ob-doj');
+
+        $(document).off('click.stsEfPop').on('click.stsEfPop', function () {
+            $('.sts-cselect.open, .sts-cal-popover.open').removeClass('open');
+        });
+
+        if (!isEditMode) {
+            $('#ob-email').on('keyup change', function () {
+                var emailVal = $(this).val() || '';
+                $('#ob-username').val(emailVal);
+                $('#ob-password').val(emailVal);
+            });
+        }
+
+        function showBanner(type, message) {
+            banner.className = 'sts-ef-banner show ' + type;
+            bannerIcon.textContent = type === 'success' ? 'check_circle' : 'error';
+            bannerText.textContent = message;
+        }
+
+        function hideBanner() {
+            banner.classList.remove('show');
+        }
+
+        function validateStep(stepNum) {
+            if (isViewMode) return true;
+            var panel = document.querySelector('.sts-wiz-panel[data-step-panel="' + stepNum + '"]');
+            if (!panel) return true;
+
+            var valid = true;
+            var firstInvalid = null;
+            var fields = panel.querySelectorAll('[data-required="true"]');
+
+            Array.prototype.forEach.call(fields, function (el) {
+                var val = (el.value || '').trim();
+                var fieldOk = el.tagName === 'SELECT' ? (val !== '' && val !== '0') : (val !== '');
+                if (fieldOk && el.type === 'email') {
+                    fieldOk = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(val);
+                }
+                if (fieldOk && el.id === 'ob-salary') {
+                    fieldOk = parseFloat(val) > 0;
+                }
+
+                var msg = el.closest('.sts-ef-field').querySelector('.sts-ef-err-msg');
+                if (!fieldOk) {
+                    valid = false;
+                    el.classList.add('is-invalid');
+                    $(el).next('.sts-cselect').addClass('is-invalid');
+                    if (msg) msg.classList.add('show');
+                    if (!firstInvalid) firstInvalid = el;
+                } else {
+                    el.classList.remove('is-invalid');
+                    $(el).next('.sts-cselect').removeClass('is-invalid');
+                    if (msg) msg.classList.remove('show');
+                }
+            });
+
+            if (!valid) {
+                showBanner('error', 'Please complete all required fields in Step ' + stepNum + ' before continuing.');
+                if (firstInvalid) firstInvalid.focus();
+            } else {
+                hideBanner();
+            }
+            return valid;
+        }
+
+        function renderStep(stepNum) {
+            currentStep = stepNum;
+
+            Array.prototype.forEach.call(stepPanels, function (panel) {
+                var pStep = parseInt(panel.getAttribute('data-step-panel'), 10);
+                panel.classList.toggle('is-active', pStep === currentStep);
+            });
+
+            Array.prototype.forEach.call(stepButtons, function (btn) {
+                var bStep = parseInt(btn.getAttribute('data-step'), 10);
+                var badge = btn.querySelector('.sts-wiz-step-badge');
+                btn.classList.remove('is-active', 'is-completed');
+
+                if (bStep === currentStep) {
+                    btn.classList.add('is-active');
+                    badge.innerHTML = String(bStep);
+                } else if (completedSteps[bStep] || bStep < currentStep) {
+                    btn.classList.add('is-completed');
+                    badge.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">check</span>';
+                } else {
+                    badge.innerHTML = String(bStep);
+                }
+            });
+
+            cancelBtn.style.display = currentStep === 1 ? 'inline-flex' : 'none';
+            prevBtn.style.display = currentStep > 1 ? 'inline-flex' : 'none';
+            nextBtn.style.display = currentStep < totalSteps ? 'inline-flex' : 'none';
+            submitBtn.style.display = currentStep === totalSteps ? 'inline-flex' : 'none';
+        }
+
+        function goToStep(targetStep) {
+            if (targetStep === currentStep) return;
+
+            if (targetStep < currentStep) {
+                hideBanner();
+                renderStep(targetStep);
+                return;
+            }
+
+            for (var s = 1; s < targetStep; s++) {
+                if (!validateStep(s)) {
+                    renderStep(s);
+                    validateStep(s);
+                    return;
+                }
+                completedSteps[s] = true;
+            }
+
+            renderStep(targetStep);
+        }
+
+        Array.prototype.forEach.call(stepButtons, function (btn) {
+            btn.addEventListener('click', function () {
+                var target = parseInt(btn.getAttribute('data-step'), 10);
+                goToStep(target);
+            });
+        });
+
+        nextBtn.addEventListener('click', function () {
+            if (validateStep(currentStep)) {
+                completedSteps[currentStep] = true;
+                if (currentStep < totalSteps) {
+                    renderStep(currentStep + 1);
+                }
+            }
+        });
+
+        prevBtn.addEventListener('click', function () {
+            if (currentStep > 1) {
+                hideBanner();
+                renderStep(currentStep - 1);
+            }
+        });
+
+        function updateFileSummary(files) {
+            if (!files || !files.length) {
+                fileNameEl.textContent = 'Drop files or browse';
+                fileMetaEl.textContent = 'PDF, PNG, JPG, DOCX supported';
+                return;
+            }
+            if (files.length === 1) {
+                fileNameEl.textContent = files[0].name;
+                fileMetaEl.textContent = Math.max(1, Math.round(files[0].size / 1024)) + ' KB selected';
+            } else {
+                fileNameEl.textContent = files.length + ' files selected';
+                fileMetaEl.textContent = Array.prototype.map.call(files, function (f) { return f.name; }).join(', ');
+            }
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function (e) {
+                updateFileSummary(e.target.files);
+            });
+        }
+
+        if (dropzone) {
+            dropzone.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+            dropzone.addEventListener('dragleave', function () {
+                dropzone.classList.remove('dragover');
+            });
+            dropzone.addEventListener('drop', function (e) {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    updateFileSummary(e.dataTransfer.files);
+                }
+            });
+        }
+
+        $(form).on('input change', '[data-required="true"]', function () {
+            var val = ($(this).val() || '').trim();
+            var ok = this.tagName === 'SELECT' ? (val !== '' && val !== '0') : (val !== '');
+            if (ok) {
+                $(this).removeClass('is-invalid');
+                $(this).next('.sts-cselect').removeClass('is-invalid');
+                $(this).closest('.sts-ef-field').find('.sts-ef-err-msg').removeClass('show');
+            }
+        });
+
+        var errorMessages = {
+            'Failed': 'Operation failed. Please verify the entered details.',
+            'NULLValue': 'Required fields cannot be empty.',
+            'emailExist': 'An employee with this email address already exists.',
+            'EMPcodeexist': 'This Employee ID already exists. Please use a unique Employee ID.',
+            'MblNumberexist': 'This mobile number is already registered to another employee.',
+            'Dobanddojshouldnotbesame': 'Date of Birth and Date of Joining cannot be the same.',
+            'salaryshouldbemorethanzero': 'Salary must be greater than zero.',
+            'FileAlreadyExists': 'One or more uploaded files already exist for this employee.'
+        };
+
+        $(form).on('submit', function (e) {
+            e.preventDefault();
+            if (isSubmitting) return;
+            if (currentStep !== totalSteps) {
+                goToStep(currentStep + 1);
+                return;
+            }
+
+            for (var s = 1; s <= totalSteps; s++) {
+                if (!validateStep(s)) {
+                    renderStep(s);
+                    validateStep(s);
+                    return;
+                }
+            }
+
+            isSubmitting = true;
+            submitBtn.disabled = true;
+            submitLabel.textContent = isEditMode ? 'Updating...' : 'Creating...';
+
+            var formData = new FormData(form);
+            if (typeof showLoading === 'function') showLoading();
+
+            $.ajax({
+                url: $(form).attr('action'),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (typeof hideLoading === 'function') hideLoading();
+                    if (res && res.value === 'OK') {
+                        var okMsg = isEditMode ? 'Employee updated successfully.' : 'Employee created successfully.';
+                        if (typeof alertDialog === 'function') {
+                            alertDialog(okMsg);
+                        } else if ($.notify) {
+                            $.notify(okMsg, 'success');
+                        }
+                        stsEfRefreshDirectory();
+                    } else {
+                        isSubmitting = false;
+                        submitBtn.disabled = false;
+                        submitLabel.textContent = isEditMode ? 'Update Employee' : 'Create Employee';
+                        var errKey = res && res.value ? res.value : 'Failed';
+                        showBanner('error', errorMessages[errKey] || ('Unable to save employee: ' + errKey));
+                    }
+                },
+                error: function (xhr) {
+                    if (typeof hideLoading === 'function') hideLoading();
+                    isSubmitting = false;
+                    submitBtn.disabled = false;
+                    submitLabel.textContent = isEditMode ? 'Update Employee' : 'Create Employee';
+                    showBanner('error', 'Server error while saving employee (' + (xhr.status || 'Network Error') + '). Please try again.');
+                }
+            });
+        });
+
+        window.stsEfBackToDirectory = function () {
+            if ($('#create-employee-dialog').length && $('#create-employee-dialog').hasClass('in')) {
+                $('#create-employee-dialog').modal('hide');
+                return;
+            }
+            var empMenu = $('.Employee');
+            if (empMenu.length) {
+                empMenu.first().click();
+            } else {
+                if (typeof showLoading === 'function') showLoading();
+                $.get('@Url.Action("Index", "Employee")', function (data) {
+                    $('#page-wrapper').html(data);
+                    if (typeof hideLoading === 'function') hideLoading();
+                }).fail(function () {
+                    if (typeof hideLoading === 'function') hideLoading();
+                });
+            }
+        };
+
+        window.stsEfRefreshDirectory = function () {
+            if ($('#create-employee-dialog').length) {
+                $('#create-employee-dialog').modal('hide');
+            }
+            var empMenu = $('.Employee');
+            if (empMenu.length) {
+                empMenu.first().click();
+            } else {
+                if (typeof showLoading === 'function') showLoading();
+                $.get('@Url.Action("Index", "Employee")', function (data) {
+                    $('#page-wrapper').html(data);
+                    if (typeof hideLoading === 'function') hideLoading();
+                }).fail(function () {
+                    if (typeof hideLoading === 'function') hideLoading();
+                });
+            }
+        };
+
+        window.stsEfDeleteDoc = function (docId, btnEl) {
+            if (typeof DeleteEmployeeDoc === 'function') {
+                DeleteEmployeeDoc(docId);
+                $(btnEl).closest('.sts-ef-doc-chip').fadeOut(150, function () { $(this).remove(); });
+            } else {
+                $.post('@Url.Action("DeleteFile", "Employee")/' + docId, function () {
+                    $(btnEl).closest('.sts-ef-doc-chip').fadeOut(150, function () { $(this).remove(); });
+                });
+            }
+        };
+
+        renderStep(1);
+    })();
+</script>

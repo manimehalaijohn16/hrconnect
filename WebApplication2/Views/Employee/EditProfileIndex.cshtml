@@ -1,0 +1,483 @@
+@model Eng360Web.Models.ViewModel.EmployeeViewModel
+@{
+    Layout = null;
+    var dateFormat = Eng360Web.Models.Utility.AppSettings.GetDateFormat();
+
+    var firstName = Model != null && !string.IsNullOrWhiteSpace(Model.FirstName) ? Model.FirstName.Trim() : "";
+    var lastName = Model != null && !string.IsNullOrWhiteSpace(Model.LastName) ? Model.LastName.Trim() : "";
+    var fullName = string.Join(" ", new[] { firstName, lastName }.Where(s => !string.IsNullOrEmpty(s)));
+    if (string.IsNullOrWhiteSpace(fullName) && ViewBag.Name != null)
+    {
+        fullName = Convert.ToString(ViewBag.Name).Trim();
+    }
+    if (string.IsNullOrWhiteSpace(fullName))
+    {
+        fullName = Eng360Web.Models.Utility.AppSession.GetCurrentUserName() ?? "User";
+    }
+
+    var firstInitial = firstName.Length > 0 ? firstName.Substring(0, 1).ToUpper() : (fullName.Length > 0 ? fullName.Substring(0, 1).ToUpper() : "U");
+    var lastInitial = lastName.Length > 0 ? lastName.Substring(0, 1).ToUpper() : "";
+    var initials = firstInitial + lastInitial;
+
+    var empCode = Model != null && !string.IsNullOrWhiteSpace(Model.EmpID) ? Model.EmpID.Trim() : (ViewBag.id != null ? Convert.ToString(ViewBag.id) : "");
+    var email = Model != null && Model.eng_address_master != null && !string.IsNullOrWhiteSpace(Model.eng_address_master.Email)
+        ? Model.eng_address_master.Email.Trim()
+        : (ViewBag.mail != null ? Convert.ToString(ViewBag.mail) : "");
+    var mobile = Model != null && Model.eng_address_master != null && !string.IsNullOrWhiteSpace(Model.eng_address_master.Mobile)
+        ? Model.eng_address_master.Mobile.Trim()
+        : (ViewBag.mobile != null ? Convert.ToString(ViewBag.mobile) : "");
+
+    var designation = Model != null && !string.IsNullOrWhiteSpace(Model.Designation)
+        ? Model.Designation.Trim()
+        : (ViewBag.Desingnation != null ? Convert.ToString(ViewBag.Desingnation) : "");
+    var roleName = Model != null && Model.eng_usergroup != null && !string.IsNullOrWhiteSpace(Model.eng_usergroup.GroupName)
+        ? Model.eng_usergroup.GroupName.Trim()
+        : (ViewBag.grp != null ? Convert.ToString(ViewBag.grp) : "");
+    var reportManager = Model != null && !string.IsNullOrWhiteSpace(Model.ReportManager) ? Model.ReportManager.Trim() : "";
+
+    DateTime parsedDoj = DateTime.MinValue;
+    var dojRaw = Model != null ? Model.DoJ : Convert.ToString(ViewBag.doj);
+    var dojFormatted = (!string.IsNullOrWhiteSpace(dojRaw) && DateTime.TryParse(dojRaw, out parsedDoj))
+        ? parsedDoj.ToString(dateFormat)
+        : "";
+
+    DateTime parsedDob = DateTime.MinValue;
+    var dobRaw = Model != null ? Model.DoB : Convert.ToString(ViewBag.dob);
+    var dobFormatted = (!string.IsNullOrWhiteSpace(dobRaw) && DateTime.TryParse(dobRaw, out parsedDob))
+        ? parsedDob.ToString(dateFormat)
+        : "";
+
+    var gender = Model != null && !string.IsNullOrWhiteSpace(Model.Gender) ? Model.Gender.Trim() : (ViewBag.gender != null ? Convert.ToString(ViewBag.gender) : "");
+    var hasStatus = Model != null && Model.IsActive.HasValue;
+    var isActive = Model != null && Model.IsActive == 1;
+}
+
+<style>
+    #sts-profile-dialog .modal-dialog {
+        width: 92% !important;
+        max-width: 720px !important;
+        margin: 30px auto !important;
+    }
+
+    #sts-profile-dialog .modal-content {
+        border-radius: 16px;
+        border: none;
+        overflow: hidden;
+        box-shadow: 0 22px 50px rgba(0, 48, 123, 0.24);
+    }
+
+    .sts-prof-modal {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+        background: #FFFFFF;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .sts-prof-header {
+        background: linear-gradient(135deg, #00307B 0%, #00307B 100%);
+        color: #FFFFFF;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    .sts-prof-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .sts-prof-avatar-wrap {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+    }
+
+    .sts-prof-avatar-img,
+    .sts-prof-avatar-initials {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        object-fit: cover;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #00307B 0%, #00307B 100%);
+        color: #FFFFFF;
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+    }
+
+    .sts-prof-avatar-edit {
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid #00307B;
+        background: #FFFFFF;
+        color: #00307B;
+        font-size: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .sts-prof-avatar-edit:hover {
+        background: #EDF3FC;
+    }
+
+    .sts-prof-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sts-prof-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #FFFFFF;
+        letter-spacing: -0.01em;
+    }
+
+    .sts-prof-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .sts-prof-status-pill.is-active {
+        background: rgba(16, 185, 129, 0.22);
+        color: #A7F3D0;
+        border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .sts-prof-status-pill.is-inactive {
+        background: rgba(244, 63, 94, 0.22);
+        color: #FECDD3;
+        border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .sts-prof-sub {
+        margin: 3px 0 0;
+        font-size: 12.5px;
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    .sts-prof-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.1);
+        color: #FFFFFF;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background 0.15s ease;
+    }
+
+    .sts-prof-close:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    .sts-prof-body {
+        padding: 20px 24px;
+        background: #F8FAFC;
+        max-height: calc(100vh - 210px);
+        overflow-y: auto;
+    }
+
+    .sts-prof-section {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+
+    .sts-prof-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .sts-prof-section.accent-blue { border-top: 3px solid #00307B; }
+    .sts-prof-section.accent-teal { border-top: 3px solid #0D9488; }
+
+    .sts-prof-sec-head {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #00307B;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .sts-prof-sec-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+    }
+
+    .accent-blue .sts-prof-sec-icon { background: #EDF3FC; color: #00307B; }
+    .accent-teal .sts-prof-sec-icon { background: #F0FDFA; color: #0D9488; }
+
+    .sts-prof-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 18px;
+    }
+
+    .sts-prof-item {
+        padding: 10px 12px;
+        border-radius: 9px;
+        background: #F8FAFC;
+        border: 1px solid #F1F5F9;
+    }
+
+    .sts-prof-item-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748B;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sts-prof-item-value {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #0F172A;
+        word-break: break-word;
+    }
+
+    .sts-prof-footer {
+        padding: 14px 24px;
+        background: #FFFFFF;
+        border-top: 1px solid #E2E8F0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .sts-prof-btn {
+        height: 38px;
+        padding: 0 18px;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: all 0.15s ease;
+    }
+
+    .sts-prof-btn-cancel {
+        background: #FFFFFF;
+        border-color: #CBD5E1;
+        color: #475569;
+    }
+
+    .sts-prof-btn-cancel:hover {
+        background: #F1F5F9;
+        color: #0F172A;
+    }
+
+    .sts-prof-btn-primary {
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #FFFFFF;
+        box-shadow: 0 4px 10px rgba(0, 48, 123, 0.25);
+    }
+
+    .sts-prof-btn-primary:hover {
+        background: linear-gradient(135deg, #0844B3 0%, #00245F 100%);
+    }
+
+    @@media (max-width: 640px) {
+        .sts-prof-header, .sts-prof-body, .sts-prof-footer { padding-left: 16px; padding-right: 16px; }
+        .sts-prof-grid { grid-template-columns: 1fr; }
+        .sts-prof-footer { flex-direction: column-reverse; }
+        .sts-prof-btn { width: 100%; }
+    }
+</style>
+
+<div class="sts-prof-modal">
+    <!-- Modal Header -->
+    <div class="sts-prof-header">
+        <div class="sts-prof-header-left">
+            <div class="sts-prof-avatar-wrap">
+                @if (Model != null && !string.IsNullOrWhiteSpace(Model.Image_Path))
+                {
+                    <img src="@Model.Image_Path" alt="@fullName" class="sts-prof-avatar-img" />
+                }
+                else
+                {
+                    <span class="sts-prof-avatar-initials">@initials</span>
+                }
+                <button type="button" class="sts-prof-avatar-edit" onclick="ProfileImageSave()" title="Update Profile Photo" aria-label="Update Profile Photo">
+                    <i class="fa fa-camera"></i>
+                </button>
+            </div>
+
+            <div>
+                <div class="sts-prof-title-row">
+                    <h4 class="sts-prof-title">My Profile</h4>
+                    @if (hasStatus)
+                    {
+                        <span class="sts-prof-status-pill @(isActive ? "is-active" : "is-inactive")">
+                            <i class="fa fa-circle" style="font-size:6px;"></i>
+                            <span>@(isActive ? "Active" : "Inactive")</span>
+                        </span>
+                    }
+                </div>
+                <p class="sts-prof-sub">View your account information.</p>
+            </div>
+        </div>
+        <button type="button" class="sts-prof-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="sts-prof-body">
+        <!-- Personal Information -->
+        <div class="sts-prof-section accent-blue">
+            <div class="sts-prof-sec-head">
+                <span class="sts-prof-sec-icon"><i class="fa fa-user"></i></span>
+                <span>Personal Information</span>
+            </div>
+
+            <div class="sts-prof-grid">
+                <div class="sts-prof-item">
+                    <div class="sts-prof-item-label"><i class="fa fa-id-card-o"></i> Employee Name</div>
+                    <div class="sts-prof-item-value">@fullName</div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(empCode))
+                {
+                    <div class="sts-prof-item">
+                        <div class="sts-prof-item-label"><i class="fa fa-hashtag"></i> Employee Code</div>
+                        <div class="sts-prof-item-value">@empCode</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(email))
+                {
+                    <div class="sts-prof-item">
+                        <div class="sts-prof-item-label"><i class="fa fa-envelope-o"></i> Email</div>
+                        <div class="sts-prof-item-value">@email</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(mobile))
+                {
+                    <div class="sts-prof-item">
+                        <div class="sts-prof-item-label"><i class="fa fa-phone"></i> Mobile Number</div>
+                        <div class="sts-prof-item-value">@mobile</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(gender))
+                {
+                    <div class="sts-prof-item">
+                        <div class="sts-prof-item-label"><i class="fa fa-venus-mars"></i> Gender</div>
+                        <div class="sts-prof-item-value">@gender</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(dobFormatted))
+                {
+                    <div class="sts-prof-item">
+                        <div class="sts-prof-item-label"><i class="fa fa-birthday-cake"></i> Date of Birth</div>
+                        <div class="sts-prof-item-value">@dobFormatted</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Employment Information -->
+        <div class="sts-prof-section accent-teal">
+            <div class="sts-prof-sec-head">
+                <span class="sts-prof-sec-icon"><i class="fa fa-briefcase"></i></span>
+                <span>Employment Information</span>
+            </div>
+
+            <div class="sts-prof-grid">
+                @if (!string.IsNullOrWhiteSpace(designation))
+                {
+                    <div class="sts-prof-item">
+                        <div class="sts-prof-item-label"><i class="fa fa-id-badge"></i> Designation</div>
+                        <div class="sts-prof-item-value">@designation</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(roleName))
+                {
+                    <div class="sts-prof-item">
+                        <div class="sts-prof-item-label"><i class="fa fa-shield"></i> Role / Job Group</div>
+                        <div class="sts-prof-item-value">@roleName</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(reportManager))
+                {
+                    <div class="sts-prof-item">
+                        <div class="sts-prof-item-label"><i class="fa fa-user-secret"></i> Reporting Manager</div>
+                        <div class="sts-prof-item-value">@reportManager</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(dojFormatted))
+                {
+                    <div class="sts-prof-item">
+                        <div class="sts-prof-item-label"><i class="fa fa-calendar-check-o"></i> Date of Joining</div>
+                        <div class="sts-prof-item-value">@dojFormatted</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="sts-prof-footer">
+        <button type="button" class="sts-prof-btn sts-prof-btn-cancel" data-dismiss="modal">Close</button>
+        @if (Model != null && Model.UserID > 0)
+        {
+            <button type="button" class="sts-prof-btn sts-prof-btn-primary" onclick="EditPersonalDetails(@Model.UserID)">
+                <i class="fa fa-pencil"></i>
+                <span>Edit Profile</span>
+            </button>
+        }
+    </div>
+</div>

@@ -1,0 +1,255 @@
+@{
+    ViewBag.Title = "Experience Letter";
+    Layout = null;
+}
+
+<style>
+    .sts-ltr-wrap {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+        padding: 20px 24px 36px;
+        background: #FFFFFF;
+        min-height: calc(100vh - 64px);
+    }
+    .sts-ltr-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .sts-ltr-title-box { display: flex; align-items: center; gap: 12px; }
+    .sts-ltr-ico {
+        width: 42px; height: 42px; border-radius: 10px;
+        background: #EDF3FC; color: #00307B; border: 1px solid #C7D8F4;
+        display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .sts-ltr-title { font-size: 22px; font-weight: 700; color: #00307B; margin: 0; letter-spacing: -0.02em; }
+    .sts-ltr-sub { font-size: 13px; color: #64748B; margin: 3px 0 0 0; }
+
+    .sts-ltr-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-top: 3px solid #00307B;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        max-width: 960px;
+        overflow: hidden;
+    }
+    .sts-ltr-card-head {
+        padding: 16px 22px;
+        border-bottom: 1px solid #F1F5F9;
+        background: #FFFFFF;
+    }
+    .sts-ltr-card-title { font-size: 15.5px; font-weight: 700; color: #00307B; margin: 0; }
+    .sts-ltr-card-desc { font-size: 12.5px; color: #64748B; margin: 3px 0 0 0; }
+
+    .sts-ltr-card-body { padding: 22px; }
+    .sts-ltr-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .sts-ltr-group { display: flex; flex-direction: column; gap: 6px; }
+    .sts-ltr-label { font-size: 12.5px; font-weight: 600; color: #334155; margin: 0; }
+    .sts-ltr-label.required::after { content: " *"; color: #DC2626; font-weight: 700; }
+    .sts-ltr-input, .sts-ltr-select {
+        width: 100%; height: 40px; padding: 8px 12px;
+        border: 1px solid #CBD5E1; border-radius: 9px;
+        font-size: 13.5px; color: #0F172A; background: #FFFFFF !important; outline: none;
+    }
+    .sts-ltr-input:focus, .sts-ltr-select:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-ltr-err { font-size: 12px; color: #DC2626; font-weight: 500; min-height: 16px; }
+
+    .sts-ltr-card-foot {
+        padding: 14px 22px;
+        background: #F8FAFC;
+        border-top: 1px solid #E2E8F0;
+        display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
+    }
+    .sts-ltr-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        height: 38px; padding: 0 18px; border-radius: 8px;
+        font-size: 13px; font-weight: 600; cursor: pointer;
+        border: 1px solid transparent; transition: all 0.15s ease;
+    }
+    .sts-ltr-btn--primary { background: #00307B; border-color: #00307B; color: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); }
+    .sts-ltr-btn--primary:hover { background: #00245F; border-color: #00245F; }
+    .sts-ltr-btn--outline { background: #FFFFFF; border-color: #CBD5E1; color: #00307B; }
+    .sts-ltr-btn--outline:hover { background: #F1F5F9; border-color: #94A3B8; }
+
+    @@media (max-width: 900px) { .sts-ltr-grid-3 { grid-template-columns: 1fr; } }
+    @@media print {
+        .sts-no-print { display: none !important; }
+        .sts-ltr-wrap { padding: 0 !important; background: #FFFFFF !important; }
+    }
+</style>
+
+<div class="sts-ltr-wrap">
+    @Html.AntiForgeryToken()
+
+    <div id="formSection" class="sts-no-print">
+        <div class="sts-ltr-header">
+            <div class="sts-ltr-title-box">
+                <div class="sts-ltr-ico"><i class="fa fa-file-text-o"></i></div>
+                <div>
+                    <h2 class="sts-ltr-title">Experience Letter</h2>
+                    <p class="sts-ltr-sub">Generate and preview employee experience certificates.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-ltr-card">
+            <div class="sts-ltr-card-head">
+                <h3 class="sts-ltr-card-title">Experience Letter Details</h3>
+                <p class="sts-ltr-card-desc">Select an employee and provide the required details to generate an experience letter.</p>
+            </div>
+
+            <div class="sts-ltr-card-body">
+                <div class="sts-ltr-grid-3">
+                    <div class="sts-ltr-group">
+                        <label class="sts-ltr-label required" for="empId">Employee Name</label>
+                        @Html.DropDownList(
+                            "EmployeeName",
+                            (List<SelectListItem>)ViewBag.EmployeeList,
+                            "-- Select Employee --",
+                            new { @class = "sts-ltr-select", id = "empId" }
+                        )
+                        <span id="errExpEmp" class="sts-ltr-err"></span>
+                    </div>
+
+                    <div class="sts-ltr-group">
+                        <label class="sts-ltr-label required" for="experienceDate">Experience Date</label>
+                        <input type="date" id="experienceDate" class="sts-ltr-input" />
+                        <span id="errExpDate" class="sts-ltr-err"></span>
+                    </div>
+
+                    <div class="sts-ltr-group">
+                        <label class="sts-ltr-label required" for="companyName">Company Name</label>
+                        @Html.DropDownList(
+                            "CompanyName",
+                            new List<SelectListItem>
+                            {
+                                new SelectListItem { Text = "-- Select Company --", Value = "" },
+                                new SelectListItem { Text = "Cybervault Innovation and Technologies Pte Ltd", Value = "Cybervault Innovation and Technologies Pte Ltd" },
+                                new SelectListItem { Text = "Cybervault Consultancy Services", Value = "Cybervault Consultancy Services" }
+                            },
+                            new { @class = "sts-ltr-select", id = "companyName" }
+                        )
+                        <span id="errExpComp" class="sts-ltr-err"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sts-ltr-card-foot">
+                <button type="button" class="sts-ltr-btn sts-ltr-btn--outline" onclick="resetExperienceForm()">
+                    <i class="fa fa-refresh"></i> Reset
+                </button>
+                <button type="button" class="sts-ltr-btn sts-ltr-btn--primary" onclick="previewLetter()">
+                    <i class="fa fa-file-text-o"></i> Generate Letter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="previewContainer"></div>
+</div>
+
+<script>
+    function clearExperienceErrors() {
+        $('#errExpEmp').text('');
+        $('#errExpDate').text('');
+        $('#errExpComp').text('');
+    }
+
+    function resetExperienceForm() {
+        $('#empId').val('');
+        $('#experienceDate').val('');
+        $('#companyName').val('');
+        clearExperienceErrors();
+    }
+
+    function previewLetter() {
+        clearExperienceErrors();
+        var empId = document.getElementById("empId").value;
+        var experienceDate = document.getElementById("experienceDate").value;
+        var companyName = document.getElementById("companyName").value;
+
+        var valid = true;
+        if (!empId) {
+            $('#errExpEmp').text('Please select an employee.');
+            valid = false;
+        }
+        if (!experienceDate) {
+            $('#errExpDate').text('Please select an experience date.');
+            valid = false;
+        }
+        if (!companyName) {
+            $('#errExpComp').text('Please select a company.');
+            valid = false;
+        }
+        if (!valid) return;
+
+        var baseUrl = '@Url.Action("PreviewExperience", "ExperienceLetter")';
+        var url = baseUrl + '?empId=' + encodeURIComponent(empId)
+            + '&experienceDate=' + encodeURIComponent(experienceDate)
+            + '&companyName=' + encodeURIComponent(companyName);
+
+        if (typeof showLoading === 'function') showLoading();
+        fetch(url)
+            .then(function (res) {
+                if (!res.ok) throw new Error('Unable to load preview');
+                return res.text();
+            })
+            .then(function (html) {
+                document.getElementById("formSection").style.display = "none";
+                $('#previewContainer').html(html);
+            })
+            .catch(function () {
+                if (typeof alertDialog === 'function') {
+                    alertDialog("Unable to load experience letter preview. Please try again.");
+                } else {
+                    alert("Unable to load preview. Please try again.");
+                }
+            })
+            .finally(function () {
+                if (typeof hideLoading === 'function') hideLoading();
+            });
+    }
+
+    function backToExperienceForm() {
+        $('#previewContainer').empty();
+        $('#formSection').show();
+    }
+
+    function sendMail(id, experienceDate) {
+        var btn = document.getElementById('btnSendExpMail');
+        if (btn && btn.disabled) return;
+        var dt = experienceDate || $('#selectedExperienceDate').val() || $('#experienceDate').val();
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sending...';
+        }
+        if (typeof showLoading === 'function') showLoading();
+
+        $.post('@Url.Action("SendExperienceEmail", "ExperienceLetter")', { empId: id, relievingDate: dt })
+            .done(function (data) {
+                if (data && data.success) {
+                    if (typeof alertDialog === 'function') { alertDialog(data.message || "Experience letter email sent successfully!"); }
+                    else { alert(data.message || "Experience letter email sent successfully!"); }
+                } else {
+                    var msg = (data && data.message) ? data.message : "Failed to send experience letter email.";
+                    if (typeof alertDialog === 'function') { alertDialog(msg); } else { alert(msg); }
+                }
+            })
+            .fail(function (xhr) {
+                var msg = "Failed to send email (HTTP " + xhr.status + ").";
+                if (typeof alertDialog === 'function') { alertDialog(msg); } else { alert(msg); }
+            })
+            .always(function () {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa fa-envelope-o"></i> Email Letter';
+                }
+                if (typeof hideLoading === 'function') hideLoading();
+            });
+    }
+</script>

@@ -1,0 +1,233 @@
+@model Eng360Web.Models.ViewModel.FilterViewModel
+
+@{
+    Layout = null;
+}
+
+<style>
+    .sts-pay-wrap {
+        padding: 20px 24px 36px;
+        background: #FFFFFF;
+        min-height: calc(100vh - 60px);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .sts-pay-container { max-width: 980px; margin: 0 auto; }
+    .sts-pay-header { margin-bottom: 18px; }
+    .sts-pay-title-box { display: flex; align-items: center; gap: 12px; }
+    .sts-pay-accent {
+        width: 5px; height: 40px; border-radius: 9999px;
+        background: linear-gradient(180deg, #00307B 0%, #06B6D4 55%, #289868 100%);
+    }
+    .sts-pay-title { margin: 0; font-size: 22px; font-weight: 700; color: #00307B; line-height: 1.2; }
+    .sts-pay-sub { margin: 3px 0 0; font-size: 13px; color: #64748B; }
+    .sts-pay-filter-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0; border-top: 3px solid #00307B; border-radius: 12px;
+        padding: 16px 20px; box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        margin-bottom: 16px;
+    }
+    .sts-pay-filter-row {
+        display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .sts-pay-inputs { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+    .sts-pay-field { width: 170px; flex: 0 0 170px; }
+    .sts-pay-field .sts-gcselect { width: 170px !important; margin: 0 !important; }
+    .sts-pay-field label {
+        display: block; font-size: 11px; font-weight: 700; color: #00307B;
+        margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .sts-pay-field .form-control {
+        height: 38px; border-radius: 8px; border: 1px solid #CBD5E1;
+        font-size: 13px; color: #0F172A; font-weight: 600; box-shadow: none; background: #FFFFFF !important;
+    }
+    .sts-pay-field .form-control:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-pay-btn {
+        height: 38px; padding: 0 20px; border-radius: 8px; border: none;
+        font-size: 13px; font-weight: 600; color: #FFFFFF; cursor: pointer;
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        box-shadow: 0 3px 10px rgba(0, 48, 123, 0.28);
+        display: inline-flex; align-items: center; gap: 8px; transition: all .18s ease;
+    }
+    .sts-pay-btn:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); transform: translateY(-1px); }
+    .sts-pay-highlights {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px;
+    }
+    @@media (max-width: 767px) { .sts-pay-highlights { grid-template-columns: 1fr; } }
+    .sts-pay-hl {
+        border-radius: 12px; padding: 16px 20px;
+        display: flex; align-items: center; justify-content: space-between;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sts-pay-hl:hover { box-shadow: 0 4px 12px rgba(0, 48, 123, 0.07); }
+    .sts-pay-hl.is-blue { background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid #00307B; }
+    .sts-pay-hl.is-blue .sts-pay-hl-title { color: #00307B; }
+    .sts-pay-hl.is-blue .sts-pay-hl-sub { color: #00307B; }
+    .sts-pay-hl.is-blue .sts-pay-hl-ico { color: #00307B; }
+    .sts-pay-hl.is-emerald { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .sts-pay-hl.is-emerald .sts-pay-hl-title { color: #0d9488; }
+    .sts-pay-hl.is-emerald .sts-pay-hl-sub { color: #115e59; }
+    .sts-pay-hl.is-emerald .sts-pay-hl-ico { color: #0d9488; }
+    .sts-pay-hl.is-violet { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; border-top: 3px solid #4f46e5; }
+    .sts-pay-hl.is-violet .sts-pay-hl-title { color: #4f46e5; }
+    .sts-pay-hl.is-violet .sts-pay-hl-sub { color: #3730a3; }
+    .sts-pay-hl.is-violet .sts-pay-hl-ico { color: #4f46e5; }
+    .sts-pay-hl-title { font-size: 13.5px; font-weight: 700; }
+    .sts-pay-hl-sub { font-size: 11.5px; margin-top: 2px; }
+    .sts-pay-hl-ico {
+        width: 44px; height: 44px; border-radius: 10px; background: rgba(255, 255, 255, 0.88);
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.1);
+        display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .sts-pay-empty {
+        background: #FFFFFF;
+        border: 1px dashed #cbd5e1; border-radius: 12px;
+        padding: 40px 24px; text-align: center; color: #334155; font-size: 13.5px;
+    }
+    .sts-pay-empty-ico {
+        width: 54px; height: 54px; border-radius: 14px; margin: 0 auto 12px;
+        background: linear-gradient(135deg, #00307B 0%, #06B6D4 100%);
+        color: #FFFFFF; font-size: 22px; display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 6px 16px rgba(0, 48, 123, 0.25);
+    }
+    @@media (max-width: 767px) {
+        .sts-pay-field, .sts-pay-field .sts-gcselect { width: 100% !important; flex: 1 1 100%; }
+        .sts-pay-inputs { width: 100%; }
+        .sts-pay-btn { width: 100%; justify-content: center; }
+    }
+    @@media print {
+        .sts-no-print { display: none !important; }
+    }
+</style>
+
+<div class="sts-pay-wrap inner-page--container">
+    <div class="sts-pay-container">
+        <div class="sts-pay-header sts-no-print">
+            <div class="sts-pay-title-box">
+                <div class="sts-pay-accent"></div>
+                <div>
+                    <h2 class="sts-pay-title">My Payslips</h2>
+                    <p class="sts-pay-sub">Select a payroll period to view and download your monthly salary statement.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-pay-filter-card sts-no-print">
+            @using (Html.BeginForm(null, null, FormMethod.Post, new { role = "form", id = "payslipreport", onsubmit = "return false;" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="sts-pay-filter-row">
+                    <div class="sts-pay-inputs">
+                        <div class="sts-pay-field">
+                            @Html.Label("Year", htmlAttributes: new { @class = "control-label" })
+                            <div>
+                                @Html.DropDownListFor(model => model.Yearpayslip, Enumerable.Range(DateTime.Now.Year - 1, 2).Reverse().Select(i => new SelectListItem { Text = i.ToString(), Value = i.ToString() }),
+                               "-Select-", htmlAttributes: new { @class = "form-control" })
+                            </div>
+                        </div>
+
+                        <div class="sts-pay-field">
+                            @Html.Label("Month", htmlAttributes: new { @class = "control-label" })
+                            <div>
+                                @Html.DropDownListFor(m => m.Monthpayslip, new List<SelectListItem>
+                                {
+                                    new SelectListItem{Text="January", Value="1"},
+                                    new SelectListItem{Text="February", Value="2"},
+                                    new SelectListItem{Text="March", Value="3"},
+                                    new SelectListItem{Text="April", Value="4"},
+                                    new SelectListItem{Text="May", Value="5"},
+                                    new SelectListItem{Text="June", Value="6"},
+                                    new SelectListItem{Text="July", Value="7"},
+                                    new SelectListItem{Text="August", Value="8"},
+                                    new SelectListItem{Text="September", Value="9"},
+                                    new SelectListItem{Text="October", Value="10"},
+                                    new SelectListItem{Text="November", Value="11"},
+                                    new SelectListItem{Text="December", Value="12"}
+                                }, "-Select-", htmlAttributes: new { @class = "form-control" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="button" class="sts-pay-btn" onclick="GeneratePayslipEmp()">
+                            <i class="fa fa-download"></i> View &amp; Download Payslip
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="sts-pay-highlights sts-no-print">
+            <div class="sts-pay-hl is-blue">
+                <div>
+                    <div class="sts-pay-hl-title">Salary Breakdown</div>
+                    <div class="sts-pay-hl-sub">Earnings, deductions &amp; net pay</div>
+                </div>
+                <div class="sts-pay-hl-ico"><i class="fa fa-money"></i></div>
+            </div>
+            <div class="sts-pay-hl is-emerald">
+                <div>
+                    <div class="sts-pay-hl-title">Official PDF Copy</div>
+                    <div class="sts-pay-hl-sub">One-click payslip download</div>
+                </div>
+                <div class="sts-pay-hl-ico"><i class="fa fa-file-pdf-o"></i></div>
+            </div>
+            <div class="sts-pay-hl is-violet">
+                <div>
+                    <div class="sts-pay-hl-title">Print-Ready Format</div>
+                    <div class="sts-pay-hl-sub">Clean A4 statement layout</div>
+                </div>
+                <div class="sts-pay-hl-ico"><i class="fa fa-print"></i></div>
+            </div>
+        </div>
+
+        <div id="stsPayslipPreview">
+            <div class="sts-pay-empty">
+                <div class="sts-pay-empty-ico"><i class="fa fa-file-text-o"></i></div>
+                Select a <strong>Year</strong> and <strong>Month</strong> above, then click <strong>View &amp; Download Payslip</strong> to display your salary statement.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function GeneratePayslipEmp() {
+        var year = document.getElementById("Yearpayslip").value;
+        var month = document.getElementById("Monthpayslip").value;
+        if (!year || year === "-Select-" || !month || month === "-Select-") {
+            if (typeof alertDialog === 'function') {
+                alertDialog("Please select both Year and Month.");
+            } else {
+                alert("Please select both Year and Month.");
+            }
+            return;
+        }
+        var yearMonth = year + "*" + month;
+        if (typeof showLoading === 'function') showLoading();
+
+        $.post('@Url.Action("GeneratePayslipEmp", "Supplier")', { yearMonth: yearMonth, @Html.AntiForgeryTokenForAjaxPost() })
+            .done(function (datanew) {
+                if (datanew && datanew.value == "OK" && datanew.payrollid) {
+                    $.get('@Url.Action("Payslip", "Supplier")/' + datanew.payrollid)
+                        .done(function (html) {
+                            $('#stsPayslipPreview').html(html);
+                        })
+                        .fail(function (xhr) {
+                            $('#stsPayslipPreview').html('<div class="sts-pay-empty"><i class="fa fa-exclamation-triangle" style="color:#DC5252;"></i>Unable to load payslip details (HTTP ' + xhr.status + ').</div>');
+                        })
+                        .always(function () {
+                            if (typeof hideLoading === 'function') hideLoading();
+                        });
+                } else {
+                    if (typeof hideLoading === 'function') hideLoading();
+                    $('#stsPayslipPreview').html('<div class="sts-pay-empty"><i class="fa fa-info-circle"></i>No processed payslip was found for the selected payroll period.</div>');
+                }
+            })
+            .fail(function (xhr) {
+                if (typeof hideLoading === 'function') hideLoading();
+                $('#stsPayslipPreview').html('<div class="sts-pay-empty"><i class="fa fa-exclamation-triangle" style="color:#DC5252;"></i>Failed to retrieve payslip (HTTP ' + xhr.status + ').</div>');
+            });
+    }
+</script>

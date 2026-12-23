@@ -1,0 +1,152 @@
+@model Eng360Web.Models.ViewModel.ClientViewModel
+
+@{
+    Layout = null;
+}
+
+<style>
+    .sts-mod-modal { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; background: #ffffff; border-radius: 16px; overflow: hidden; }
+    .sts-mod-modal-header { background: linear-gradient(135deg, #00307B 0%, #00307B 100%); color: #ffffff; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sts-mod-modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-mod-modal-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #ffffff; flex-shrink: 0; }
+    .sts-mod-modal-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #ffffff; }
+    .sts-mod-modal-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-mod-modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1); color: #ffffff; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sts-mod-modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+    .sts-mod-modal-body { padding: 20px 24px; background: #f8fafc; }
+    .sts-mod-section { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03); }
+    .sts-mod-section:last-child { margin-bottom: 0; }
+    .sts-mod-section.accent-teal { border-top: 3px solid #0d9488; }
+    .sts-mod-section.accent-indigo { border-top: 3px solid #4f46e5; }
+    .sts-mod-section-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #00307B; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
+    .sts-mod-section-badge { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-teal .sts-mod-section-badge { background: #f0fdfa; color: #0d9488; }
+    .accent-indigo .sts-mod-section-badge { background: #eef2ff; color: #4f46e5; }
+    .sts-mod-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-mod-label { font-size: 12.5px; font-weight: 600; color: #334155; margin: 0; }
+    .sts-mod-label.required::after { content: " *"; color: #e11d48; font-weight: 700; }
+    .sts-mod-input { width: 100%; height: 38px; padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; color: #1e293b; background: #ffffff; outline: none; }
+    .sts-mod-input:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-mod-val { font-size: 12px; color: #e11d48; font-weight: 500; }
+    .sts-mod-modal-footer { padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .sts-mod-btn { height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+    .sts-mod-btn-cancel { background: #ffffff; border-color: #cbd5e1; color: #475569; }
+    .sts-mod-btn-cancel:hover { background: #f1f5f9; color: #1e293b; }
+    .sts-mod-btn-primary { background: linear-gradient(135deg, #00307B 0%, #00245F 100%); color: #ffffff; box-shadow: 0 4px 10px rgba(0, 48, 123, 0.25); }
+    .sts-mod-btn-primary:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); }
+    @@media (max-width: 768px) { .sts-mod-grid-2, .sts-mod-grid-3 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon"><i class="fa fa-building-o"></i></div>
+            <div>
+                <h4 class="sts-mod-modal-title">Add New Client</h4>
+                <p class="sts-mod-modal-sub">Register a new client organization and contact details</p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    @using (Html.BeginForm(null, null, FormMethod.Post, new { id = "clientForm" }))
+    {
+        @Html.AntiForgeryToken()
+        <div class="sts-mod-modal-body">
+            @Html.ValidationSummary(true, "", new { @class = "sts-mod-val" })
+
+            <div class="sts-mod-section accent-teal">
+                <div class="sts-mod-section-title">
+                    <span class="sts-mod-section-badge">A</span>
+                    <span>Company &amp; Contact Information</span>
+                </div>
+                <div class="sts-mod-grid-2">
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.Company_Name, new { @class = "sts-mod-label required" })
+                        @Html.EditorFor(model => model.Company_Name, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "Enter company name" } })
+                        @Html.ValidationMessageFor(model => model.Company_Name, "", new { @class = "sts-mod-val" })
+                    </div>
+
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.Reference, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.Reference, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "Optional reference" } })
+                        @Html.ValidationMessageFor(model => model.Reference, "", new { @class = "sts-mod-val" })
+                    </div>
+
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.eng_address_master.Email, new { @class = "sts-mod-label required" })
+                        @Html.EditorFor(model => model.eng_address_master.Email, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "client@company.com" } })
+                        @Html.ValidationMessageFor(model => model.eng_address_master.Email, "", new { @class = "sts-mod-val" })
+                    </div>
+
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.eng_address_master.Mobile, new { @class = "sts-mod-label required" })
+                        @Html.EditorFor(model => model.eng_address_master.Mobile, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "Enter mobile number" } })
+                        @Html.ValidationMessageFor(model => model.eng_address_master.Mobile, "", new { @class = "sts-mod-val" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="sts-mod-section accent-indigo">
+                <div class="sts-mod-section-title">
+                    <span class="sts-mod-section-badge">B</span>
+                    <span>Address &amp; Location</span>
+                </div>
+                <div class="sts-mod-grid-2" style="margin-bottom: 14px;">
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.eng_address_master.Address1, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.eng_address_master.Address1, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "Street / Building" } })
+                        @Html.ValidationMessageFor(model => model.eng_address_master.Address1, "", new { @class = "sts-mod-val" })
+                    </div>
+
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.eng_address_master.Address2, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.eng_address_master.Address2, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "Suite / Area" } })
+                        @Html.ValidationMessageFor(model => model.eng_address_master.Address2, "", new { @class = "sts-mod-val" })
+                    </div>
+                </div>
+
+                <div class="sts-mod-grid-3">
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.eng_address_master.City, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.eng_address_master.City, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "City" } })
+                        @Html.ValidationMessageFor(model => model.eng_address_master.City, "", new { @class = "sts-mod-val" })
+                    </div>
+
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.Country, new { @class = "sts-mod-label" })
+                        @Html.DropDownListFor(m => m.Country, new List<SelectListItem>
+                        {
+                            new SelectListItem { Text = "INDIA", Value = "INDIA" },
+                            new SelectListItem { Text = "SINGAPORE", Value = "SINGAPORE" },
+                            new SelectListItem { Text = "UNITED KINGDOM", Value = "UNITED KINGDOM" },
+                            new SelectListItem { Text = "UNITED ARAB EMIRATES", Value = "UNITED ARAB EMIRATES" }
+                        }, "-Select-", htmlAttributes: new { @class = "sts-mod-input" })
+                        @Html.ValidationMessageFor(model => model.Country, "", new { @class = "sts-mod-val" })
+                    </div>
+
+                    <div class="sts-mod-form-group">
+                        @Html.LabelFor(model => model.eng_address_master.Postal_Code, new { @class = "sts-mod-label" })
+                        @Html.EditorFor(model => model.eng_address_master.Postal_Code, new { htmlAttributes = new { @class = "sts-mod-input", placeholder = "Postal Code" } })
+                        @Html.ValidationMessageFor(model => model.eng_address_master.Postal_Code, "", new { @class = "sts-mod-val" })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-modal-footer">
+            <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">Close</button>
+            <button type="button" id="create-client-dialog-save" class="sts-mod-btn sts-mod-btn-primary">
+                <i class="fa fa-check"></i> Create
+            </button>
+        </div>
+    }
+</div>
+
+<script>
+    $("form").removeData("validator");
+    $("form").removeData("unobtrusiveValidation");
+    $.validator.unobtrusive.parse("form");
+</script>

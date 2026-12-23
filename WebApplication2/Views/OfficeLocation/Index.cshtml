@@ -1,0 +1,725 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.OfficeLocationViewModel>
+@{
+    Layout = null;
+    var locList = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.OfficeLocationViewModel>();
+    var totalCount = locList.Count;
+    var officeCount = locList.Count(l => string.Equals(l.LocationType, "Office", StringComparison.OrdinalIgnoreCase));
+    var clientCount = locList.Count(l => string.Equals(l.LocationType, "Client", StringComparison.OrdinalIgnoreCase));
+    var activeCount = locList.Count(l => l.IsActive == 1);
+
+    var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var serializedLocs = serializer.Serialize(locList.Select(l => new
+    {
+        locationId = l.LocationID,
+        locationType = l.LocationType ?? "Office",
+        locationName = l.LocationName ?? "",
+        officeCode = l.OfficeCode ?? "",
+        clientName = l.ClientName ?? "",
+        city = l.City ?? "",
+        state = l.State ?? "",
+        country = l.Country ?? "",
+        formattedAddress = l.FormattedAddress ?? "",
+        latitude = l.Latitude,
+        longitude = l.Longitude,
+        allowedRadius = l.AllowedRadius,
+        attendanceEnabled = l.AttendanceEnabled,
+        isActive = l.IsActive
+    }));
+}
+
+<link href="~/Content/leaflet/leaflet.css" rel="stylesheet" />
+
+<style>
+    .sts-loc-wrap {
+        --sts-navy-deep: #00307B;
+        --sts-blue: #00307B;
+        --sts-teal: #0d9488;
+        --sts-emerald: #059669;
+        --sts-indigo: #4f46e5;
+        --sts-surface: #ffffff;
+        --sts-bg: #ffffff;
+        --sts-text: #1e293b;
+        --sts-muted: #64748b;
+        --sts-border: #e2e8f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--sts-text);
+        padding: 20px 24px 32px;
+        background: var(--sts-bg);
+        min-height: calc(100vh - 64px);
+    }
+
+    .sts-loc-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
+    .sts-loc-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sts-loc-title { margin: 0; font-size: 24px; font-weight: 700; color: var(--sts-navy-deep); letter-spacing: -0.02em; line-height: 1.2; }
+
+    .sts-loc-roster-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        background: #EDF3FC;
+        border: 1px solid #C7D8F4;
+        color: #00245F;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .sts-loc-roster-dot { width: 7px; height: 7px; border-radius: 50%; background: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.18); }
+    .sts-loc-subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--sts-muted); }
+    .sts-loc-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sts-loc-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+
+    .sts-loc-btn-outline { background: #ffffff; border-color: var(--sts-border); color: var(--sts-text); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .sts-loc-btn-outline:hover { background: #f1f5f9; border-color: #cbd5e1; color: var(--sts-navy-deep); }
+    .sts-loc-btn-primary { background: linear-gradient(135deg, #00307B 0%, #00245F 100%); color: #ffffff; box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25); }
+    .sts-loc-btn-primary:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); transform: translateY(-1px); color: #ffffff; }
+
+    .sts-loc-export-wrap { position: relative; display: inline-block; }
+    .sts-loc-export-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 170px; background: #ffffff; border: 1px solid var(--sts-border); border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); padding: 6px; z-index: 90; display: none; }
+    .sts-loc-export-menu.open { display: block; }
+    .sts-loc-export-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 12px; border: none; background: transparent; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--sts-text); text-align: left; cursor: pointer; }
+    .sts-loc-export-item:hover { background: #f1f5f9; color: var(--sts-blue); }
+
+    /* 4 KPI Cards */
+    .sts-loc-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+
+    .sts-loc-kpi-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        border-radius: 14px;
+        border: 1px solid var(--sts-border);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sts-loc-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
+    .sts-loc-kpi-card.kpi-blue { background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid #00307B; }
+    .sts-loc-kpi-card.kpi-teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .sts-loc-kpi-card.kpi-indigo { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; border-top: 3px solid #4f46e5; }
+    .sts-loc-kpi-card.kpi-emerald { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0; border-top: 3px solid #059669; }
+
+    .sts-loc-kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+    .kpi-blue .sts-loc-kpi-label { color: #00307B; }
+    .kpi-teal .sts-loc-kpi-label { color: #115e59; }
+    .kpi-indigo .sts-loc-kpi-label { color: #3730a3; }
+    .kpi-emerald .sts-loc-kpi-label { color: #065f46; }
+
+    .sts-loc-kpi-value { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .kpi-blue .sts-loc-kpi-value { color: #00307B; }
+    .kpi-teal .sts-loc-kpi-value { color: #0d9488; }
+    .kpi-indigo .sts-loc-kpi-value { color: #4f46e5; }
+    .kpi-emerald .sts-loc-kpi-value { color: #059669; }
+
+    .sts-loc-kpi-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.88); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .kpi-blue .sts-loc-kpi-icon { color: #00307B; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.14); }
+    .kpi-teal .sts-loc-kpi-icon { color: #0d9488; box-shadow: 0 2px 6px rgba(13, 148, 136, 0.14); }
+    .kpi-indigo .sts-loc-kpi-icon { color: #4f46e5; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.14); }
+    .kpi-emerald .sts-loc-kpi-icon { color: #059669; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14); }
+
+    /* Toolbar */
+    .sts-loc-toolbar {
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-loc-toolbar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .sts-loc-toolbar-left { display: flex; align-items: center; gap: 10px; flex: 1 1 560px; flex-wrap: wrap; }
+    .sts-loc-search-box { position: relative; flex: 1 1 220px; max-width: 320px; }
+    .sts-loc-search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 14px; pointer-events: none; }
+    .sts-loc-search-input { width: 100%; height: 38px; padding: 0 32px 0 36px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; color: var(--sts-text); background: #f8fafc; outline: none; }
+    .sts-loc-search-input:focus { background: #ffffff; border-color: var(--sts-blue); box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-loc-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border: none; background: #e2e8f0; color: #475569; border-radius: 50%; font-size: 12px; display: none; align-items: center; justify-content: center; cursor: pointer; }
+    .sts-loc-search-clear.visible { display: inline-flex; }
+    .sts-loc-filter-select { height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: #ffffff; color: var(--sts-text); font-size: 13px; font-weight: 500; min-width: 140px; }
+    .sts-loc-reset-btn { height: 38px; padding: 0 13px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 9px; font-size: 13px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .sts-loc-reset-btn:hover { background: #f1f5f9; color: var(--sts-navy-deep); }
+
+    .sts-loc-view-switcher { display: inline-flex; align-items: center; background: #f1f5f9; padding: 3px; border-radius: 10px; border: 1px solid var(--sts-border); }
+    .sts-loc-view-btn { height: 32px; padding: 0 12px; border: none; background: transparent; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--sts-muted); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .sts-loc-view-btn.active { background: var(--sts-navy-deep); color: #ffffff; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); }
+
+    .sts-loc-alpha-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+    .sts-loc-alpha-btn { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: #64748b; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .sts-loc-alpha-btn:hover { background: #f1f5f9; color: var(--sts-navy-deep); }
+    .sts-loc-alpha-btn.active { background: var(--sts-navy-deep); color: #ffffff; }
+
+    /* Table */
+    .sts-loc-table-card { background: #ffffff; border: 1px solid var(--sts-border); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .sts-loc-table-scroll { overflow-x: auto; }
+    .sts-loc-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .sts-loc-table thead th { background: var(--sts-navy-deep); color: #ffffff; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 13px 16px; white-space: nowrap; cursor: pointer; user-select: none; }
+    .sts-loc-table tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.14s ease; }
+    .sts-loc-table tbody tr:hover { background: #f8fafc; }
+    .sts-loc-table tbody td { padding: 12px 16px; font-size: 13.5px; color: var(--sts-text); vertical-align: middle; }
+
+    .sts-loc-name-cell { display: flex; align-items: center; gap: 11px; }
+    .sts-loc-avatar { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; color: #ffffff; flex-shrink: 0; }
+    .sts-loc-name-text { font-weight: 600; color: var(--sts-navy-deep); }
+    .sts-loc-sub-text { font-size: 12px; color: var(--sts-muted); }
+
+    .sts-loc-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .sts-loc-badge.type-office { background: #EDF3FC; color: #00307B; border: 1px solid #C7D8F4; }
+    .sts-loc-badge.type-client { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+    .sts-loc-badge.att-on { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
+    .sts-loc-badge.att-off { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+    .sts-loc-badge.st-active { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .sts-loc-badge.st-inactive { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; }
+
+    .sts-loc-code-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 7px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; font-weight: 600; }
+
+    .sts-loc-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .sts-loc-icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; transition: all 0.15s ease; }
+    .sts-loc-icon-btn.view-btn { color: #00307B; }
+    .sts-loc-icon-btn.view-btn:hover { background: #EDF3FC; border-color: #93c5fd; }
+    .sts-loc-icon-btn.edit-btn { color: #0d9488; }
+    .sts-loc-icon-btn.edit-btn:hover { background: #f0fdfa; border-color: #5eead4; }
+    .sts-loc-icon-btn.toggle-btn { color: #d97706; }
+    .sts-loc-icon-btn.toggle-btn:hover { background: #fffbeb; border-color: #fcd34d; }
+    .sts-loc-icon-btn.del-btn { color: #e11d48; }
+    .sts-loc-icon-btn.del-btn:hover { background: #fff1f2; border-color: #fda4af; }
+
+    /* Grid View */
+    .sts-loc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .sts-loc-card { background: #ffffff; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; transition: transform 0.18s ease, box-shadow 0.18s ease; border: 1.5px solid #cbd5e1; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .sts-loc-card:hover { transform: translateY(-3px); }
+    .sts-loc-card.accent-0 { border-color: #93c5fd; box-shadow: 0 4px 16px rgba(0, 48, 123, 0.10); }
+    .sts-loc-card.accent-1 { border-color: #5eead4; box-shadow: 0 4px 16px rgba(13, 148, 136, 0.10); }
+    .sts-loc-card.accent-2 { border-color: #a5b4fc; box-shadow: 0 4px 16px rgba(79, 70, 229, 0.10); }
+    .sts-loc-card.accent-3 { border-color: #6ee7b7; box-shadow: 0 4px 16px rgba(5, 150, 105, 0.10); }
+    .sts-loc-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sts-loc-card-title { font-size: 16px; font-weight: 700; color: var(--sts-navy-deep); margin: 0; }
+    .sts-loc-card-meta { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+    .sts-loc-card-meta-row { display: flex; justify-content: space-between; gap: 10px; }
+    .sts-loc-card-meta-label { color: var(--sts-muted); font-weight: 500; }
+    .sts-loc-card-meta-val { color: var(--sts-text); font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sts-loc-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+    .sts-loc-card-view-btn { flex: 1; height: 34px; border-radius: 8px; border: none; background: var(--sts-navy-deep); color: #ffffff; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+    .sts-loc-card-view-btn:hover { background: #00245F; }
+
+    /* Pagination */
+    .sts-loc-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 18px; padding: 12px 16px; background: #ffffff; border: 1px solid var(--sts-border); border-radius: 12px; }
+    .sts-loc-page-info { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sts-muted); }
+    .sts-loc-page-select { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--sts-text); font-size: 12.5px; font-weight: 600; }
+    .sts-loc-page-btns { display: flex; align-items: center; gap: 5px; }
+    .sts-loc-page-btn { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--sts-border); background: #ffffff; color: var(--sts-text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .sts-loc-page-btn.active { background: var(--sts-navy-deep); border-color: var(--sts-navy-deep); color: #ffffff; }
+    .sts-loc-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .sts-loc-empty { text-align: center; padding: 48px 20px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 14px; color: var(--sts-muted); }
+
+    @@media (max-width: 1100px) { .sts-loc-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 992px) { .sts-loc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 640px) { .sts-loc-wrap { padding: 14px; } .sts-loc-kpi-grid, .sts-loc-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-loc-wrap" id="stsOfficeLocationDirectory">
+    <div class="sts-loc-header">
+        <div>
+            <div class="sts-loc-title-row">
+                <h1 class="sts-loc-title">Office Locations</h1>
+                <span class="sts-loc-roster-pill">
+                    <span class="sts-loc-roster-dot"></span>
+                    Live Roster (<span id="stsLocRosterCount">@totalCount</span>)
+                </span>
+            </div>
+            <p class="sts-loc-subtitle">Manage office branches, client sites, GPS coordinates, and attendance geofencing.</p>
+        </div>
+
+        <div class="sts-loc-header-actions">
+            <div class="sts-loc-export-wrap" id="stsLocExportWrap">
+                <button type="button" class="sts-loc-btn sts-loc-btn-outline" id="stsLocExportBtn">
+                    <i class="fa fa-download"></i>
+                    <span>Export</span>
+                    <i class="fa fa-caret-down"></i>
+                </button>
+                <div class="sts-loc-export-menu" id="stsLocExportMenu">
+                    <button type="button" class="sts-loc-export-item" data-export="copy"><i class="fa fa-files-o"></i> Copy</button>
+                    <button type="button" class="sts-loc-export-item" data-export="excel"><i class="fa fa-file-excel-o"></i> Excel</button>
+                    <button type="button" class="sts-loc-export-item" data-export="csv"><i class="fa fa-file-text-o"></i> CSV</button>
+                    <button type="button" class="sts-loc-export-item" data-export="pdf"><i class="fa fa-file-pdf-o"></i> PDF</button>
+                </div>
+            </div>
+
+            <button type="button" class="sts-loc-btn sts-loc-btn-primary" onclick="CreateLocation()">
+                <i class="fa fa-plus"></i>
+                <span>Add Location</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 Summary Cards -->
+    <div class="sts-loc-kpi-grid">
+        <div class="sts-loc-kpi-card kpi-blue">
+            <div>
+                <div class="sts-loc-kpi-label">Total Locations</div>
+                <div class="sts-loc-kpi-value">@totalCount</div>
+            </div>
+            <div class="sts-loc-kpi-icon"><i class="fa fa-map-marker"></i></div>
+        </div>
+
+        <div class="sts-loc-kpi-card kpi-teal">
+            <div>
+                <div class="sts-loc-kpi-label">Office Branches</div>
+                <div class="sts-loc-kpi-value">@officeCount</div>
+            </div>
+            <div class="sts-loc-kpi-icon"><i class="fa fa-building-o"></i></div>
+        </div>
+
+        <div class="sts-loc-kpi-card kpi-indigo">
+            <div>
+                <div class="sts-loc-kpi-label">Client Sites</div>
+                <div class="sts-loc-kpi-value">@clientCount</div>
+            </div>
+            <div class="sts-loc-kpi-icon"><i class="fa fa-briefcase"></i></div>
+        </div>
+
+        <div class="sts-loc-kpi-card kpi-emerald">
+            <div>
+                <div class="sts-loc-kpi-label">Active Locations</div>
+                <div class="sts-loc-kpi-value">@activeCount</div>
+            </div>
+            <div class="sts-loc-kpi-icon"><i class="fa fa-check-circle-o"></i></div>
+        </div>
+    </div>
+
+    <!-- Filter Toolbar -->
+    <div class="sts-loc-toolbar">
+        <div class="sts-loc-toolbar-top">
+            <div class="sts-loc-toolbar-left">
+                <div class="sts-loc-search-box">
+                    <i class="fa fa-search sts-loc-search-icon"></i>
+                    <input type="text" id="stsLocSearchInput" class="sts-loc-search-input" placeholder="Search name, code, client, or city..." autocomplete="off" />
+                    <button type="button" id="stsLocSearchClear" class="sts-loc-search-clear" title="Clear">&times;</button>
+                </div>
+
+                <select id="stsLocTypeFilter" class="sts-loc-filter-select">
+                    <option value="">All Types</option>
+                    <option value="Office">Office</option>
+                    <option value="Client">Client</option>
+                </select>
+
+                <select id="stsLocStatusFilter" class="sts-loc-filter-select">
+                    <option value="">All Status</option>
+                    <option value="1">Active</option>
+                    <option value="0">Inactive</option>
+                </select>
+
+                <button type="button" id="stsLocResetBtn" class="sts-loc-reset-btn">
+                    <i class="fa fa-refresh"></i>
+                    <span>Reset Filters</span>
+                </button>
+            </div>
+
+            <div class="sts-loc-view-switcher" role="group" aria-label="View Switcher">
+                <button type="button" class="sts-loc-view-btn active" data-view="table"><i class="fa fa-table"></i> Table</button>
+                <button type="button" class="sts-loc-view-btn" data-view="grid"><i class="fa fa-th-large"></i> Grid</button>
+            </div>
+        </div>
+
+        <div class="sts-loc-alpha-row" id="stsLocAlphaRow">
+            <button type="button" class="sts-loc-alpha-btn active" data-letter="">All</button>
+            @foreach (var ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+            {
+                <button type="button" class="sts-loc-alpha-btn" data-letter="@ch">@ch</button>
+            }
+        </div>
+    </div>
+
+    <div id="stsLocContentHost"></div>
+
+    <div class="sts-loc-pagination" id="stsLocPagination">
+        <div class="sts-loc-page-info">
+            <span id="stsLocPageSummary">Showing 0 to 0 of 0 entries</span>
+            <select id="stsLocPageSize" class="sts-loc-page-select" aria-label="Rows per page">
+                <option value="9">9 / page</option>
+                <option value="10" selected>10 / page</option>
+                <option value="25">25 / page</option>
+                <option value="50">50 / page</option>
+                <option value="100">100 / page</option>
+            </select>
+        </div>
+        <div class="sts-loc-page-btns" id="stsLocPageBtns"></div>
+    </div>
+
+    <!-- Hidden Export Table -->
+    <div style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden;">
+        <table id="officeLocExportTable">
+            <thead>
+                <tr>
+                    <th>Location Name</th>
+                    <th>Type</th>
+                    <th>Code / Client</th>
+                    <th>City</th>
+                    <th>Attendance</th>
+                    <th>Radius (m)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Container for Create/Edit/Details -->
+<div id="officeLocationModal" class="modal fade" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-lg" style="width: 78%; max-width: 980px;">
+        <div class="modal-content" id="officeLocationModalContent" style="border-radius: 16px; overflow: hidden; border: none;"></div>
+    </div>
+</div>
+
+<script src="~/Scripts/leaflet/leaflet.js"></script>
+
+<script>
+    window.CreateLocation = function () {
+        showLoading();
+        $.get("/OfficeLocation/Create", function (data) {
+            $('#officeLocationModalContent').html(data);
+            $('#officeLocationModal').modal('show');
+            hideLoading();
+        }).fail(function () {
+            hideLoading();
+            alertDialog("Failed to load location creation form.");
+        });
+    };
+
+    window.EditLocation = function (id) {
+        showLoading();
+        $.get("/OfficeLocation/Edit/" + id, function (data) {
+            $('#officeLocationModalContent').html(data);
+            $('#officeLocationModal').modal('show');
+            hideLoading();
+        }).fail(function () {
+            hideLoading();
+            alertDialog("Failed to load location editing form.");
+        });
+    };
+
+    window.ViewLocation = function (id) {
+        showLoading();
+        $.get("/OfficeLocation/Details/" + id, function (data) {
+            $('#officeLocationModalContent').html(data);
+            $('#officeLocationModal').modal('show');
+            hideLoading();
+        }).fail(function () {
+            hideLoading();
+            alertDialog("Failed to load location details.");
+        });
+    };
+
+    window.ToggleLocationStatus = function (id, currentActive) {
+        var nextStatus = currentActive === 1 ? 0 : 1;
+        var label = nextStatus === 1 ? "activate" : "deactivate";
+        confirmDialogYesorNo("Are you sure you want to " + label + " this location?", function () {
+            showLoading();
+            $.post("/OfficeLocation/ToggleStatus", { id: id, status: nextStatus }, function (data) {
+                hideLoading();
+                if (data && data.value === "OK") {
+                    $('.OfficeLocation').first().click();
+                } else {
+                    alertDialog((data && data.value) || "Failed to update status.");
+                }
+            }).fail(function () {
+                hideLoading();
+                alertDialog("Error updating location status.");
+            });
+        }, null, id);
+    };
+
+    window.DeleteLocation = function (id) {
+        confirmDialogYesorNo("Are you sure you want to delete this Office/Client Location?", window.DeleteLocationConfirmed, null, id);
+    };
+
+    window.DeleteLocationConfirmed = function (id) {
+        showLoading();
+        $.post("/OfficeLocation/Delete", { id: id }, function (data) {
+            hideLoading();
+            if (data && data.value === "OK") {
+                alertDialog("Location deleted successfully!");
+                $('.OfficeLocation').first().click();
+            } else {
+                alertDialog((data && data.value) || "Delete location failed");
+            }
+        }).fail(function () {
+            hideLoading();
+            alertDialog("An error occurred while deleting the location.");
+        });
+    };
+
+    (function () {
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('Setup', 'Office Locations');
+        }
+
+        var allLocs = @Html.Raw(serializedLocs);
+        var filteredLocs = allLocs.slice();
+        var currentView = 'table';
+        var currentPage = 1;
+        var pageSize = 10;
+        var sortField = '';
+        var sortAsc = true;
+        var activeLetter = '';
+        var exportDt = null;
+
+        var avatarColors = [
+            'linear-gradient(135deg, #00307B, #00245F)',
+            'linear-gradient(135deg, #0d9488, #0f766e)',
+            'linear-gradient(135deg, #4f46e5, #4338ca)',
+            'linear-gradient(135deg, #059669, #047857)'
+        ];
+
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return '';
+            return String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function getInitials(name) {
+            if (!name) return 'OL';
+            var parts = String(name).trim().split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return String(name).trim().substring(0, 2).toUpperCase();
+        }
+
+        function applyFilters() {
+            var q = ($('#stsLocSearchInput').val() || '').trim().toLowerCase();
+            var t = ($('#stsLocTypeFilter').val() || '').trim().toLowerCase();
+            var st = $('#stsLocStatusFilter').val();
+            $('#stsLocSearchClear').toggleClass('visible', q.length > 0);
+
+            filteredLocs = allLocs.filter(function (item) {
+                if (t && (!item.locationType || item.locationType.toLowerCase() !== t)) return false;
+                if (st !== '' && String(item.isActive) !== st) return false;
+                if (activeLetter && (!item.locationName || item.locationName.charAt(0).toUpperCase() !== activeLetter)) return false;
+                if (!q) return true;
+                return (item.locationName && item.locationName.toLowerCase().indexOf(q) !== -1) ||
+                       (item.officeCode && item.officeCode.toLowerCase().indexOf(q) !== -1) ||
+                       (item.clientName && item.clientName.toLowerCase().indexOf(q) !== -1) ||
+                       (item.city && item.city.toLowerCase().indexOf(q) !== -1) ||
+                       (item.formattedAddress && item.formattedAddress.toLowerCase().indexOf(q) !== -1);
+            });
+
+            if (sortField) {
+                filteredLocs.sort(function (a, b) {
+                    var va = (a[sortField] || '').toString().toLowerCase();
+                    var vb = (b[sortField] || '').toString().toLowerCase();
+                    if (va < vb) return sortAsc ? -1 : 1;
+                    if (va > vb) return sortAsc ? 1 : -1;
+                    return 0;
+                });
+            }
+
+            $('#stsLocRosterCount').text(filteredLocs.length);
+            currentPage = 1;
+            renderCurrentView();
+            syncExportTable();
+        }
+
+        function getPagedItems() {
+            var start = (currentPage - 1) * pageSize;
+            return filteredLocs.slice(start, start + pageSize);
+        }
+
+        function renderActions(item) {
+            var toggleIcon = item.isActive === 1 ? 'fa-ban' : 'fa-check';
+            var toggleTitle = item.isActive === 1 ? 'Deactivate Location' : 'Activate Location';
+            return '<div class="sts-loc-actions">' +
+                '<button type="button" class="sts-loc-icon-btn view-btn" title="View Details" onclick="ViewLocation(' + item.locationId + ')"><i class="fa fa-eye"></i></button>' +
+                '<button type="button" class="sts-loc-icon-btn edit-btn" title="Edit Location" onclick="EditLocation(' + item.locationId + ')"><i class="fa fa-pencil"></i></button>' +
+                '<button type="button" class="sts-loc-icon-btn toggle-btn" title="' + toggleTitle + '" onclick="ToggleLocationStatus(' + item.locationId + ', ' + item.isActive + ')"><i class="fa ' + toggleIcon + '"></i></button>' +
+                '<button type="button" class="sts-loc-icon-btn del-btn" title="Delete Location" onclick="DeleteLocation(' + item.locationId + ')"><i class="fa fa-trash-o"></i></button>' +
+                '</div>';
+        }
+
+        function sortIcon(field) {
+            if (sortField !== field) return ' <i class="fa fa-sort" style="opacity:0.45;"></i>';
+            return sortAsc ? ' <i class="fa fa-sort-asc"></i>' : ' <i class="fa fa-sort-desc"></i>';
+        }
+
+        function renderTable(items) {
+            var html = '<div class="sts-loc-table-card"><div class="sts-loc-table-scroll"><table class="sts-loc-table">' +
+                '<thead><tr>' +
+                '<th data-sort="locationName">Location Name' + sortIcon('locationName') + '</th>' +
+                '<th data-sort="locationType">Type' + sortIcon('locationType') + '</th>' +
+                '<th>Code / Client</th>' +
+                '<th data-sort="city">City' + sortIcon('city') + '</th>' +
+                '<th>Attendance</th>' +
+                '<th>Geofence</th>' +
+                '<th>Status</th>' +
+                '<th style="text-align:right; cursor:default;">Actions</th>' +
+                '</tr></thead><tbody>';
+
+            items.forEach(function (item, idx) {
+                var color = avatarColors[(idx + (currentPage - 1) * pageSize) % avatarColors.length];
+                var isOffice = item.locationType && item.locationType.toLowerCase() === 'office';
+                var codeOrClient = isOffice ? (item.officeCode || '-') : (item.clientName || item.officeCode || '-');
+                html += '<tr>' +
+                    '<td><div class="sts-loc-name-cell">' +
+                        '<span class="sts-loc-avatar" style="background:' + color + ';">' + escapeHtml(getInitials(item.locationName)) + '</span>' +
+                        '<div><div class="sts-loc-name-text">' + escapeHtml(item.locationName) + '</div><div class="sts-loc-sub-text">' + escapeHtml(item.formattedAddress || '-') + '</div></div>' +
+                    '</div></td>' +
+                    '<td><span class="sts-loc-badge ' + (isOffice ? 'type-office' : 'type-client') + '">' + escapeHtml(item.locationType) + '</span></td>' +
+                    '<td><span class="sts-loc-code-pill">' + escapeHtml(codeOrClient) + '</span></td>' +
+                    '<td>' + escapeHtml(item.city || '-') + '</td>' +
+                    '<td><span class="sts-loc-badge ' + (item.attendanceEnabled ? 'att-on' : 'att-off') + '">' + (item.attendanceEnabled ? 'Enabled' : 'Disabled') + '</span></td>' +
+                    '<td><span class="sts-loc-code-pill">' + (item.allowedRadius || 100) + 'm</span></td>' +
+                    '<td><span class="sts-loc-badge ' + (item.isActive === 1 ? 'st-active' : 'st-inactive') + '">' + (item.isActive === 1 ? 'Active' : 'Inactive') + '</span></td>' +
+                    '<td style="text-align:right;">' + renderActions(item) + '</td>' +
+                    '</tr>';
+            });
+
+            html += '</tbody></table></div></div>';
+            return html;
+        }
+
+        function renderGrid(items) {
+            var html = '<div class="sts-loc-grid">';
+            items.forEach(function (item, idx) {
+                var globalIdx = idx + (currentPage - 1) * pageSize;
+                var isOffice = item.locationType && item.locationType.toLowerCase() === 'office';
+                html += '<div class="sts-loc-card accent-' + (globalIdx % 4) + '">' +
+                    '<div class="sts-loc-card-top">' +
+                        '<span class="sts-loc-badge ' + (isOffice ? 'type-office' : 'type-client') + '">' + escapeHtml(item.locationType) + '</span>' +
+                        '<span class="sts-loc-badge ' + (item.isActive === 1 ? 'st-active' : 'st-inactive') + '">' + (item.isActive === 1 ? 'Active' : 'Inactive') + '</span>' +
+                    '</div>' +
+                    '<h3 class="sts-loc-card-title">' + escapeHtml(item.locationName) + '</h3>' +
+                    '<div class="sts-loc-card-meta">' +
+                        '<div class="sts-loc-card-meta-row"><span class="sts-loc-card-meta-label">City</span><span class="sts-loc-card-meta-val">' + escapeHtml(item.city || '-') + '</span></div>' +
+                        '<div class="sts-loc-card-meta-row"><span class="sts-loc-card-meta-label">Radius</span><span class="sts-loc-card-meta-val">' + (item.allowedRadius || 100) + ' m</span></div>' +
+                        '<div class="sts-loc-card-meta-row"><span class="sts-loc-card-meta-label">Attendance</span><span class="sts-loc-card-meta-val">' + (item.attendanceEnabled ? 'Enabled' : 'Disabled') + '</span></div>' +
+                    '</div>' +
+                    '<div class="sts-loc-card-footer">' +
+                        '<button type="button" class="sts-loc-card-view-btn" onclick="ViewLocation(' + item.locationId + ')"><i class="fa fa-eye"></i> View Details</button>' +
+                        '<button type="button" class="sts-loc-icon-btn edit-btn" title="Edit" onclick="EditLocation(' + item.locationId + ')"><i class="fa fa-pencil"></i></button>' +
+                        '<button type="button" class="sts-loc-icon-btn del-btn" title="Delete" onclick="DeleteLocation(' + item.locationId + ')"><i class="fa fa-trash-o"></i></button>' +
+                    '</div>' +
+                '</div>';
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function renderPagination() {
+            var total = filteredLocs.length;
+            var totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            var startIdx = total === 0 ? 0 : ((currentPage - 1) * pageSize) + 1;
+            var endIdx = Math.min(total, currentPage * pageSize);
+            $('#stsLocPageSummary').text('Showing ' + startIdx + ' to ' + endIdx + ' of ' + total + ' entries');
+
+            var btnsHtml = '<button type="button" class="sts-loc-page-btn" data-page="' + (currentPage - 1) + '" ' + (currentPage <= 1 ? 'disabled' : '') + '>Prev</button>';
+            for (var p = 1; p <= totalPages; p++) {
+                if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+                    btnsHtml += '<button type="button" class="sts-loc-page-btn ' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
+                } else if (Math.abs(p - currentPage) === 2) {
+                    btnsHtml += '<span style="padding:0 4px; color:#94a3b8;">...</span>';
+                }
+            }
+            btnsHtml += '<button type="button" class="sts-loc-page-btn" data-page="' + (currentPage + 1) + '" ' + (currentPage >= totalPages ? 'disabled' : '') + '>Next</button>';
+            $('#stsLocPageBtns').html(btnsHtml);
+        }
+
+        function renderCurrentView() {
+            var items = getPagedItems();
+            var $host = $('#stsLocContentHost');
+            if (!items.length) {
+                $host.html('<div class="sts-loc-empty"><i class="fa fa-map-marker" style="font-size:28px; margin-bottom:10px; display:block;"></i><strong>No locations found</strong><div style="font-size:13px; margin-top:4px;">Try adjusting your search or filters, or add a new location.</div></div>');
+                renderPagination();
+                return;
+            }
+            if (currentView === 'grid') $host.html(renderGrid(items));
+            else $host.html(renderTable(items));
+            renderPagination();
+        }
+
+        function syncExportTable() {
+            if (!$.fn.DataTable) return;
+            if (exportDt) { exportDt.destroy(); exportDt = null; }
+            var tbodyHtml = '';
+            filteredLocs.forEach(function (item) {
+                var isOffice = item.locationType && item.locationType.toLowerCase() === 'office';
+                var codeOrClient = isOffice ? (item.officeCode || '-') : (item.clientName || item.officeCode || '-');
+                tbodyHtml += '<tr><td>' + escapeHtml(item.locationName) + '</td><td>' + escapeHtml(item.locationType) + '</td><td>' + escapeHtml(codeOrClient) + '</td><td>' + escapeHtml(item.city) + '</td><td>' + (item.attendanceEnabled ? 'Enabled' : 'Disabled') + '</td><td>' + (item.allowedRadius || 100) + '</td><td>' + (item.isActive === 1 ? 'Active' : 'Inactive') + '</td></tr>';
+            });
+            $('#officeLocExportTable tbody').html(tbodyHtml);
+            exportDt = $('#officeLocExportTable').DataTable({ dom: 'Bfrtip', paging: false, searching: false, info: false, buttons: ['copyHtml5', 'excelHtml5', 'csvHtml5', 'pdfHtml5'] });
+        }
+
+        $('#stsLocSearchInput').on('input', applyFilters);
+        $('#stsLocTypeFilter, #stsLocStatusFilter').on('change', applyFilters);
+        $('#stsLocSearchClear').on('click', function () { $('#stsLocSearchInput').val(''); applyFilters(); });
+        $('#stsLocAlphaRow').on('click', '.sts-loc-alpha-btn', function () {
+            activeLetter = $(this).data('letter') || '';
+            $('.sts-loc-alpha-btn').removeClass('active');
+            $(this).addClass('active');
+            applyFilters();
+        });
+        $('#stsLocResetBtn').on('click', function () {
+            $('#stsLocSearchInput').val('');
+            $('#stsLocTypeFilter').val('');
+            $('#stsLocStatusFilter').val('');
+            activeLetter = '';
+            $('.sts-loc-alpha-btn').removeClass('active').first().addClass('active');
+            sortField = '';
+            applyFilters();
+        });
+
+        $('#stsLocContentHost').on('click', 'th[data-sort]', function () {
+            var f = $(this).data('sort');
+            if (!f) return;
+            if (sortField === f) sortAsc = !sortAsc; else { sortField = f; sortAsc = true; }
+            applyFilters();
+        });
+
+        $('.sts-loc-view-btn').on('click', function () {
+            var v = $(this).data('view');
+            if (!v || v === currentView) return;
+            currentView = v;
+            $('.sts-loc-view-btn').removeClass('active');
+            $(this).addClass('active');
+            if (currentView === 'grid' && pageSize === 10) { pageSize = 9; $('#stsLocPageSize').val('9'); }
+            else if (currentView !== 'grid' && pageSize === 9) { pageSize = 10; $('#stsLocPageSize').val('10'); }
+            currentPage = 1;
+            renderCurrentView();
+        });
+
+        $('#stsLocPageSize').on('change', function () { pageSize = parseInt($(this).val(), 10) || 10; currentPage = 1; renderCurrentView(); });
+        $('#stsLocPageBtns').on('click', '.sts-loc-page-btn', function () {
+            var p = parseInt($(this).data('page'), 10);
+            if (!isNaN(p) && p >= 1) { currentPage = p; renderCurrentView(); }
+        });
+
+        $('#stsLocExportBtn').on('click', function (e) { e.stopPropagation(); $('#stsLocExportMenu').toggleClass('open'); });
+        $(document).off('click.stsLocExport').on('click.stsLocExport', function () { $('#stsLocExportMenu').removeClass('open'); });
+        $('#stsLocExportMenu').on('click', '.sts-loc-export-item', function () {
+            var type = $(this).data('export');
+            $('#stsLocExportMenu').removeClass('open');
+            if (!exportDt) return;
+            var idxMap = { copy: 0, excel: 1, csv: 2, pdf: 3 };
+            if (idxMap[type] !== undefined) exportDt.button(idxMap[type]).trigger();
+        });
+
+        renderCurrentView();
+        syncExportTable();
+    })();
+</script>

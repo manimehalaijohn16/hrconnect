@@ -1,0 +1,97 @@
+@{
+    Layout = null;
+}
+
+<style>
+    .sts-prev-header {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 14px; margin-bottom: 18px;
+    }
+    .sts-prev-title-box { display: flex; align-items: center; gap: 12px; }
+    .sts-prev-ico {
+        width: 42px; height: 42px; border-radius: 10px;
+        background: #EDF3FC; color: #00307B; border: 1px solid #C7D8F4;
+        display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .sts-prev-title { font-size: 21px; font-weight: 700; color: #00307B; margin: 0; }
+    .sts-prev-sub { font-size: 13px; color: #64748B; margin: 3px 0 0 0; }
+
+    .sts-prev-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sts-prev-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        height: 38px; padding: 0 15px; border-radius: 8px;
+        font-size: 13px; font-weight: 600; cursor: pointer;
+        border: 1px solid transparent; transition: all 0.15s ease;
+        text-decoration: none !important; white-space: nowrap;
+    }
+    .sts-prev-btn--outline { background: #FFFFFF; border-color: #CBD5E1; color: #00307B !important; }
+    .sts-prev-btn--outline:hover { background: #F8FAFC; border-color: #94A3B8; }
+    .sts-prev-btn--primary { background: #00307B; border-color: #00307B; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); }
+    .sts-prev-btn--primary:hover { background: #00245F; border-color: #00245F; }
+    .sts-prev-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .sts-prev-stage {
+        background: #E2E8F0;
+        border-radius: 12px;
+        padding: 24px;
+        overflow-x: auto;
+    }
+    .sts-prev-paper {
+        max-width: 850px;
+        margin: 0 auto;
+        background: #FFFFFF;
+        padding: 28px 34px;
+        border-radius: 8px;
+        box-shadow: 0 8px 28px rgba(0, 48, 123, 0.12);
+    }
+
+    @@page { size: A4; margin: 12mm; }
+    @@media print {
+        body * { visibility: hidden; }
+        #stsRelLetterDoc, #stsRelLetterDoc * { visibility: visible; }
+        #stsRelLetterDoc {
+            position: absolute; left: 0; top: 0; width: 100%;
+            box-shadow: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important;
+        }
+        .sts-no-print { display: none !important; }
+    }
+    @@media (max-width: 768px) {
+        .sts-prev-stage { padding: 12px; }
+        .sts-prev-paper { padding: 16px; }
+    }
+</style>
+
+<input type="hidden" id="selectedRelievingDate" value="@(((DateTime)ViewBag.RelievingDate).ToString("yyyy-MM-dd"))" />
+
+<div class="sts-prev-header sts-no-print">
+    <div class="sts-prev-title-box">
+        <div class="sts-prev-ico"><i class="fa fa-file-text-o"></i></div>
+        <div>
+            <h2 class="sts-prev-title">Relieving Letter Preview</h2>
+            <p class="sts-prev-sub">@ViewBag.EmployeeName &bull; @(((DateTime)ViewBag.RelievingDate).ToString("dd MMM yyyy"))</p>
+        </div>
+    </div>
+
+    <div class="sts-prev-toolbar">
+        <button type="button" class="sts-prev-btn sts-prev-btn--outline" onclick="backToRelievingForm()">
+            <i class="fa fa-arrow-left"></i> Back
+        </button>
+        <button type="button" class="sts-prev-btn sts-prev-btn--outline" onclick="window.print()">
+            <i class="fa fa-print"></i> Print
+        </button>
+        <button type="button" id="btnSendRelMail" class="sts-prev-btn sts-prev-btn--outline" onclick="sendMail('@ViewBag.EmpId', '@(((DateTime)ViewBag.RelievingDate).ToString("yyyy-MM-dd"))')">
+            <i class="fa fa-envelope-o"></i> Email Letter
+        </button>
+        <a href="@Url.Action("DownloadRelievingPDF", "RelievingLetter", new { empId = ViewBag.EmpId, relievingDate = ViewBag.RelievingDateRaw, companyName = ViewBag.CompanyName })"
+           class="sts-prev-btn sts-prev-btn--primary"
+           target="_blank">
+            <i class="fa fa-file-pdf-o"></i> Download PDF
+        </a>
+    </div>
+</div>
+
+<div class="sts-prev-stage">
+    <div id="stsRelLetterDoc" class="sts-prev-paper">
+        @Html.Partial("~/Views/Relieving/RelievingPDFContent.cshtml")
+    </div>
+</div>

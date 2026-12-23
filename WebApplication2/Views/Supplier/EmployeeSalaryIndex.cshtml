@@ -1,0 +1,399 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.PayrollViewModel>
+@{
+    Layout = null;
+    var payrolls = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.PayrollViewModel>();
+    var totalPayrolls = payrolls.Count;
+    var distinctEmployees = payrolls
+        .Where(p => p.EmpID.HasValue && p.EmpID.Value > 0)
+        .Select(p => p.EmpID.Value)
+        .Distinct()
+        .Count();
+
+    decimal totalNetSalary = 0m;
+    foreach (var p in payrolls)
+    {
+        decimal val;
+        if (decimal.TryParse(p.NetSalary, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out val))
+        {
+            totalNetSalary += val;
+        }
+    }
+
+    var distinctMonths = payrolls
+        .Where(p => !string.IsNullOrWhiteSpace(p.MonthYear))
+        .Select(p => Convert.ToDateTime(p.MonthYear))
+        .OrderByDescending(d => d)
+        .Select(d => d.ToString("MMM-yyyy"))
+        .Distinct()
+        .ToList();
+
+    var latestMonthText = distinctMonths.Count > 0 ? distinctMonths[0] : "-";
+}
+
+<style>
+    .sts-sal-wrap {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #0F172A;
+        padding: 20px 24px 32px;
+        background: #FFFFFF;
+        min-height: calc(100vh - 64px);
+    }
+    .sts-sal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .sts-sal-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-sal-title { font-size: 22px; font-weight: 700; color: #00307B; margin: 0; letter-spacing: -0.02em; }
+    .sts-sal-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EDF3FC; color: #00245F; border: 1px solid #C7D8F4; }
+    .sts-sal-subtitle { font-size: 13px; color: #64748B; margin: 4px 0 0 0; }
+    .sts-sal-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sts-sal-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        text-decoration: none !important;
+        white-space: nowrap;
+    }
+    .sts-sal-btn--primary { background: #00307B; border-color: #00307B; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); }
+    .sts-sal-btn--primary:hover { background: #00245F; border-color: #00245F; }
+    .sts-sal-btn--outline { background: #FFFFFF; border-color: #CBD5E1; color: #00307B !important; }
+    .sts-sal-btn--outline:hover { background: #F8FAFC; border-color: #94A3B8; }
+
+    .sts-export-dropdown { position: relative; display: inline-block; }
+    .sts-export-menu {
+        min-width: 170px;
+        border-radius: 10px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 10px 25px rgba(0, 48, 123, 0.12);
+        padding: 6px;
+        margin-top: 6px;
+        z-index: 1050;
+    }
+    .sts-export-menu > li > a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #0F172A;
+    }
+    .sts-export-menu > li > a:hover { background: #EDF3FC; color: #00245F; }
+
+    .sts-sal-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .sts-sal-kpi {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+    }
+    .sts-sal-kpi--blue { border-top: 3px solid #00307B; background: linear-gradient(135deg, #FFFFFF 0%, #EDF3FC 100%); }
+    .sts-sal-kpi--violet { border-top: 3px solid #6D28D9; background: linear-gradient(135deg, #FFFFFF 0%, #F5F3FF 100%); }
+    .sts-sal-kpi--green { border-top: 3px solid #059669; background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%); }
+    .sts-sal-kpi--amber { border-top: 3px solid #D97706; background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%); }
+    .sts-sal-kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748B; margin-bottom: 4px; }
+    .sts-sal-kpi-value { font-size: 24px; font-weight: 700; color: #0F172A; line-height: 1.15; }
+    .sts-sal-kpi-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.08); }
+    .sts-sal-kpi--blue .sts-sal-kpi-icon { color: #00307B; }
+    .sts-sal-kpi--violet .sts-sal-kpi-icon { color: #6D28D9; }
+    .sts-sal-kpi--green .sts-sal-kpi-icon { color: #059669; }
+    .sts-sal-kpi--amber .sts-sal-kpi-icon { color: #D97706; }
+
+    .sts-sal-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+        overflow: hidden;
+    }
+    .sts-sal-toolbar {
+        padding: 14px 18px;
+        border-bottom: 1px solid #E2E8F0;
+        background: #F8FAFC;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: nowrap;
+    }
+    .sts-sal-search-box { position: relative; min-width: 240px; max-width: 380px; flex: 1; }
+    .sts-sal-search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748B; font-size: 13px; }
+    .sts-sal-search-input {
+        width: 100% !important;
+        height: 36px;
+        padding: 6px 12px 6px 34px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF;
+        outline: none;
+    }
+    .sts-sal-search-input:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-sal-filter-select {
+        width: 190px !important;
+        flex: 0 0 190px !important;
+        display: inline-block !important;
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF !important;
+        outline: none;
+        cursor: pointer;
+    }
+    .sts-sal-filter-select:focus { border-color: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+
+    .sts-sal-table-wrap { padding: 14px 18px 18px; overflow-x: auto; }
+    .sts-sal-table { width: 100% !important; border-collapse: collapse !important; font-size: 13px; margin-bottom: 0; }
+    .sts-sal-table thead th {
+        background-color: #00307B !important;
+        color: #FFFFFF !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 12px 14px !important;
+        border: none !important;
+        white-space: nowrap;
+    }
+    .sts-sal-table tbody td {
+        padding: 12px 14px !important;
+        vertical-align: middle !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+        color: #0F172A;
+    }
+    .sts-sal-table tbody tr:hover { background-color: #F8FAFC !important; }
+
+    .sts-sal-month-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+        background: #EDF3FC; color: #00245F;
+    }
+    .sts-sal-net { font-weight: 700; color: #059669; }
+    .sts-sal-slip-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600;
+        background: #FFFBEB; color: #D97706 !important; border: 1px solid #FDE68A;
+        cursor: pointer; transition: all 0.15s ease;
+    }
+    .sts-sal-slip-btn:hover { background: #FEF3C7; border-color: #F59E0B; }
+
+    .sts-sal-act {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 30px; height: 30px; border-radius: 7px;
+        border: 1px solid #E2E8F0; background: #FFFFFF; cursor: pointer;
+        font-size: 13px; transition: all 0.15s ease; text-decoration: none !important; margin-right: 4px;
+    }
+    .sts-sal-act:hover { background: #F8FAFC; border-color: #CBD5E1; transform: translateY(-1px); }
+    .sts-sal-act--view { color: #00307B; }
+    .sts-sal-act--delete { color: #DC2626; }
+
+    .sts-sal-table-wrap .dataTables_filter { display: none; }
+    .sts-sal-table-wrap .dt-buttons { display: none !important; }
+
+    @@media (max-width: 992px) { .sts-sal-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 768px) {
+        .sts-sal-toolbar { flex-wrap: wrap; }
+        .sts-sal-filter-select { width: 100% !important; flex: 1 1 100% !important; }
+    }
+    @@media (max-width: 576px) { .sts-sal-kpi-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-sal-wrap">
+    <div class="sts-sal-header">
+        <div>
+            <div class="sts-sal-title-row">
+                <h2 class="sts-sal-title">Employee Salary</h2>
+                <span class="sts-sal-pill">@totalPayrolls Records</span>
+            </div>
+            <p class="sts-sal-subtitle">Manage employee monthly payroll entries and generate payslips.</p>
+        </div>
+
+        <div class="sts-sal-actions">
+            <div class="dropdown sts-export-dropdown">
+                <button type="button" class="sts-sal-btn sts-sal-btn--outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Export Employee Salaries">
+                    <i class="fa fa-download"></i>
+                    <span>Export</span>
+                    <i class="fa fa-chevron-down" style="font-size: 11px; margin-left: 2px;"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right sts-export-menu">
+                    <li><a href="javascript:void(0)" onclick="triggerSalaryExport('copy')"><i class="fa fa-files-o"></i> Copy</a></li>
+                    <li><a href="javascript:void(0)" onclick="triggerSalaryExport('excel')"><i class="fa fa-file-excel-o"></i> Download Excel</a></li>
+                    <li><a href="javascript:void(0)" onclick="triggerSalaryExport('csv')"><i class="fa fa-file-text-o"></i> Download CSV</a></li>
+                    <li><a href="javascript:void(0)" onclick="triggerSalaryExport('pdf')"><i class="fa fa-file-pdf-o"></i> Download PDF</a></li>
+                </ul>
+            </div>
+            <button type="button" class="sts-sal-btn sts-sal-btn--primary" onclick="CreateEmployeeSalary();" title="Add Employee Salary">
+                <i class="fa fa-plus"></i>
+                <span>Add Salary</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="sts-sal-kpi-grid">
+        <div class="sts-sal-kpi sts-sal-kpi--blue">
+            <div>
+                <div class="sts-sal-kpi-label">Total Payrolls</div>
+                <div class="sts-sal-kpi-value">@totalPayrolls</div>
+            </div>
+            <div class="sts-sal-kpi-icon"><i class="fa fa-list-alt"></i></div>
+        </div>
+        <div class="sts-sal-kpi sts-sal-kpi--violet">
+            <div>
+                <div class="sts-sal-kpi-label">Employees Covered</div>
+                <div class="sts-sal-kpi-value">@distinctEmployees</div>
+            </div>
+            <div class="sts-sal-kpi-icon"><i class="fa fa-users"></i></div>
+        </div>
+        <div class="sts-sal-kpi sts-sal-kpi--green">
+            <div>
+                <div class="sts-sal-kpi-label">Total Net Disbursed</div>
+                <div class="sts-sal-kpi-value">@string.Format("{0:N0}", totalNetSalary)</div>
+            </div>
+            <div class="sts-sal-kpi-icon"><i class="fa fa-money"></i></div>
+        </div>
+        <div class="sts-sal-kpi sts-sal-kpi--amber">
+            <div>
+                <div class="sts-sal-kpi-label">Latest Payroll Month</div>
+                <div class="sts-sal-kpi-value">@latestMonthText</div>
+            </div>
+            <div class="sts-sal-kpi-icon"><i class="fa fa-calendar"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-sal-card">
+        <div class="sts-sal-toolbar">
+            <div class="sts-sal-search-box">
+                <i class="fa fa-search"></i>
+                <input type="text" id="stsSalarySearch" class="sts-sal-search-input" placeholder="Search employee name, designation, month..." />
+            </div>
+            <select id="stsSalaryMonthFilter" class="sts-sal-filter-select" onchange="filterSalaryMonth(this.value);">
+                <option value="">All Months</option>
+                @foreach (var m in distinctMonths)
+                {
+                    <option value="@m">@m</option>
+                }
+            </select>
+        </div>
+
+        <div class="sts-sal-table-wrap">
+            <table class="table table-striped table-bordered sts-sal-table" id="EmployeeSalaryTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Month</th>
+                        <th>Designation</th>
+                        <th>Net Salary</th>
+                        <th>Payslip</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in payrolls)
+                    {
+                        DateTime mont = Convert.ToDateTime(item.MonthYear);
+                        var mon = mont.ToString("MMM-yyyy");
+                        var currencySymbol = item.eng_currency != null ? item.eng_currency.CurrencySymbol : "";
+                        var currencySalary = string.IsNullOrWhiteSpace(currencySymbol) ? item.NetSalary : (currencySymbol + " " + item.NetSalary);
+                        <tr>
+                            <td>@(item.eng_employee_profile != null ? (item.eng_employee_profile.FirstName + " " + item.eng_employee_profile.LastName) : "-")</td>
+                            <td><span class="sts-sal-month-pill">@mon</span></td>
+                            <td>@(item.eng_employee_profile != null ? item.eng_employee_profile.Designation : "-")</td>
+                            <td class="sts-sal-net">@currencySalary</td>
+                            <td>
+                                <button type="button" class="sts-sal-slip-btn" onclick="createPayslip(@item.PayrollID)">
+                                    <i class="fa fa-file-text-o"></i> Generate Slip
+                                </button>
+                            </td>
+                            <td>
+                                <a class="sts-sal-act sts-sal-act--view" title="View Employee Salary Details" onclick="ViewEmployeeSalary(@item.PayrollID)">
+                                    <i class="fa fa-eye"></i>
+                                </a>
+                                <a class="sts-sal-act sts-sal-act--delete" title="Delete Employee Salary" onclick="DeleteEmployeeSalary(@item.PayrollID)">
+                                    <i class="fa fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var stsSalaryTable;
+    $(document).ready(function () {
+        if ($.fn.DataTable.isDataTable('#EmployeeSalaryTable')) {
+            $('#EmployeeSalaryTable').DataTable().destroy();
+        }
+
+        stsSalaryTable = $('#EmployeeSalaryTable').DataTable({
+            "autoWidth": false,
+            "order": [],
+            "language": {
+                "emptyTable": "No employee salary records found."
+            },
+            dom: 'Bfrtipl',
+            buttons: [
+                {
+                    extend: 'copyHtml5',
+                    text: '<i class="fa fa-files-o"></i> Copy',
+                    titleAttr: 'Copy'
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="fa fa-file-excel-o"></i> Excel',
+                    titleAttr: 'Excel'
+                },
+                {
+                    extend: 'csvHtml5',
+                    text: '<i class="fa fa-file-text-o"></i> CSV',
+                    titleAttr: 'CSV'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="fa fa-file-pdf-o"></i> PDF',
+                    titleAttr: 'PDF'
+                }
+            ]
+        });
+
+        $('.dt-button').removeClass('dt-button');
+
+        $('#stsSalarySearch').on('keyup change', function () {
+            stsSalaryTable.search(this.value).draw();
+        });
+    });
+
+    function triggerSalaryExport(type) {
+        if (!stsSalaryTable) return;
+        stsSalaryTable.button('.buttons-' + type).trigger();
+    }
+
+    function filterSalaryMonth(month) {
+        if (!stsSalaryTable) return;
+        stsSalaryTable.column(1).search(month ? '^' + $.fn.dataTable.util.escapeRegex(month) + '$' : '', true, false).draw();
+    }
+</script>

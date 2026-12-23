@@ -1,0 +1,660 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.LeaveMasViewModel>
+
+
+
+@{
+    Layout = null;
+    var lvPending = Model != null ? Model.Count(x => x.status == 1) : 0;
+    var lvApproved = Model != null ? Model.Count(x => x.status == 2) : 0;
+    var lvRejected = Model != null ? Model.Count(x => x.status == 3) : 0;
+    var lvTotal = lvPending + lvApproved + lvRejected;
+    var canApplyLeave = Convert.ToInt32(ViewBag.RMCheck ?? 0) == 1;
+    var lvTypes = Model != null
+        ? Model.Where(x => !string.IsNullOrWhiteSpace(x.LeaveName)).Select(x => x.LeaveName.Trim()).Distinct().OrderBy(x => x).ToList()
+        : new List<string>();
+}
+<style>
+    .btncheck { color: #1976d2; }
+    .sts-lm-wrap {
+        padding: 20px 24px 32px; background: #FFFFFF; min-height: calc(100vh - 60px);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .sts-lm-header {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 14px; margin-bottom: 18px;
+    }
+    .sts-lm-title-box { display: flex; align-items: center; gap: 12px; }
+    .sts-lm-accent {
+        width: 5px; height: 42px; border-radius: 9999px;
+        background: linear-gradient(180deg, #00307B 0%, #06B6D4 55%, #289868 100%);
+    }
+    .sts-lm-title { margin: 0; font-size: 22px; font-weight: 700; color: #00307B; line-height: 1.2; }
+    .sts-lm-sub { margin: 3px 0 0; font-size: 13px; color: #64748B; }
+    .sts-lm-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-lm-btn-primary {
+        display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
+        border-radius: 9px; font-size: 13px; font-weight: 600;
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #FFFFFF !important; border: none; cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); text-decoration: none !important;
+        transition: all .18s ease;
+    }
+    .sts-lm-btn-primary:hover {
+        background: linear-gradient(135deg, #00245F 0%, #00245F 100%); transform: translateY(-1px);
+    }
+    .sts-lm-btn-refresh {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 38px; height: 38px; border-radius: 9px; border: 1px solid #E2E8F0;
+        background: #FFFFFF; color: #00307B; cursor: pointer; transition: all .15s ease;
+    }
+    .sts-lm-btn-refresh:hover { background: #F8FAFC; border-color: #CBD5E1; color: #00307B; }
+
+    .sts-lm-kpis {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px; margin-bottom: 16px;
+    }
+    @@media (max-width: 991px) { .sts-lm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 575px) { .sts-lm-kpis { grid-template-columns: 1fr; } }
+    .sts-lm-kpi {
+        border-radius: 12px; padding: 16px 20px;
+        display: flex; align-items: center; justify-content: space-between;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05); cursor: pointer;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .sts-lm-kpi:hover { box-shadow: 0 4px 12px rgba(0, 48, 123, 0.07); }
+    .sts-lm-kpi.is-total { background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid #00307B; }
+    .sts-lm-kpi.is-total .sts-lm-kpi-label { color: #00307B; }
+    .sts-lm-kpi.is-total .sts-lm-kpi-val { color: #00307B; }
+    .sts-lm-kpi.is-total .sts-lm-kpi-ico { color: #00307B; }
+    .sts-lm-kpi.is-pending { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #fde68a; border-top: 3px solid #d97706; }
+    .sts-lm-kpi.is-pending .sts-lm-kpi-label { color: #92400e; }
+    .sts-lm-kpi.is-pending .sts-lm-kpi-val { color: #b45309; }
+    .sts-lm-kpi.is-pending .sts-lm-kpi-ico { color: #d97706; }
+    .sts-lm-kpi.is-approved { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .sts-lm-kpi.is-approved .sts-lm-kpi-label { color: #115e59; }
+    .sts-lm-kpi.is-approved .sts-lm-kpi-val { color: #0d9488; }
+    .sts-lm-kpi.is-approved .sts-lm-kpi-ico { color: #0d9488; }
+    .sts-lm-kpi.is-rejected { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border-color: #fecdd3; border-top: 3px solid #e11d48; }
+    .sts-lm-kpi.is-rejected .sts-lm-kpi-label { color: #9f1239; }
+    .sts-lm-kpi.is-rejected .sts-lm-kpi-val { color: #e11d48; }
+    .sts-lm-kpi.is-rejected .sts-lm-kpi-ico { color: #e11d48; }
+    .sts-lm-kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .sts-lm-kpi-val { font-size: 26px; font-weight: 700; line-height: 1.1; }
+    .sts-lm-kpi-ico {
+        width: 44px; height: 44px; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.1);
+        display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+
+    .sts-lm-balances-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 10px; padding: 12px 16px; margin-bottom: 16px;
+        background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px;
+    }
+    .sts-lm-balances-title { font-size: 13px; font-weight: 700; color: #00307B; }
+    .sts-lm-balances-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sts-lm-bal-chip {
+        display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+        border-radius: 8px; font-size: 12.5px; font-weight: 600;
+        background: #FFFFFF; border: 1px solid #CBD5E1; color: #00307B;
+        text-decoration: none !important; cursor: pointer; transition: all .15s ease;
+    }
+    .sts-lm-bal-chip:hover { border-color: #00307B; color: #00307B; background: #EDF3FC; }
+
+    .sts-lm-card {
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
+        padding: 18px 20px 20px; box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05);
+    }
+    .sts-lm-card-head { margin-bottom: 12px; }
+    .sts-lm-card-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: #00307B; }
+    .sts-lm-card-head p { margin: 2px 0 0; font-size: 12.5px; color: #64748B; }
+    .sts-lm-toolbar {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #E2E8F0; margin-bottom: 16px;
+    }
+    .sts-lm-tabs { display: flex; align-items: center; gap: 4px; }
+    .sts-lm-tab {
+        padding: 12px 16px; font-size: 13.5px; font-weight: 600; color: #64748B;
+        background: transparent; border: none; border-bottom: 2px solid transparent;
+        cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 7px;
+        margin-bottom: -1px;
+    }
+    .sts-lm-tab:hover { color: #00307B; }
+    .sts-lm-tab.active { color: #00307B; border-bottom-color: #00307B; }
+    .sts-lm-tab-badge { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #F1F5F9; color: #475569; }
+    .sts-lm-tab.active .sts-lm-tab-badge { background: #EDF3FC; color: #00307B; }
+
+    .sts-lm-filters { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding: 8px 0; }
+    .sts-lm-search { position: relative; width: 220px; flex: 0 0 220px; }
+    .sts-lm-search i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px; }
+    .sts-lm-search input {
+        width: 100%; height: 36px; padding: 6px 12px 6px 32px;
+        border-radius: 8px; border: 1px solid #CBD5E1; font-size: 13px; color: #0F172A;
+    }
+    .sts-lm-search input:focus { outline: none; border-color: #00307B; box-shadow: 0 0 0 3px #EDF3FC; }
+    .sts-lm-select {
+        height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid #CBD5E1;
+        font-size: 13px; color: #0F172A; background: #FFFFFF; width: 165px; flex: 0 0 auto;
+    }
+    .sts-lm-filters .sts-gcselect {
+        width: 165px !important; flex: 0 0 165px !important; display: inline-block !important; margin: 0 !important;
+    }
+    .sts-lm-filters .sts-gcselect-btn { height: 36px !important; }
+    .sts-lm-btn-reset {
+        height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #CBD5E1;
+        background: #FFFFFF; color: #475569; font-size: 12.5px; font-weight: 600; cursor: pointer;
+        flex: 0 0 auto; white-space: nowrap;
+    }
+    @@media (max-width: 767px) {
+        .sts-lm-filters { flex-wrap: wrap; width: 100%; }
+        .sts-lm-search, .sts-lm-select, .sts-lm-filters .sts-gcselect { width: 100% !important; flex: 1 1 100% !important; }
+    }
+    .sts-lm-btn-reset:hover { background: #F8FAFC; color: #00307B; }
+
+    .sts-lm-pane { display: none; }
+    .sts-lm-pane.active { display: block; }
+    .sts-lm-table thead th {
+        background: #00307B !important; color: #FFFFFF !important;
+        font-size: 12px !important; font-weight: 600 !important;
+        padding: 11px 12px !important; border-color: #1E3A5F !important; white-space: nowrap;
+    }
+    .sts-lm-table tbody td {
+        vertical-align: middle !important; padding: 10px 12px !important;
+        font-size: 13px; color: #0F172A; border-color: #E2E8F0 !important;
+    }
+    .sts-lm-table tbody tr:hover { background: #F8FAFC !important; }
+    .sts-lm-table .btn { padding: 4px 8px; }
+</style>
+
+<div class="sts-lm-wrap inner-page--container">
+    <div class="sts-lm-header">
+        <div class="sts-lm-title-box">
+            <div class="sts-lm-accent"></div>
+            <div>
+                <h2 class="sts-lm-title">My Leave</h2>
+                <p class="sts-lm-sub">Manage your leave balance, submit requests, and track your time off.</p>
+            </div>
+        </div>
+        <div class="sts-lm-actions">
+            <button type="button" class="sts-lm-btn-refresh LeaveMas" title="Refresh Leave Requests">
+                <i class="fa fa-refresh"></i>
+            </button>
+            @if (canApplyLeave)
+            {
+                <button type="button" onclick="LeaveMasCreate()" class="sts-lm-btn-primary">
+                    <i class="fa fa-plus"></i> Apply for Leave
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="sts-lm-kpis">
+        <div class="sts-lm-kpi is-total" onclick="stsLmSwitchTab('tabs-1')">
+            <div>
+                <div class="sts-lm-kpi-label">Total Requests</div>
+                <div class="sts-lm-kpi-val">@lvTotal</div>
+            </div>
+            <div class="sts-lm-kpi-ico"><i class="fa fa-folder-open-o"></i></div>
+        </div>
+        <div class="sts-lm-kpi is-pending" onclick="stsLmSwitchTab('tabs-1')">
+            <div>
+                <div class="sts-lm-kpi-label">Pending</div>
+                <div class="sts-lm-kpi-val">@lvPending</div>
+            </div>
+            <div class="sts-lm-kpi-ico"><i class="fa fa-clock-o"></i></div>
+        </div>
+        <div class="sts-lm-kpi is-approved" onclick="stsLmSwitchTab('tabs-2')">
+            <div>
+                <div class="sts-lm-kpi-label">Approved</div>
+                <div class="sts-lm-kpi-val">@lvApproved</div>
+            </div>
+            <div class="sts-lm-kpi-ico"><i class="fa fa-check-circle-o"></i></div>
+        </div>
+        <div class="sts-lm-kpi is-rejected" onclick="stsLmSwitchTab('tabs-3')">
+            <div>
+                <div class="sts-lm-kpi-label">Rejected</div>
+                <div class="sts-lm-kpi-val">@lvRejected</div>
+            </div>
+            <div class="sts-lm-kpi-ico"><i class="fa fa-times-circle-o"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-lm-balances-bar">
+        <div class="sts-lm-balances-title"><i class="fa fa-pie-chart" style="color:#00307B; margin-right:6px;"></i>Leave Balance &amp; Category Breakdown</div>
+        <div class="sts-lm-balances-links">
+            <a href="javascript:void(0)" class="sts-lm-bal-chip MedicalLeave"><i class="fa fa-medkit" style="color:#00307B;"></i> Medical Leave</a>
+            <a href="javascript:void(0)" class="sts-lm-bal-chip AnnualLeave"><i class="fa fa-sun-o" style="color:#059669;"></i> Annual Leave</a>
+            <a href="javascript:void(0)" class="sts-lm-bal-chip FlexiLeave"><i class="fa fa-calendar-check-o" style="color:#6D28D9;"></i> Flexi Leave</a>
+            <a href="javascript:void(0)" class="sts-lm-bal-chip CalendarLeave"><i class="fa fa-calendar" style="color:#0891B2;"></i> Leave Calendar</a>
+        </div>
+    </div>
+
+    <div class="sts-lm-card">
+        <div class="sts-lm-card-head">
+            <h3>My Leave Requests</h3>
+            <p>Review and track all your submitted leave applications.</p>
+        </div>
+
+        <div class="sts-lm-toolbar">
+            <div class="sts-lm-tabs">
+                <button type="button" class="sts-lm-tab active" data-target="tabs-1" onclick="stsLmSwitchTab('tabs-1')">
+                    Pending <span class="sts-lm-tab-badge">@lvPending</span>
+                </button>
+                <button type="button" class="sts-lm-tab" data-target="tabs-2" onclick="stsLmSwitchTab('tabs-2')">
+                    Approved <span class="sts-lm-tab-badge">@lvApproved</span>
+                </button>
+                <button type="button" class="sts-lm-tab" data-target="tabs-3" onclick="stsLmSwitchTab('tabs-3')">
+                    Rejected <span class="sts-lm-tab-badge">@lvRejected</span>
+                </button>
+            </div>
+            <div class="sts-lm-filters">
+                <div class="sts-lm-search">
+                    <i class="fa fa-search"></i>
+                    <input type="text" id="stsLmSearchInput" placeholder="Search code, type, employee..." />
+                </div>
+                <select id="stsLmTypeFilter" class="sts-lm-select">
+                    <option value="">All Leave Types</option>
+                    @foreach (var lt in lvTypes)
+                    {
+                        <option value="@lt">@lt</option>
+                    }
+                </select>
+                <button type="button" id="stsLmResetBtn" class="sts-lm-btn-reset">Reset</button>
+            </div>
+        </div>
+
+        <div id="tabsClaim">
+            <div id="tabs-1" class="sts-lm-pane active">
+                <table class="table table-bordered sts-lm-table" id="claimTablePending" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Leave Code
+                                    </th>
+                                    <th>Leave Type</th>
+                                    <th>
+                                        Employee Name
+                                    </th>
+
+
+
+                                    <th>
+                                        Pending Days to Approve
+                                    </th>
+                                    @*<th>Remaining Leaves</th>*@
+                                    <th>Submitted On</th>
+
+
+
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    if (item.status == 1)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.LeaveMasCode)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.LeaveName)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.EmployeeName)
+                                            </td>
+
+
+
+                                            <td>
+                                                @{
+                                                    var activex1 = item.NoOfDays.ToString("0.0");
+                                                    var activex2 = activex1.Substring(activex1.IndexOf('.') + 1);
+                                                    var activex3 = item.NoOfDays.ToString("0");
+
+
+                                                }
+                                                @if (activex2 == "0")
+                                                {
+                                                    @activex3
+
+                                                }
+                                                else
+                                                {
+                                                    @activex1
+                                                }
+                                            </td>
+                                            @*<td>@Html.DisplayFor(modelItem => item.RemainingLeaves)</td>*@
+                                            <td>
+                                                @{
+                                                    var dt = Convert.ToString(item.SubmittedDate);
+                                                    var condt = DateTime.Parse(dt).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                                }
+                                                @condt
+                                            </td>
+                                            <td>
+                                                @if ((Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 2 || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1023 && item.ClientID == "CIT") || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030 && item.ClientID == "CIT")) && item.EmpID != @ViewBag.userid)
+                                                {
+                                                    if ((item.EmpID == @ViewBag.userid))
+                                                    {
+                                                        <a class="btn" title="View Leave" onclick="ViewLeave(@item.LeaveMasId)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+                                                    }
+
+                                                    else
+                                                    {
+                                                        <a class="btn" title="View Leave" onclick="ViewLeave(@item.LeaveMasId)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+                                                        <a class="btn" title=" To Approve" onclick="ApproveLeave(@item.LeaveMasId)"> <i class="fa fa-check action-check" aria-hidden="true"></i> </a>
+                                                        <a class="btn" title="To Reject" onclick="RejectLeave(@item.LeaveMasId)"> <i class="fa fa-times action-times" aria-hidden="true"></i> </a>
+
+                                                    }
+
+
+
+                                                }
+
+                                                else
+                                                {
+                                                    <a class="btn" title="View Leave" onclick="ViewLeave(@item.LeaveMasId)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+
+                                                }
+
+
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
+
+
+                    </div>
+
+
+
+                    <div id="tabs-2" class="sts-lm-pane">
+                        <table class="table table-bordered sts-lm-table" id="claimTableApproved" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Leave Code
+                                    </th>
+                                    <th>Leave Type</th>
+                                    <th>
+                                        Employee Name
+                                    </th>
+
+
+                                    <th>
+                                        Leave Taken
+                                    </th>
+                                    @*<th>
+                                            Remaining Leaves
+                                        </th>*@
+                                    <th>
+                                        Approved on
+                                    </th>
+
+
+
+
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    if (item.status == 2)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.LeaveMasCode)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.LeaveName)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.EmployeeName)
+                                            </td>
+
+
+
+
+                                            <td>
+                                                @{
+                                                    var active1 = item.NoOfDays.ToString("0.0");
+                                                    var active2 = active1.Substring(active1.IndexOf('.') + 1);
+                                                    var active3 = item.NoOfDays.ToString("0");
+
+                                                }
+                                                @if (active2 == "0")
+                                                {
+                                                    @active3
+
+                                                }
+                                                else
+                                                {
+                                                    @active1
+                                                }
+
+                                            </td>
+                                            @*<td>@Html.DisplayFor(modelItem => item.RemainingLeaves)</td>*@
+                                            <td>
+                                                @{
+                                                    var condt = DateTime.Parse(item.ApprovalDate).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                                }
+                                                @condt
+                                            </td>
+                                            <td>
+
+
+
+                                                @if (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 2 || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1023 && item.ClientID == "CIT") || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030 && item.ClientID == "CIT"))
+                                                {
+                                                    if ((item.EmpID == @ViewBag.userid))
+                                                    {
+
+
+
+                                                        <a class="btn" title="View Leave" onclick="ViewLeave(@item.LeaveMasId)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+                                                    }
+
+                                                    else
+                                                    {
+                                                        <a class="btn" title="View Leave" onclick="ViewLeave(@item.LeaveMasId)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+                                                        <a class="btn" title="To Reject" onclick="RejectLeave(@item.LeaveMasId)"> <i class="fa fa-times action-times" aria-hidden="true"></i> </a>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <a class="btn" title="View Leave" onclick="ViewLeave(@item.LeaveMasId)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+
+
+
+                                                }
+
+
+
+                                            </td>
+
+
+
+
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
+
+
+                    </div>
+
+
+
+                    <div id="tabs-3" class="sts-lm-pane">
+                        <table class="table table-bordered sts-lm-table" id="claimTableRejected" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Leave Code
+                                    </th>
+                                    <th>Leave Type</th>
+                                    <th>
+                                        Employee Name
+                                    </th>
+                                    @*<th>
+                                        Leave Taken
+                                        </th>*@
+                                    @*<th>
+                                            Remaining Leaves
+                                        </th>*@
+                                    <th>
+                                        Submitted On
+                                    </th>
+                                    <th>
+                                        Rejected on
+                                    </th>
+                                    <th>
+                                        Remarks
+                                    </th>
+
+
+
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    if (item.status == 3)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.LeaveMasCode)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.LeaveName)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.EmployeeName)
+                                            </td>
+
+
+
+
+
+
+
+                                            <td>
+                                                @{
+                                                    var dt = Convert.ToString(item.SubmittedDate);
+                                                    var condt = DateTime.Parse(dt).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                                }
+                                                @condt
+                                            </td>
+                                            <td>
+                                                @{
+                                                    var redt = Convert.ToString(item.RejectedDate);
+                                                    var recondt = DateTime.Parse(redt).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat());
+                                                }
+                                                @recondt
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.RejectedRemarks)
+                                            </td>
+
+
+
+                                            <td>
+
+
+
+                                                @*@if ((Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 2 || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1023 && item.eng_employee_profile.ClientID==3012) || (Eng360Web.Models.Utility.AppSession.GetCurrentUserGroup() == 1030 && item.eng_employee_profile.ClientID == 3012)))
+                                                    {*@
+                                                @if ((item.EmpID == @ViewBag.userid))
+                                                {
+
+                                                    <a class="btn" title="Edit Leave" onclick="EditLeave(@item.LeaveMasId)"> <i class="fa fa-pencil action-pencil" aria-hidden="true"></i> </a>
+                                                }
+                                                else
+                                                {
+                                                    <a class="btn" title="View Leave" onclick="ViewLeave(@item.LeaveMasId)"> <i class="fa fa-eye action-search" aria-hidden="true"></i> </a>
+
+
+
+                                                }
+
+                                                @*else
+                                                    {
+                                                        <a class="btn" title="Edit Leave" onclick="EditLeave(@item.LeaveMasId)"> <i class="fa fa-pencil action-pencil" aria-hidden="true"></i> </a>
+
+
+
+                                                    }*@
+
+
+
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+
+
+
+                    </div>
+
+
+
+
+                </div>
+
+
+
+        </div>
+    </div>
+</div>
+<script>
+    var stsLmDtPending, stsLmDtApproved, stsLmDtRejected;
+
+    function stsLmSwitchTab(tabId) {
+        $('.sts-lm-tab').removeClass('active');
+        $('.sts-lm-tab[data-target="' + tabId + '"]').addClass('active');
+        $('.sts-lm-pane').removeClass('active');
+        $('#' + tabId).addClass('active');
+        if ($.fn.dataTable) {
+            $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+        }
+    }
+
+    $(document).ready(function () {
+        if ($.fn.DataTable.isDataTable('#claimTablePending')) { $('#claimTablePending').DataTable().destroy(); }
+        if ($.fn.DataTable.isDataTable('#claimTableApproved')) { $('#claimTableApproved').DataTable().destroy(); }
+        if ($.fn.DataTable.isDataTable('#claimTableRejected')) { $('#claimTableRejected').DataTable().destroy(); }
+
+        stsLmDtPending = $('#claimTablePending').DataTable({ dom: 'rtip', order: [], pageLength: 10 });
+        stsLmDtApproved = $('#claimTableApproved').DataTable({ autoWidth: true, dom: 'rtip', order: [], pageLength: 10 });
+        stsLmDtRejected = $('#claimTableRejected').DataTable({ dom: 'rtip', order: [], pageLength: 10 });
+
+        function applyLmFilters() {
+            var q = $('#stsLmSearchInput').val() || '';
+            var t = $('#stsLmTypeFilter').val() || '';
+            if (stsLmDtPending) stsLmDtPending.search(q).column(1).search(t).draw();
+            if (stsLmDtApproved) stsLmDtApproved.search(q).column(1).search(t).draw();
+            if (stsLmDtRejected) stsLmDtRejected.search(q).column(1).search(t).draw();
+        }
+
+        $('#stsLmSearchInput').on('keyup change', applyLmFilters);
+        $('#stsLmTypeFilter').on('change', applyLmFilters);
+        $('#stsLmResetBtn').on('click', function () {
+            $('#stsLmSearchInput').val('');
+            $('#stsLmTypeFilter').val('');
+            applyLmFilters();
+        });
+    });
+</script>

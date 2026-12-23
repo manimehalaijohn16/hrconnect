@@ -1,0 +1,164 @@
+@model Eng360Web.Models.ViewModel.TimeEntrySubmitViewModel
+
+@{
+    Layout = null;
+    //  ViewBag.TermsAndCond = "TERMS & CONDITIONS : \n PRICE: All in Singapore dollars \n VALIDITY: Two Month from dated this quotation \n DELIVERY    : One week from upon order confirmation \n PAYMENT: 30 days from the date of invoice \n NOTE: Any others work NOT mentioned here will be additional charged.";
+
+}
+
+<script src="~/Scripts/moment.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.js"></script>
+<link href="~/Content/bootstrap-datetimepicker.css" rel="stylesheet" />
+
+
+<style>
+    .table-condensed tbody > tr > td > a { color: #00307B !important; }
+    .required::after { content: "*"; font-weight: bold; color: #E11D48; margin-left: 3px; }
+    .sts-cte-page {
+        background: #FFFFFF; padding: 20px 24px 36px; min-height: calc(100vh - 64px);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0F172A;
+    }
+    .sts-cte-header {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 14px; margin-bottom: 18px;
+    }
+    .sts-cte-title-wrap { display: flex; align-items: center; gap: 14px; }
+    .sts-cte-accent {
+        width: 4px; height: 42px; border-radius: 4px;
+        background: linear-gradient(180deg, #00307B 0%, #00307B 60%, #289868 100%);
+    }
+    .sts-cte-title { margin: 0; font-size: 22px; font-weight: 700; color: #00307B; line-height: 1.2; }
+    .sts-cte-sub { margin: 4px 0 0; font-size: 13px; color: #64748B; }
+    .sts-cte-card {
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3px solid #00307B;
+        border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        max-width: 920px;
+    }
+    .sts-cte-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @@media (max-width: 767px) { .sts-cte-grid { grid-template-columns: 1fr; } }
+    .sts-cte-field .control-label {
+        display: block; font-size: 12.5px; font-weight: 700; color: #00307B; margin-bottom: 6px;
+    }
+    .sts-cte-field .form-control {
+        height: 40px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 13px; color: #0F172A;
+        box-shadow: none;
+    }
+    .sts-cte-field .form-control:focus { border-color: #00307B; box-shadow: 0 0 0 3px #EDF3FC; }
+    .sts-cte-footer {
+        display: flex; justify-content: flex-end; gap: 10px;
+        margin-top: 22px; padding-top: 16px; border-top: 1px solid #F1F5F9;
+    }
+    .sts-cte-btn-back {
+        display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px;
+        border-radius: 9px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #00307B !important;
+        font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .sts-cte-btn-back:hover { border-color: #00307B; color: #00307B !important; background: #EDF3FC; }
+    .sts-cte-btn-save {
+        display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 20px;
+        border-radius: 9px; border: none; background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #FFFFFF !important; font-size: 13px; font-weight: 600; cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25);
+    }
+    .sts-cte-btn-save:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); }
+</style>
+
+<div class="sts-cte-page inner-page--container">
+    <div class="sts-cte-header">
+        <div class="sts-cte-title-wrap">
+            <div class="sts-cte-accent"></div>
+            <div>
+                <h2 class="sts-cte-title">Submit New Time Entry</h2>
+                <p class="sts-cte-sub">Record project work start/end times or leave details.</p>
+            </div>
+        </div>
+        <div>
+            <button type="button" id="create-timeentrysubmit-dialog-back" class="sts-cte-btn-back SubTime">
+                <i class="fa fa-arrow-left"></i> Back
+            </button>
+        </div>
+    </div>
+
+    <div class="sts-cte-card">
+        @using (Html.BeginForm(null, null, FormMethod.Post, new { id = "timeEntryForm" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            @Html.HiddenFor(model => model.TimeEntryId)
+
+            <div class="sts-cte-grid">
+                <div class="sts-cte-field">
+                    @Html.LabelFor(model => model.SubmittedDate, htmlAttributes: new { @class = "control-label" })
+                    @Html.EditorFor(model => model.SubmittedDate, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                    @Html.ValidationMessageFor(model => model.SubmittedDate, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="sts-cte-field">
+                    @Html.LabelFor(model => model.ProjectName, htmlAttributes: new { @class = "control-label" })
+                    @Html.DropDownList("ProjectID", null, htmlAttributes: new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.ProjectName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="sts-cte-field">
+                    @Html.LabelFor(model => model.WorkStartTime, "Work Start Time", htmlAttributes: new { @class = "control-label" })
+                    @Html.EditorFor(model => model.WorkStartTime, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.WorkStartTime, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="sts-cte-field">
+                    @Html.LabelFor(model => model.WorkEndTime, "Work End Time", htmlAttributes: new { @class = "control-label" })
+                    @Html.EditorFor(model => model.WorkEndTime, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.WorkEndTime, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="sts-cte-field">
+                    @Html.LabelFor(model => model.Leave, htmlAttributes: new { @class = "control-label" })
+                    @Html.DropDownList("LeaveID", null, htmlAttributes: new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Leave, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="sts-cte-footer">
+                <button type="button" class="sts-cte-btn-back SubTime">Cancel</button>
+                <button type="button" id="create-timeentrysubmit-dialog-save" class="sts-cte-btn-save">
+                    <i class="fa fa-check"></i> Submit
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+
+    $(function () {
+
+        $('#SubmittedDate').datetimepicker({ format: 'DD/MM/YYYY', defaultDate: new Date() });
+       
+    });
+    $(document).on('focusin', '#WorkStartTime', function () {
+
+        $(this).datetimepicker({
+            format: 'YYYY/MM/DD HH:mm', maxDate: new Date(),
+            sideBySide: true
+        });
+    });
+
+    $(document).on('focusin', '#WorkEndTime', function () {
+
+        $(this).datetimepicker({
+            format: 'YYYY/MM/DD HH:mm', maxDate: new Date(),
+            sideBySide: true
+        });
+    });
+
+  
+ 
+
+
+
+    $("form").removeData("validator");
+    $("form").removeData("unobtrusiveValidation");
+    $.validator.unobtrusive.parse("form");
+
+
+</script>

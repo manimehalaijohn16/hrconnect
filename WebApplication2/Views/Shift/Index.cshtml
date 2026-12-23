@@ -1,0 +1,633 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.ShiftViewModel>
+@{
+    Layout = null;
+    var shiftList = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.ShiftViewModel>();
+    var totalShifts = shiftList.Count;
+    var gpsCount = shiftList.Count(s => s.GpsRequired);
+    var geoCount = shiftList.Count(s => s.GeofenceRequired);
+    var autoCount = shiftList.Count(s => s.AutoCheckout);
+
+    var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var serializedShifts = serializer.Serialize(shiftList.Select(s => new
+    {
+        shiftId = s.ShiftID,
+        policyId = s.PolicyID ?? "",
+        policyName = s.PolicyName ?? "",
+        linkedShift = s.LinkedShift ?? "",
+        normalCheckIn = s.NormalCheckIn ?? "",
+        normalCheckOut = s.NormalCheckOut ?? "",
+        minWorkHours = s.MinWorkHours ?? "",
+        halfDayHours = s.HalfDayHours ?? "",
+        gracePeriod = s.GracePeriodMinutes ?? 0,
+        gpsRequired = s.GpsRequired,
+        geofenceRequired = s.GeofenceRequired,
+        photoRequired = s.PhotoRequired,
+        allowWorkFromHome = s.AllowWorkFromHome,
+        autoCheckout = s.AutoCheckout
+    }));
+}
+
+<style>
+    .sts-shf-wrap {
+        --sts-navy-deep: #00307B;
+        --sts-blue: #00307B;
+        --sts-teal: #0d9488;
+        --sts-emerald: #059669;
+        --sts-indigo: #4f46e5;
+        --sts-surface: #ffffff;
+        --sts-bg: #ffffff;
+        --sts-text: #1e293b;
+        --sts-muted: #64748b;
+        --sts-border: #e2e8f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--sts-text);
+        padding: 20px 24px 32px;
+        background: var(--sts-bg);
+        min-height: calc(100vh - 64px);
+    }
+
+    .sts-shf-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
+    .sts-shf-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sts-shf-title { margin: 0; font-size: 24px; font-weight: 700; color: var(--sts-navy-deep); letter-spacing: -0.02em; line-height: 1.2; }
+    .sts-shf-roster-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: #EDF3FC; border: 1px solid #C7D8F4; color: #00245F; font-size: 12.5px; font-weight: 600; }
+    .sts-shf-roster-dot { width: 7px; height: 7px; border-radius: 50%; background: #00307B; box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.18); }
+    .sts-shf-subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--sts-muted); }
+    .sts-shf-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sts-shf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.18s ease; white-space: nowrap; }
+    .sts-shf-btn-outline { background: #ffffff; border-color: var(--sts-border); color: var(--sts-text); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .sts-shf-btn-outline:hover { background: #f1f5f9; border-color: #cbd5e1; color: var(--sts-navy-deep); }
+    .sts-shf-btn-primary { background: linear-gradient(135deg, #00307B 0%, #00245F 100%); color: #ffffff; box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25); }
+    .sts-shf-btn-primary:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); transform: translateY(-1px); color: #ffffff; }
+
+    .sts-shf-export-wrap { position: relative; display: inline-block; }
+    .sts-shf-export-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 170px; background: #ffffff; border: 1px solid var(--sts-border); border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); padding: 6px; z-index: 90; display: none; }
+    .sts-shf-export-menu.open { display: block; }
+    .sts-shf-export-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 12px; border: none; background: transparent; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--sts-text); text-align: left; cursor: pointer; }
+    .sts-shf-export-item:hover { background: #f1f5f9; color: var(--sts-blue); }
+
+    /* 4 KPI Cards */
+    .sts-shf-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .sts-shf-kpi-card { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--sts-border); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .sts-shf-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
+    .sts-shf-kpi-card.kpi-blue { background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid #00307B; }
+    .sts-shf-kpi-card.kpi-teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .sts-shf-kpi-card.kpi-indigo { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; border-top: 3px solid #4f46e5; }
+    .sts-shf-kpi-card.kpi-emerald { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0; border-top: 3px solid #059669; }
+
+    .sts-shf-kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+    .kpi-blue .sts-shf-kpi-label { color: #00307B; }
+    .kpi-teal .sts-shf-kpi-label { color: #115e59; }
+    .kpi-indigo .sts-shf-kpi-label { color: #3730a3; }
+    .kpi-emerald .sts-shf-kpi-label { color: #065f46; }
+
+    .sts-shf-kpi-value { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .kpi-blue .sts-shf-kpi-value { color: #00307B; }
+    .kpi-teal .sts-shf-kpi-value { color: #0d9488; }
+    .kpi-indigo .sts-shf-kpi-value { color: #4f46e5; }
+    .kpi-emerald .sts-shf-kpi-value { color: #059669; }
+
+    .sts-shf-kpi-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.88); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .kpi-blue .sts-shf-kpi-icon { color: #00307B; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.14); }
+    .kpi-teal .sts-shf-kpi-icon { color: #0d9488; box-shadow: 0 2px 6px rgba(13, 148, 136, 0.14); }
+    .kpi-indigo .sts-shf-kpi-icon { color: #4f46e5; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.14); }
+    .kpi-emerald .sts-shf-kpi-icon { color: #059669; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14); }
+
+    /* Toolbar */
+    .sts-shf-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #ffffff; border: 1px solid var(--sts-border); border-radius: 14px; padding: 12px 14px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04); }
+    .sts-shf-toolbar-left { display: flex; align-items: center; gap: 10px; flex: 1 1 420px; flex-wrap: wrap; }
+    .sts-shf-search-box { position: relative; flex: 1 1 260px; max-width: 380px; }
+    .sts-shf-search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 14px; pointer-events: none; }
+    .sts-shf-search-input { width: 100%; height: 38px; padding: 0 32px 0 36px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; color: var(--sts-text); background: #f8fafc; outline: none; }
+    .sts-shf-search-input:focus { background: #ffffff; border-color: var(--sts-blue); box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12); }
+    .sts-shf-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border: none; background: #e2e8f0; color: #475569; border-radius: 50%; font-size: 12px; display: none; align-items: center; justify-content: center; cursor: pointer; }
+    .sts-shf-search-clear.visible { display: inline-flex; }
+    .sts-shf-reset-btn { height: 38px; padding: 0 13px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 9px; font-size: 13px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .sts-shf-reset-btn:hover { background: #f1f5f9; color: var(--sts-navy-deep); }
+
+    .sts-shf-view-switcher { display: inline-flex; align-items: center; background: #f1f5f9; padding: 3px; border-radius: 10px; border: 1px solid var(--sts-border); }
+    .sts-shf-view-btn { height: 32px; padding: 0 12px; border: none; background: transparent; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--sts-muted); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .sts-shf-view-btn.active { background: var(--sts-navy-deep); color: #ffffff; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); }
+
+    /* Table */
+    .sts-shf-table-card { background: #ffffff; border: 1px solid var(--sts-border); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .sts-shf-table-scroll { overflow-x: auto; }
+    .sts-shf-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .sts-shf-table thead th { background: var(--sts-navy-deep); color: #ffffff; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 13px 16px; white-space: nowrap; cursor: pointer; user-select: none; }
+    .sts-shf-table tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.14s ease; }
+    .sts-shf-table tbody tr:hover { background: #f8fafc; }
+    .sts-shf-table tbody td { padding: 12px 16px; font-size: 13.5px; color: var(--sts-text); vertical-align: middle; }
+
+    .sts-shf-code-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 7px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; font-weight: 600; }
+    .sts-shf-name-text { font-weight: 600; color: var(--sts-navy-deep); }
+    .sts-shf-req-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+    .sts-shf-mini-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; }
+    .sts-shf-mini-badge.on-blue { background: #EDF3FC; color: #00307B; border: 1px solid #C7D8F4; }
+    .sts-shf-mini-badge.on-teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
+    .sts-shf-mini-badge.on-indigo { background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; }
+    .sts-shf-mini-badge.on-amber { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+    .sts-shf-mini-badge.on-emerald { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .sts-shf-mini-badge.off { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+    .sts-shf-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .sts-shf-icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; transition: all 0.15s ease; }
+    .sts-shf-icon-btn.view-btn { color: #00307B; }
+    .sts-shf-icon-btn.view-btn:hover { background: #EDF3FC; border-color: #93c5fd; }
+    .sts-shf-icon-btn.edit-btn { color: #0d9488; }
+    .sts-shf-icon-btn.edit-btn:hover { background: #f0fdfa; border-color: #5eead4; }
+    .sts-shf-icon-btn.del-btn { color: #e11d48; }
+    .sts-shf-icon-btn.del-btn:hover { background: #fff1f2; border-color: #fda4af; }
+
+    /* Grid View */
+    .sts-shf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .sts-shf-card { background: #ffffff; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; transition: transform 0.18s ease, box-shadow 0.18s ease; border: 1.5px solid #cbd5e1; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .sts-shf-card:hover { transform: translateY(-3px); }
+    .sts-shf-card.accent-0 { border-color: #93c5fd; box-shadow: 0 4px 16px rgba(0, 48, 123, 0.10); }
+    .sts-shf-card.accent-1 { border-color: #5eead4; box-shadow: 0 4px 16px rgba(13, 148, 136, 0.10); }
+    .sts-shf-card.accent-2 { border-color: #a5b4fc; box-shadow: 0 4px 16px rgba(79, 70, 229, 0.10); }
+    .sts-shf-card.accent-3 { border-color: #6ee7b7; box-shadow: 0 4px 16px rgba(5, 150, 105, 0.10); }
+    .sts-shf-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sts-shf-card-title { font-size: 16px; font-weight: 700; color: var(--sts-navy-deep); margin: 0; }
+    .sts-shf-card-meta { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+    .sts-shf-card-meta-row { display: flex; justify-content: space-between; gap: 10px; }
+    .sts-shf-card-meta-label { color: var(--sts-muted); font-weight: 500; }
+    .sts-shf-card-meta-val { color: var(--sts-text); font-weight: 600; text-align: right; }
+    .sts-shf-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+    .sts-shf-card-view-btn { flex: 1; height: 34px; border-radius: 8px; border: none; background: var(--sts-navy-deep); color: #ffffff; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+    .sts-shf-card-view-btn:hover { background: #00245F; }
+
+    /* Pagination */
+    .sts-shf-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 18px; padding: 12px 16px; background: #ffffff; border: 1px solid var(--sts-border); border-radius: 12px; }
+    .sts-shf-page-info { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sts-muted); }
+    .sts-shf-page-select { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--sts-text); font-size: 12.5px; font-weight: 600; }
+    .sts-shf-page-btns { display: flex; align-items: center; gap: 5px; }
+    .sts-shf-page-btn { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--sts-border); background: #ffffff; color: var(--sts-text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .sts-shf-page-btn.active { background: var(--sts-navy-deep); border-color: var(--sts-navy-deep); color: #ffffff; }
+    .sts-shf-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .sts-shf-empty { text-align: center; padding: 48px 20px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 14px; color: var(--sts-muted); }
+
+    @@media (max-width: 1100px) { .sts-shf-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 992px) { .sts-shf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 640px) { .sts-shf-wrap { padding: 14px; } .sts-shf-kpi-grid, .sts-shf-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-shf-wrap" id="stsShiftMasterDirectory">
+    <div class="sts-shf-header">
+        <div>
+            <div class="sts-shf-title-row">
+                <h1 class="sts-shf-title">Shift Master</h1>
+                <span class="sts-shf-roster-pill">
+                    <span class="sts-shf-roster-dot"></span>
+                    Live Roster (<span id="stsShfRosterCount">@totalShifts</span>)
+                </span>
+            </div>
+            <p class="sts-shf-subtitle">Manage shift policies, working hours, grace periods, and attendance requirements.</p>
+        </div>
+
+        <div class="sts-shf-header-actions">
+            <div class="sts-shf-export-wrap" id="stsShfExportWrap">
+                <button type="button" class="sts-shf-btn sts-shf-btn-outline" id="stsShfExportBtn">
+                    <i class="fa fa-download"></i>
+                    <span>Export</span>
+                    <i class="fa fa-caret-down"></i>
+                </button>
+                <div class="sts-shf-export-menu" id="stsShfExportMenu">
+                    <button type="button" class="sts-shf-export-item" data-export="copy"><i class="fa fa-files-o"></i> Copy</button>
+                    <button type="button" class="sts-shf-export-item" data-export="excel"><i class="fa fa-file-excel-o"></i> Excel</button>
+                    <button type="button" class="sts-shf-export-item" data-export="csv"><i class="fa fa-file-text-o"></i> CSV</button>
+                    <button type="button" class="sts-shf-export-item" data-export="pdf"><i class="fa fa-file-pdf-o"></i> PDF</button>
+                </div>
+            </div>
+
+            <button type="button" class="sts-shf-btn sts-shf-btn-primary" onclick="CreateShift()">
+                <i class="fa fa-plus"></i>
+                <span>Add Shift Policy</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="sts-shf-kpi-grid">
+        <div class="sts-shf-kpi-card kpi-blue">
+            <div>
+                <div class="sts-shf-kpi-label">Active Shift Policies</div>
+                <div class="sts-shf-kpi-value">@totalShifts</div>
+            </div>
+            <div class="sts-shf-kpi-icon"><i class="fa fa-clock-o"></i></div>
+        </div>
+
+        <div class="sts-shf-kpi-card kpi-teal">
+            <div>
+                <div class="sts-shf-kpi-label">GPS-Enabled Policies</div>
+                <div class="sts-shf-kpi-value">@gpsCount</div>
+            </div>
+            <div class="sts-shf-kpi-icon"><i class="fa fa-crosshairs"></i></div>
+        </div>
+
+        <div class="sts-shf-kpi-card kpi-indigo">
+            <div>
+                <div class="sts-shf-kpi-label">Geofence-Enabled</div>
+                <div class="sts-shf-kpi-value">@geoCount</div>
+            </div>
+            <div class="sts-shf-kpi-icon"><i class="fa fa-map-marker"></i></div>
+        </div>
+
+        <div class="sts-shf-kpi-card kpi-emerald">
+            <div>
+                <div class="sts-shf-kpi-label">Auto Checkout Enabled</div>
+                <div class="sts-shf-kpi-value">@autoCount</div>
+            </div>
+            <div class="sts-shf-kpi-icon"><i class="fa fa-cogs"></i></div>
+        </div>
+    </div>
+
+    <div class="sts-shf-toolbar">
+        <div class="sts-shf-toolbar-left">
+            <div class="sts-shf-search-box">
+                <i class="fa fa-search sts-shf-search-icon"></i>
+                <input type="text" id="stsShfSearchInput" class="sts-shf-search-input" placeholder="Search policy ID, policy name, or linked shift..." autocomplete="off" />
+                <button type="button" id="stsShfSearchClear" class="sts-shf-search-clear" title="Clear">&times;</button>
+            </div>
+            <button type="button" id="stsShfResetBtn" class="sts-shf-reset-btn">
+                <i class="fa fa-refresh"></i>
+                <span>Reset Filters</span>
+            </button>
+        </div>
+
+        <div class="sts-shf-view-switcher" role="group" aria-label="View Switcher">
+            <button type="button" class="sts-shf-view-btn active" data-view="table"><i class="fa fa-table"></i> Table</button>
+            <button type="button" class="sts-shf-view-btn" data-view="grid"><i class="fa fa-th-large"></i> Grid</button>
+        </div>
+    </div>
+
+    <div id="stsShfContentHost"></div>
+
+    <div class="sts-shf-pagination" id="stsShfPagination">
+        <div class="sts-shf-page-info">
+            <span id="stsShfPageSummary">Showing 0 to 0 of 0 entries</span>
+            <select id="stsShfPageSize" class="sts-shf-page-select" aria-label="Rows per page">
+                <option value="9">9 / page</option>
+                <option value="10" selected>10 / page</option>
+                <option value="25">25 / page</option>
+                <option value="50">50 / page</option>
+                <option value="100">100 / page</option>
+            </select>
+        </div>
+        <div class="sts-shf-page-btns" id="stsShfPageBtns"></div>
+    </div>
+
+    <div style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden;">
+        <table id="shiftExportTable">
+            <thead>
+                <tr>
+                    <th>Policy ID</th>
+                    <th>Policy Name</th>
+                    <th>Linked Shift</th>
+                    <th>Normal Working Hours</th>
+                    <th>Grace Period</th>
+                    <th>Auto Checkout</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Container for Create/Edit/Details -->
+<div id="shiftModal" class="modal fade" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-lg" style="width: 72%; max-width: 880px;">
+        <div class="modal-content" id="shiftModalContent" style="border-radius: 16px; overflow: hidden; border: none;"></div>
+    </div>
+</div>
+
+<script>
+    window.CreateShift = function () {
+        showLoading();
+        $.get("/Shift/Create", function (data) {
+            $('#shiftModalContent').html(data);
+            $('#shiftModal').modal('show');
+            hideLoading();
+        }).fail(function () {
+            hideLoading();
+            alertDialog("Failed to load shift creation form.");
+        });
+    };
+
+    window.EditShift = function (id) {
+        showLoading();
+        $.get("/Shift/Edit/" + id, function (data) {
+            $('#shiftModalContent').html(data);
+            $('#shiftModal').modal('show');
+            hideLoading();
+        }).fail(function () {
+            hideLoading();
+            alertDialog("Failed to load shift editing form.");
+        });
+    };
+
+    window.ViewShift = function (id) {
+        showLoading();
+        $.get("/Shift/Details/" + id, function (data) {
+            $('#shiftModalContent').html(data);
+            $('#shiftModal').modal('show');
+            hideLoading();
+        }).fail(function () {
+            hideLoading();
+            alertDialog("Failed to load shift details.");
+        });
+    };
+
+    window.DeleteShift = function (id) {
+        confirmDialogYesorNo("Are you sure you want to delete this Shift Policy?", window.DeleteShiftConfirmed, null, id);
+    };
+
+    window.DeleteShiftConfirmed = function (id) {
+        showLoading();
+        $.post("/Shift/Delete", { id: id }, function (data) {
+            hideLoading();
+            if (data && data.value === "OK") {
+                alertDialog("Shift Policy deleted successfully!");
+                $('.ShiftMaster').first().click();
+            } else {
+                alertDialog((data && data.value) || "Delete Shift Policy failed");
+            }
+        }).fail(function () {
+            hideLoading();
+            alertDialog("An error occurred while deleting the shift policy.");
+        });
+    };
+
+    // Save New Shift
+    $(document).off("click", "#btnSaveShift").on("click", "#btnSaveShift", function () {
+        var form = $('#createShiftForm');
+        if (!form.valid()) return false;
+        var btn = $('#btnSaveShift');
+        if (btn.prop('disabled') || btn.data('is-submitting')) return false;
+        btn.prop('disabled', true).data('is-submitting', true);
+        showLoading();
+        $.ajax({
+            url: '/Shift/Create',
+            type: 'POST',
+            data: form.serialize(),
+            success: function (data) {
+                hideLoading();
+                btn.prop('disabled', false).data('is-submitting', false);
+                if (data && data.value === "OK") {
+                    $('#shiftModal').modal('hide');
+                    alertDialog("Shift Policy saved successfully!");
+                    $('.ShiftMaster').first().click();
+                } else {
+                    alertDialog((data && data.value) || "Failed to save shift policy.");
+                }
+            },
+            error: function () {
+                hideLoading();
+                btn.prop('disabled', false).data('is-submitting', false);
+                alertDialog("An error occurred while saving the shift policy.");
+            }
+        });
+    });
+
+    // Update Existing Shift
+    $(document).off("click", "#btnUpdateShift").on("click", "#btnUpdateShift", function () {
+        var form = $('#editShiftForm');
+        if (!form.valid()) return false;
+        var btn = $('#btnUpdateShift');
+        if (btn.prop('disabled') || btn.data('is-submitting')) return false;
+        btn.prop('disabled', true).data('is-submitting', true);
+        showLoading();
+        $.ajax({
+            url: '/Shift/Edit',
+            type: 'POST',
+            data: form.serialize(),
+            success: function (data) {
+                hideLoading();
+                btn.prop('disabled', false).data('is-submitting', false);
+                if (data && data.value === "OK") {
+                    $('#shiftModal').modal('hide');
+                    alertDialog("Shift Policy updated successfully!");
+                    $('.ShiftMaster').first().click();
+                } else {
+                    alertDialog((data && data.value) || "Failed to update shift policy.");
+                }
+            },
+            error: function () {
+                hideLoading();
+                btn.prop('disabled', false).data('is-submitting', false);
+                alertDialog("An error occurred while updating the shift policy.");
+            }
+        });
+    });
+
+    (function () {
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('Setup', 'Shift Master');
+        }
+
+        var allShifts = @Html.Raw(serializedShifts);
+        var filteredShifts = allShifts.slice();
+        var currentView = 'table';
+        var currentPage = 1;
+        var pageSize = 10;
+        var sortField = '';
+        var sortAsc = true;
+        var exportDt = null;
+
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return '';
+            return String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function applyFilters() {
+            var q = ($('#stsShfSearchInput').val() || '').trim().toLowerCase();
+            $('#stsShfSearchClear').toggleClass('visible', q.length > 0);
+            filteredShifts = allShifts.filter(function (item) {
+                if (!q) return true;
+                return (item.policyId && item.policyId.toLowerCase().indexOf(q) !== -1) ||
+                       (item.policyName && item.policyName.toLowerCase().indexOf(q) !== -1) ||
+                       (item.linkedShift && item.linkedShift.toLowerCase().indexOf(q) !== -1);
+            });
+            if (sortField) {
+                filteredShifts.sort(function (a, b) {
+                    var va = (a[sortField] || '').toString().toLowerCase();
+                    var vb = (b[sortField] || '').toString().toLowerCase();
+                    if (va < vb) return sortAsc ? -1 : 1;
+                    if (va > vb) return sortAsc ? 1 : -1;
+                    return 0;
+                });
+            }
+            $('#stsShfRosterCount').text(filteredShifts.length);
+            currentPage = 1;
+            renderCurrentView();
+            syncExportTable();
+        }
+
+        function getPagedItems() {
+            var start = (currentPage - 1) * pageSize;
+            return filteredShifts.slice(start, start + pageSize);
+        }
+
+        function renderReqBadges(item) {
+            var html = '<div class="sts-shf-req-badges">';
+            if (item.gpsRequired) html += '<span class="sts-shf-mini-badge on-teal">GPS</span>';
+            if (item.geofenceRequired) html += '<span class="sts-shf-mini-badge on-indigo">Geofence</span>';
+            if (item.photoRequired) html += '<span class="sts-shf-mini-badge on-blue">Photo</span>';
+            if (item.allowWorkFromHome) html += '<span class="sts-shf-mini-badge on-amber">WFH</span>';
+            if (!item.gpsRequired && !item.geofenceRequired && !item.photoRequired && !item.allowWorkFromHome) {
+                html += '<span class="sts-shf-mini-badge off">None</span>';
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function renderActions(id) {
+            return '<div class="sts-shf-actions">' +
+                '<button type="button" class="sts-shf-icon-btn view-btn" title="View Shift Details" onclick="ViewShift(' + id + ')"><i class="fa fa-eye"></i></button>' +
+                '<button type="button" class="sts-shf-icon-btn edit-btn" title="Edit Shift" onclick="EditShift(' + id + ')"><i class="fa fa-pencil"></i></button>' +
+                '<button type="button" class="sts-shf-icon-btn del-btn" title="Delete Shift" onclick="DeleteShift(' + id + ')"><i class="fa fa-trash-o"></i></button>' +
+                '</div>';
+        }
+
+        function sortIcon(field) {
+            if (sortField !== field) return ' <i class="fa fa-sort" style="opacity:0.45;"></i>';
+            return sortAsc ? ' <i class="fa fa-sort-asc"></i>' : ' <i class="fa fa-sort-desc"></i>';
+        }
+
+        function renderTable(items) {
+            var html = '<div class="sts-shf-table-card"><div class="sts-shf-table-scroll"><table class="sts-shf-table">' +
+                '<thead><tr>' +
+                '<th data-sort="policyId">Policy ID' + sortIcon('policyId') + '</th>' +
+                '<th data-sort="policyName">Policy Name' + sortIcon('policyName') + '</th>' +
+                '<th data-sort="linkedShift">Linked Shift' + sortIcon('linkedShift') + '</th>' +
+                '<th>Normal Working Hours</th>' +
+                '<th>Grace Period</th>' +
+                '<th>Attendance Requirements</th>' +
+                '<th>Auto Checkout</th>' +
+                '<th style="text-align:right; cursor:default;">Actions</th>' +
+                '</tr></thead><tbody>';
+
+            items.forEach(function (item) {
+                var timings = (item.normalCheckIn || '-') + ' - ' + (item.normalCheckOut || '-');
+                html += '<tr>' +
+                    '<td><span class="sts-shf-code-pill">' + escapeHtml(item.policyId || '-') + '</span></td>' +
+                    '<td><span class="sts-shf-name-text">' + escapeHtml(item.policyName || '-') + '</span></td>' +
+                    '<td>' + escapeHtml(item.linkedShift || '-') + '</td>' +
+                    '<td>' + escapeHtml(timings) + '</td>' +
+                    '<td>' + item.gracePeriod + ' mins</td>' +
+                    '<td>' + renderReqBadges(item) + '</td>' +
+                    '<td><span class="sts-shf-mini-badge ' + (item.autoCheckout ? 'on-emerald' : 'off') + '">' + (item.autoCheckout ? 'Enabled' : 'Disabled') + '</span></td>' +
+                    '<td style="text-align:right;">' + renderActions(item.shiftId) + '</td>' +
+                    '</tr>';
+            });
+            html += '</tbody></table></div></div>';
+            return html;
+        }
+
+        function renderGrid(items) {
+            var html = '<div class="sts-shf-grid">';
+            items.forEach(function (item, idx) {
+                var globalIdx = idx + (currentPage - 1) * pageSize;
+                html += '<div class="sts-shf-card accent-' + (globalIdx % 4) + '">' +
+                    '<div class="sts-shf-card-top">' +
+                        '<span class="sts-shf-code-pill">' + escapeHtml(item.policyId || '-') + '</span>' +
+                        '<span class="sts-shf-mini-badge ' + (item.autoCheckout ? 'on-emerald' : 'off') + '">Auto: ' + (item.autoCheckout ? 'On' : 'Off') + '</span>' +
+                    '</div>' +
+                    '<h3 class="sts-shf-card-title">' + escapeHtml(item.policyName || '-') + '</h3>' +
+                    '<div class="sts-shf-card-meta">' +
+                        '<div class="sts-shf-card-meta-row"><span class="sts-shf-card-meta-label">Linked Shift</span><span class="sts-shf-card-meta-val">' + escapeHtml(item.linkedShift || '-') + '</span></div>' +
+                        '<div class="sts-shf-card-meta-row"><span class="sts-shf-card-meta-label">Timings</span><span class="sts-shf-card-meta-val">' + escapeHtml((item.normalCheckIn || '-') + ' - ' + (item.normalCheckOut || '-')) + '</span></div>' +
+                        '<div class="sts-shf-card-meta-row"><span class="sts-shf-card-meta-label">Grace</span><span class="sts-shf-card-meta-val">' + item.gracePeriod + ' mins</span></div>' +
+                    '</div>' +
+                    renderReqBadges(item) +
+                    '<div class="sts-shf-card-footer">' +
+                        '<button type="button" class="sts-shf-card-view-btn" onclick="ViewShift(' + item.shiftId + ')"><i class="fa fa-eye"></i> View Details</button>' +
+                        '<button type="button" class="sts-shf-icon-btn edit-btn" title="Edit" onclick="EditShift(' + item.shiftId + ')"><i class="fa fa-pencil"></i></button>' +
+                        '<button type="button" class="sts-shf-icon-btn del-btn" title="Delete" onclick="DeleteShift(' + item.shiftId + ')"><i class="fa fa-trash-o"></i></button>' +
+                    '</div>' +
+                '</div>';
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function renderPagination() {
+            var total = filteredShifts.length;
+            var totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+            var startIdx = total === 0 ? 0 : ((currentPage - 1) * pageSize) + 1;
+            var endIdx = Math.min(total, currentPage * pageSize);
+            $('#stsShfPageSummary').text('Showing ' + startIdx + ' to ' + endIdx + ' of ' + total + ' entries');
+            var btnsHtml = '<button type="button" class="sts-shf-page-btn" data-page="' + (currentPage - 1) + '" ' + (currentPage <= 1 ? 'disabled' : '') + '>Prev</button>';
+            for (var p = 1; p <= totalPages; p++) {
+                if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+                    btnsHtml += '<button type="button" class="sts-shf-page-btn ' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
+                } else if (Math.abs(p - currentPage) === 2) {
+                    btnsHtml += '<span style="padding:0 4px; color:#94a3b8;">...</span>';
+                }
+            }
+            btnsHtml += '<button type="button" class="sts-shf-page-btn" data-page="' + (currentPage + 1) + '" ' + (currentPage >= totalPages ? 'disabled' : '') + '>Next</button>';
+            $('#stsShfPageBtns').html(btnsHtml);
+        }
+
+        function renderCurrentView() {
+            var items = getPagedItems();
+            var $host = $('#stsShfContentHost');
+            if (!items.length) {
+                $host.html('<div class="sts-shf-empty"><i class="fa fa-clock-o" style="font-size:28px; margin-bottom:10px; display:block;"></i><strong>No shift policies found</strong></div>');
+                renderPagination();
+                return;
+            }
+            if (currentView === 'grid') $host.html(renderGrid(items));
+            else $host.html(renderTable(items));
+            renderPagination();
+        }
+
+        function syncExportTable() {
+            if (!$.fn.DataTable) return;
+            if (exportDt) { exportDt.destroy(); exportDt = null; }
+            var tbodyHtml = '';
+            filteredShifts.forEach(function (item) {
+                tbodyHtml += '<tr><td>' + escapeHtml(item.policyId) + '</td><td>' + escapeHtml(item.policyName) + '</td><td>' + escapeHtml(item.linkedShift) + '</td><td>' + escapeHtml((item.normalCheckIn || '-') + ' - ' + (item.normalCheckOut || '-')) + '</td><td>' + item.gracePeriod + ' mins</td><td>' + (item.autoCheckout ? 'Enabled' : 'Disabled') + '</td></tr>';
+            });
+            $('#shiftExportTable tbody').html(tbodyHtml);
+            exportDt = $('#shiftExportTable').DataTable({ dom: 'Bfrtip', paging: false, searching: false, info: false, buttons: ['copyHtml5', 'excelHtml5', 'csvHtml5', 'pdfHtml5'] });
+        }
+
+        $('#stsShfSearchInput').on('input', applyFilters);
+        $('#stsShfSearchClear').on('click', function () { $('#stsShfSearchInput').val(''); applyFilters(); });
+        $('#stsShfResetBtn').on('click', function () { $('#stsShfSearchInput').val(''); sortField = ''; applyFilters(); });
+        $('#stsShfContentHost').on('click', 'th[data-sort]', function () {
+            var f = $(this).data('sort');
+            if (!f) return;
+            if (sortField === f) sortAsc = !sortAsc; else { sortField = f; sortAsc = true; }
+            applyFilters();
+        });
+        $('.sts-shf-view-btn').on('click', function () {
+            var v = $(this).data('view');
+            if (!v || v === currentView) return;
+            currentView = v;
+            $('.sts-shf-view-btn').removeClass('active');
+            $(this).addClass('active');
+            if (currentView === 'grid' && pageSize === 10) { pageSize = 9; $('#stsShfPageSize').val('9'); }
+            else if (currentView !== 'grid' && pageSize === 9) { pageSize = 10; $('#stsShfPageSize').val('10'); }
+            currentPage = 1;
+            renderCurrentView();
+        });
+        $('#stsShfPageSize').on('change', function () { pageSize = parseInt($(this).val(), 10) || 10; currentPage = 1; renderCurrentView(); });
+        $('#stsShfPageBtns').on('click', '.sts-shf-page-btn', function () {
+            var p = parseInt($(this).data('page'), 10);
+            if (!isNaN(p) && p >= 1) { currentPage = p; renderCurrentView(); }
+        });
+        $('#stsShfExportBtn').on('click', function (e) { e.stopPropagation(); $('#stsShfExportMenu').toggleClass('open'); });
+        $(document).off('click.stsShfExport').on('click.stsShfExport', function () { $('#stsShfExportMenu').removeClass('open'); });
+        $('#stsShfExportMenu').on('click', '.sts-shf-export-item', function () {
+            var type = $(this).data('export');
+            $('#stsShfExportMenu').removeClass('open');
+            if (!exportDt) return;
+            var idxMap = { copy: 0, excel: 1, csv: 2, pdf: 3 };
+            if (idxMap[type] !== undefined) exportDt.button(idxMap[type]).trigger();
+        });
+
+        renderCurrentView();
+        syncExportTable();
+    })();
+</script>

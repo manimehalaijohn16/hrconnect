@@ -1,0 +1,1668 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.EmployeeViewModel>
+@using Eng360Web.Models.Utility
+@{
+    Layout = null;
+    var employees = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.EmployeeViewModel>();
+    var totalCount = employees.Count;
+    var activeCount = employees.Count(e => e.IsActive == 1);
+    var inactiveCount = employees.Count(e => e.IsActive != 1);
+
+    var designations = employees
+        .Where(e => !string.IsNullOrWhiteSpace(e.Designation))
+        .Select(e => e.Designation.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(d => d)
+        .ToList();
+
+    var managers = employees
+        .Where(e => !string.IsNullOrWhiteSpace(e.ReportManager))
+        .Select(e => e.ReportManager.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(m => m)
+        .ToList();
+
+    var dateFormat = AppSettings.GetDateFormat();
+    var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var empPayload = employees.Select(e =>
+    {
+        DateTime parsedDoj;
+        string formattedDoj = "";
+        long dojTicks = 0;
+        if (!string.IsNullOrWhiteSpace(e.DoJ) && DateTime.TryParse(e.DoJ, out parsedDoj))
+        {
+            formattedDoj = parsedDoj.ToString(dateFormat);
+            dojTicks = parsedDoj.Ticks;
+        }
+        return new
+        {
+            userId = e.UserID,
+            empId = e.EmpID ?? "",
+            firstName = e.FirstName ?? "",
+            lastName = e.LastName ?? "",
+            fullName = ((e.FirstName ?? "") + " " + (e.LastName ?? "")).Trim(),
+            doj = formattedDoj,
+            dojTicks = dojTicks,
+            designation = e.Designation ?? "",
+            reportManager = e.ReportManager ?? "",
+            groupId = e.GroupID ?? 0,
+            groupName = e.eng_usergroup != null ? (e.eng_usergroup.GroupName ?? "") : "",
+            email = (e.eng_address_master != null && !string.IsNullOrWhiteSpace(e.eng_address_master.Email)) ? e.eng_address_master.Email : (e.Email ?? ""),
+            mobile = e.eng_address_master != null ? (e.eng_address_master.Mobile ?? "") : "",
+            isActive = e.IsActive ?? 0
+        };
+    }).ToList();
+    var empJson = serializer.Serialize(empPayload);
+}
+
+<style>
+    :root {
+        --sts-navy-deep: #00307B;
+        --sts-navy: #00307B;
+        --sts-navy-dark: #22325C;
+        --sts-navy-light: #334572;
+        --sts-slate: #536489;
+        --sts-blue: #00307B;
+        --sts-blue-hover: #00245F;
+        --sts-blue-soft: #6f9dcd;
+        --sts-cyan: #3FBDF1;
+        --sts-orange: #f98715;
+        --sts-amber: #f59e0b;
+
+        --sts-surface: #ffffff;
+        --sts-bg-light: #f8fafc;
+        --sts-bg-page: #fafafa;
+        --sts-text-dark: #1e293b;
+        --sts-text-muted: #64748b;
+        --sts-border: #e2e8f0;
+        --sts-border-input: #cbd5e1;
+
+        --employee-success: #059669;
+        --employee-success-soft: #ecfdf5;
+        --employee-teal: #0d9488;
+        --employee-teal-soft: #f0fdfa;
+        --employee-cyan: #0891b2;
+        --employee-cyan-soft: #ecfeff;
+        --employee-violet: #7c3aed;
+        --employee-violet-soft: #f5f3ff;
+        --employee-indigo: #4f46e5;
+        --employee-indigo-soft: #eef2ff;
+        --employee-warning: #d97706;
+        --employee-warning-soft: #fffbeb;
+        --employee-danger: #e11d48;
+        --employee-danger-soft: #fff1f2;
+
+        --sts-dir-navy: var(--sts-navy);
+        --sts-dir-navy-hover: var(--sts-navy-deep);
+        --sts-dir-royal: var(--sts-blue);
+        --sts-dir-emerald: var(--employee-success);
+        --sts-dir-emerald-bg: var(--employee-success-soft);
+        --sts-dir-bg: var(--sts-bg-light);
+        --sts-dir-card: var(--sts-surface);
+        --sts-dir-border: var(--sts-border);
+        --sts-dir-text: var(--sts-text-dark);
+        --sts-dir-muted: var(--sts-text-muted);
+        --sts-dir-soft: #F1F5F9;
+        --sts-dir-amber: var(--employee-warning);
+        --sts-dir-amber-bg: var(--employee-warning-soft);
+    }
+
+    .sts-emp-page {
+        background-color: var(--sts-dir-bg);
+        padding: 4px 0 24px 0;
+        color: var(--sts-dir-text);
+    }
+
+    /* Header (directly on page background, no card container) */
+    .sts-emp-header {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 4px 0 12px 0;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        box-shadow: none;
+    }
+
+    .sts-emp-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sts-emp-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--sts-dir-navy);
+        margin: 0;
+    }
+
+    .sts-live-roster {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--sts-dir-emerald-bg);
+        color: var(--sts-dir-emerald);
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+    .sts-live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--sts-dir-emerald);
+    }
+
+    .sts-emp-subtitle {
+        font-size: 13px;
+        color: var(--sts-dir-muted);
+        margin: 4px 0 0 0;
+    }
+
+    .sts-emp-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sts-btn-navy {
+        background-color: var(--sts-blue);
+        border: 1px solid var(--sts-blue);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.25);
+        transition: background-color 0.15s ease;
+    }
+
+    .sts-btn-navy:hover, .sts-btn-navy:focus {
+        background-color: var(--sts-blue-hover);
+        border-color: var(--sts-blue-hover);
+        color: #ffffff;
+    }
+
+    .sts-btn-outline {
+        background-color: #ffffff;
+        border: 1px solid var(--sts-dir-border);
+        color: var(--sts-dir-navy);
+        font-weight: 600;
+        font-size: 13px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sts-btn-outline:hover {
+        background-color: var(--sts-dir-soft);
+        border-color: #cbd5e1;
+        color: var(--sts-dir-navy);
+    }
+
+    /* KPI Cards */
+    .sts-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .sts-kpi-card {
+        background: var(--sts-dir-card);
+        border: 1px solid var(--sts-dir-border);
+        border-radius: 12px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.04);
+    }
+
+    .sts-kpi-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 4px 12px rgba(0, 48, 123, 0.07);
+    }
+
+    .sts-kpi-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--sts-dir-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 4px;
+    }
+
+    .sts-kpi-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--sts-dir-navy);
+        line-height: 1.1;
+    }
+
+    .sts-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .sts-kpi-icon--navy { background: #EDF3FC; color: var(--sts-blue); }
+    .sts-kpi-icon--emerald { background: var(--employee-success-soft); color: var(--employee-success); }
+    .sts-kpi-icon--rose { background: var(--employee-danger-soft); color: var(--employee-danger); }
+
+    /* Toolbar */
+    .sts-toolbar-card {
+        background: var(--sts-dir-card);
+        border: 1px solid var(--sts-dir-border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.04);
+    }
+
+    .sts-toolbar-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-start;
+        margin-bottom: 0;
+    }
+
+    .sts-search-box {
+        position: relative;
+        flex: 1 1 220px;
+        min-width: 200px;
+    }
+
+    .sts-search-box .fa-search {
+        position: absolute;
+        left: 12px;
+        top: 11px;
+        color: #94a3b8;
+    }
+
+    .sts-search-input {
+        width: 100%;
+        height: 38px;
+        padding: 6px 34px 6px 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: var(--sts-dir-text);
+        outline: none;
+    }
+
+    .sts-search-input:focus {
+        border-color: var(--sts-dir-royal);
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-search-clear {
+        position: absolute;
+        right: 8px;
+        top: 7px;
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        display: none;
+        padding: 3px 6px;
+    }
+
+    .sts-status-pills {
+        display: inline-flex;
+        background: var(--sts-dir-soft);
+        padding: 3px;
+        border-radius: 8px;
+        border: 1px solid var(--sts-dir-border);
+    }
+
+    .sts-status-pill {
+        border: none;
+        background: transparent;
+        padding: 5px 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--sts-dir-muted);
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .sts-status-pill.active {
+        background: var(--sts-dir-navy);
+        color: #ffffff;
+    }
+
+    .sts-view-switcher {
+        display: inline-flex;
+        border: 1px solid var(--sts-dir-border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .sts-view-btn {
+        border: none;
+        background: #ffffff;
+        color: var(--sts-dir-muted);
+        padding: 6px 11px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border-right: 1px solid var(--sts-dir-border);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .sts-view-btn:last-child { border-right: none; }
+    .sts-view-btn.active {
+        background: var(--sts-dir-navy);
+        color: #ffffff;
+    }
+
+    .sts-toolbar-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        padding-top: 10px;
+        border-top: 1px solid var(--sts-dir-soft);
+    }
+
+    .sts-filter-select {
+        height: 34px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        padding: 4px 10px;
+        font-size: 12.5px;
+        color: var(--sts-dir-text);
+        background: #ffffff;
+        min-width: 165px;
+    }
+
+    /* Bulk Banner */
+    .sts-bulk-banner {
+        display: none;
+        background: #EDF3FC;
+        border: 1px solid #C7D8F4;
+        border-radius: 10px;
+        padding: 10px 16px;
+        margin-bottom: 14px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .sts-bulk-banner.visible { display: flex; }
+
+    /* Main Content Container */
+    .sts-directory-card {
+        background: var(--sts-dir-card);
+        border: 1px solid var(--sts-dir-border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.04);
+    }
+
+    .sts-dir-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+    }
+
+    .sts-dir-table thead th {
+        background: var(--sts-dir-navy);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--sts-dir-navy);
+        white-space: nowrap;
+    }
+
+    .sts-dir-table tbody td {
+        padding: 12px 14px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--sts-dir-soft);
+        font-size: 13px;
+        color: var(--sts-dir-text);
+    }
+
+    .sts-dir-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .sts-emp-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
+
+    .sts-emp-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--sts-dir-navy);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .sts-emp-name {
+        font-weight: 600;
+        color: var(--sts-dir-navy);
+        display: block;
+    }
+
+    .sts-emp-name:hover { text-decoration: underline; }
+
+    .sts-emp-code {
+        font-size: 11.5px;
+        color: var(--sts-dir-muted);
+        font-family: monospace;
+    }
+
+    .sts-badge-active {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: var(--employee-success-soft);
+        color: var(--employee-success);
+    }
+
+    .sts-badge-inactive {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: var(--employee-danger-soft);
+        color: var(--employee-danger);
+    }
+
+    .sts-doc-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--sts-dir-amber-bg);
+        color: var(--sts-dir-amber);
+        border: 1px solid #fde68a;
+        cursor: pointer;
+    }
+
+    .sts-doc-btn:hover { background: #fef3c7; }
+
+    .sts-action-btn {
+        padding: 5px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--sts-dir-border);
+        background: #ffffff;
+        color: var(--sts-dir-navy);
+        cursor: pointer;
+        font-size: 12.5px;
+        margin-right: 3px;
+    }
+
+    .sts-action-btn:hover {
+        background: var(--sts-dir-soft);
+        border-color: #cbd5e1;
+    }
+
+    /* Grid View (3x3: 3 columns on desktop, 2 on tablet, 1 on mobile) */
+    .sts-grid-container {
+        display: none;
+        padding: 18px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .sts-grid-card {
+        background: #ffffff;
+        border: 1px solid var(--sts-dir-border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sts-grid-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 6px 18px rgba(0, 48, 123, 0.08);
+    }
+
+    .sts-grid-avatar-lg {
+        width: 58px;
+        height: 58px;
+        border-radius: 9999px;
+        background: #ffffff;
+        border: 2px solid var(--sts-dir-navy);
+        color: var(--sts-dir-navy);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 auto 8px auto;
+    }
+
+    .sts-grid-kv {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        line-height: 1.75;
+        gap: 12px;
+        max-width: 240px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .sts-grid-kv span:first-child { color: var(--sts-dir-muted); }
+    .sts-grid-kv strong { color: var(--sts-dir-text); font-weight: 600; text-align: right; }
+
+    .sts-grid-profile-btn {
+        flex: 0 0 auto;
+        min-width: 112px;
+        height: 28px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 9999px;
+        background: var(--sts-dir-navy);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .sts-grid-profile-btn:hover {
+        background: var(--sts-dir-navy-hover);
+    }
+
+    @@media (max-width: 1200px) {
+        .sts-grid-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 640px) {
+        .sts-grid-container { grid-template-columns: 1fr; }
+    }
+
+    .sts-grid-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 6px 16px rgba(0, 48, 123, 0.08);
+    }
+
+    /* Compact List View */
+    .sts-list-container {
+        display: none;
+        padding: 10px 18px;
+    }
+
+    .sts-list-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--sts-dir-soft);
+    }
+
+    .sts-list-row:last-child { border-bottom: none; }
+
+    /* Pagination Bar */
+    .sts-pagination-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 18px;
+        border-top: 1px solid var(--sts-dir-border);
+        background: #ffffff;
+        font-size: 12.5px;
+        color: var(--sts-dir-muted);
+    }
+
+    .sts-page-btns {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+    }
+
+    .sts-page-btn {
+        min-width: 30px;
+        height: 30px;
+        padding: 0 8px;
+        border-radius: 6px;
+        border: 1px solid var(--sts-dir-border);
+        background: #ffffff;
+        color: var(--sts-dir-navy);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .sts-page-btn.active {
+        background: var(--sts-dir-navy);
+        color: #ffffff;
+        border-color: var(--sts-dir-navy);
+    }
+
+    .sts-page-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    /* Slide-over Profile Drawer */
+    .sts-drawer-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1050;
+    }
+
+    .sts-drawer-backdrop.open { display: block; }
+
+    .sts-profile-drawer {
+        position: fixed;
+        top: 0;
+        right: -520px;
+        width: 100%;
+        max-width: 480px;
+        height: 100vh;
+        background: #ffffff;
+        z-index: 1060;
+        box-shadow: -8px 0 32px rgba(15, 23, 42, 0.18);
+        display: flex;
+        flex-direction: column;
+        transition: right 0.22s ease;
+    }
+
+    .sts-profile-drawer.open { right: 0; }
+
+    .sts-drawer-header {
+        background: var(--sts-dir-navy);
+        color: #ffffff;
+        padding: 18px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .sts-drawer-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 20px;
+        background: var(--sts-dir-bg);
+    }
+
+    .sts-drawer-section {
+        background: #ffffff;
+        border: 1px solid var(--sts-dir-border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+    }
+
+    .sts-drawer-sec-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--sts-dir-navy);
+        margin: 0 0 10px 0;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--sts-dir-soft);
+    }
+
+    .sts-drawer-kv {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 5px 0;
+        font-size: 12.5px;
+    }
+
+    .sts-drawer-kv span:first-child { color: var(--sts-dir-muted); }
+    .sts-drawer-kv strong { color: var(--sts-dir-text); text-align: right; }
+
+    .sts-drawer-footer {
+        padding: 14px 20px;
+        border-top: 1px solid var(--sts-dir-border);
+        background: #ffffff;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    /* Toast */
+    .sts-emp-toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 1090;
+        background: var(--sts-dir-navy);
+        color: #ffffff;
+        padding: 11px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+        display: none;
+    }
+
+    /* Hidden DataTable wrapper solely for native STS-branded Export triggers */
+    .sts-hidden-export-wrap {
+        position: absolute;
+        left: -9999px;
+        top: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+
+    /* Custom STS Dropdown (Replaces Ash-Grey OS Select Popup) */
+    .sts-dir-cselect {
+        position: relative;
+        display: inline-block;
+    }
+
+    .sts-dir-cselect-btn {
+        height: 38px;
+        min-width: 165px;
+        padding: 0 32px 0 12px;
+        background: #FFFFFF;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: var(--sts-dir-text);
+        text-align: left;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .sts-dir-cselect.is-compact .sts-dir-cselect-btn {
+        height: 30px;
+        min-width: 105px;
+        font-size: 12px;
+        padding: 0 26px 0 10px;
+    }
+
+    .sts-dir-cselect.open .sts-dir-cselect-btn, .sts-dir-cselect-btn:focus {
+        outline: none;
+        border-color: var(--sts-dir-navy);
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-dir-cselect-caret {
+        position: absolute;
+        right: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--sts-dir-navy);
+        pointer-events: none;
+        font-size: 12px;
+        transition: transform 150ms ease;
+    }
+
+    .sts-dir-cselect.open .sts-dir-cselect-caret {
+        transform: translateY(-50%) rotate(180deg);
+    }
+
+    .sts-dir-cselect-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        min-width: 100%;
+        max-height: 240px;
+        overflow-y: auto;
+        background: #FFFFFF;
+        border: 1px solid var(--sts-dir-border);
+        border-radius: 10px;
+        box-shadow: 0 12px 28px -6px rgba(0, 48, 123, 0.18);
+        padding: 4px;
+        z-index: 1060;
+        display: none;
+    }
+
+    .sts-dir-cselect.open .sts-dir-cselect-menu {
+        display: block;
+    }
+
+    .sts-dir-cselect-opt {
+        display: block;
+        width: 100%;
+        padding: 7px 10px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        text-align: left;
+        font-size: 13px;
+        color: var(--sts-dir-text);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .sts-dir-cselect-opt:hover {
+        background: #EDF3FC;
+        color: var(--sts-dir-navy);
+    }
+
+    .sts-dir-cselect-opt.is-selected {
+        background: var(--sts-dir-navy);
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+
+    @@media (max-width: 768px) {
+        .sts-kpi-grid { grid-template-columns: 1fr; }
+        .sts-emp-header { padding: 14px 16px; }
+    }
+</style>
+
+<div class="sts-emp-page">
+    <!-- Directory Header -->
+    <div class="sts-emp-header">
+        <div>
+            <div class="sts-emp-title-row">
+                <h2 class="sts-emp-title">Employee Directory</h2>
+                <span class="sts-live-roster">
+                    <span class="sts-live-dot"></span> Live Roster (@totalCount)
+                </span>
+            </div>
+            <p class="sts-emp-subtitle">View, search and manage employee information across your organization.</p>
+        </div>
+        <div class="sts-emp-header-actions">
+            <div class="btn-group">
+                <button type="button" class="sts-btn-outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa fa-download"></i> Export <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right">
+                    <li><a href="javascript:void(0);" onclick="triggerEmpExport('copy')"><i class="fa fa-files-o"></i> Copy to Clipboard</a></li>
+                    <li><a href="javascript:void(0);" onclick="triggerEmpExport('excel')"><i class="fa fa-file-excel-o text-success"></i> Export Excel (.xlsx)</a></li>
+                    <li><a href="javascript:void(0);" onclick="triggerEmpExport('csv')"><i class="fa fa-file-text-o text-info"></i> Export CSV (.csv)</a></li>
+                    <li><a href="javascript:void(0);" onclick="triggerEmpExport('pdf')"><i class="fa fa-file-pdf-o text-danger"></i> Export PDF (.pdf)</a></li>
+                </ul>
+            </div>
+            <button type="button" class="sts-btn-navy" onclick="CreateEmployee()">
+                <i class="fa fa-plus"></i> Add New Employee
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="sts-kpi-grid">
+        <div class="sts-kpi-card" style="background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid var(--sts-blue);" onclick="setStatusFilter('all')">
+            <div>
+                <div class="sts-kpi-label" style="color: var(--sts-navy);">Total Employees</div>
+                <div class="sts-kpi-value" id="kpiTotal" style="color: var(--sts-navy-deep);">@totalCount</div>
+            </div>
+            <div class="sts-kpi-icon" style="background: rgba(255, 255, 255, 0.85); color: var(--sts-blue); box-shadow: 0 2px 6px rgba(0, 48, 123, 0.14);"><i class="fa fa-users"></i></div>
+        </div>
+        <div class="sts-kpi-card" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0; border-top: 3px solid var(--employee-success);" onclick="setStatusFilter('active')">
+            <div>
+                <div class="sts-kpi-label" style="color: #065f46;">Active Employees</div>
+                <div class="sts-kpi-value" id="kpiActive" style="color: var(--employee-success);">@activeCount</div>
+            </div>
+            <div class="sts-kpi-icon" style="background: rgba(255, 255, 255, 0.85); color: var(--employee-success); box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14);"><i class="fa fa-user-plus"></i></div>
+        </div>
+        <div class="sts-kpi-card" style="background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border-color: #fecdd3; border-top: 3px solid var(--employee-danger);" onclick="setStatusFilter('inactive')">
+            <div>
+                <div class="sts-kpi-label" style="color: #9f1239;">Inactive Employees</div>
+                <div class="sts-kpi-value" id="kpiInactive" style="color: var(--employee-danger);">@inactiveCount</div>
+            </div>
+            <div class="sts-kpi-icon" style="background: rgba(255, 255, 255, 0.85); color: var(--employee-danger); box-shadow: 0 2px 6px rgba(225, 29, 72, 0.14);"><i class="fa fa-user-times"></i></div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Toolbar (Single Line) -->
+    <div class="sts-toolbar-card">
+        <div class="sts-toolbar-top">
+            <div class="sts-search-box">
+                <i class="fa fa-search"></i>
+                <input type="text" id="empSearchInput" class="sts-search-input" placeholder="Search Employees (code, name, designation, manager...)" />
+                <button type="button" id="btnClearEmpSearch" class="sts-search-clear" title="Clear search"><i class="fa fa-times"></i></button>
+            </div>
+
+            <select id="filterDesignation" class="sts-filter-select" style="min-width: 165px;">
+                <option value="">All Designations</option>
+                @foreach (var d in designations)
+                {
+                    <option value="@d">@d</option>
+                }
+            </select>
+
+            <select id="filterManager" class="sts-filter-select" style="min-width: 180px;">
+                <option value="">All Reporting Managers</option>
+                @foreach (var m in managers)
+                {
+                    <option value="@m">@m</option>
+                }
+            </select>
+
+            <button type="button" id="btnResetEmpFilters" class="sts-btn-outline" style="height: 38px; padding: 0 13px; font-size: 12.5px; white-space: nowrap;">
+                <i class="fa fa-refresh"></i> Reset Filters
+            </button>
+
+            <div class="sts-view-switcher" role="group" aria-label="View Switcher" style="margin-left: auto;">
+                <button type="button" class="sts-view-btn active" data-view="table"><i class="fa fa-table"></i> Table</button>
+                <button type="button" class="sts-view-btn" data-view="grid"><i class="fa fa-th-large"></i> Grid</button>
+                <button type="button" class="sts-view-btn" data-view="list"><i class="fa fa-list"></i> List</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Action Banner -->
+    <div id="empBulkBanner" class="sts-bulk-banner">
+        <div style="font-size: 13px; font-weight: 600; color: var(--sts-dir-navy);">
+            <i class="fa fa-check-square-o"></i> <span id="bulkSelectedCount">0</span> employee(s) selected
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-success btn-sm" onclick="executeBulkStatus(1)"><i class="fa fa-check"></i> Set Active</button>
+            <button type="button" class="btn btn-warning btn-sm" onclick="executeBulkStatus(0)"><i class="fa fa-ban"></i> Set Inactive</button>
+            <button type="button" class="btn btn-default btn-sm" onclick="clearEmpSelection()">Clear Selection</button>
+        </div>
+    </div>
+
+    <!-- Directory Content Card -->
+    <div class="sts-directory-card">
+        <!-- 1. Table View -->
+        <div id="empTableView" class="table-responsive">
+            <table class="sts-dir-table" id="emplyeeTable">
+                <thead>
+                    <tr>
+                        <th style="width: 38px;"><input type="checkbox" id="chkSelectAllEmp" title="Select all visible" /></th>
+                        <th>Employee Name</th>
+                        <th>Employee Code</th>
+                        <th>Designation</th>
+                        <th>Reporting Manager</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th style="width: 130px; white-space: nowrap;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="empTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- 2. Grid View -->
+        <div id="empGridView" class="sts-grid-container"></div>
+
+        <!-- 3. Compact List View -->
+        <div id="empListView" class="sts-list-container"></div>
+
+        <!-- Empty State -->
+        <div id="empEmptyState" style="display: none; text-align: center; padding: 48px 20px;">
+            <i class="fa fa-users" style="font-size: 38px; color: #cbd5e1; margin-bottom: 10px;"></i>
+            <h4 style="color: var(--sts-dir-navy); font-weight: 600; margin: 0 0 6px 0;">No matching employees found</h4>
+            <p style="color: var(--sts-dir-muted); font-size: 13px; margin-bottom: 14px;">Try adjusting your search or filter criteria.</p>
+            <button type="button" class="sts-btn-outline" onclick="$('#btnResetEmpFilters').click()">Reset Filters</button>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="sts-pagination-bar">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="empPagingInfo">Showing 0 to 0 of 0 entries</span>
+                <select id="empPageSize" class="sts-filter-select" style="min-width: 72px; height: 28px; padding: 2px 6px;">
+                    <option value="9">9 / page</option>
+                    <option value="10" selected>10 / page</option>
+                    <option value="25">25 / page</option>
+                    <option value="50">50 / page</option>
+                    <option value="100">100 / page</option>
+                </select>
+            </div>
+            <div id="empPaginationBtns" class="sts-page-btns"></div>
+        </div>
+    </div>
+
+    <!-- Hidden Export DataTable (filtered records synchronized for native STS-branded Excel/PDF/CSV/Copy) -->
+    <div class="sts-hidden-export-wrap" aria-hidden="true">
+        <table id="empExportTable">
+            <thead>
+                <tr>
+                    <th>Employee Name</th>
+                    <th>Employee Code</th>
+                    <th>Designation</th>
+                    <th>Reporting Manager</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Employee Profile Slide-over Drawer -->
+<div id="empDrawerBackdrop" class="sts-drawer-backdrop" onclick="closeEmployeeDrawer()"></div>
+<aside id="empProfileDrawer" class="sts-profile-drawer" aria-label="Employee Profile Drawer">
+    <div class="sts-drawer-header">
+        <div>
+            <h4 id="drawerEmpName" style="margin: 0; font-weight: 700; font-size: 16px;">Employee Profile</h4>
+            <small id="drawerEmpCode" style="color: #cbd5e1;"></small>
+        </div>
+        <button type="button" class="close" style="color: #ffffff; opacity: 0.9;" onclick="closeEmployeeDrawer()" aria-label="Close">&times;</button>
+    </div>
+    <div id="empDrawerBody" class="sts-drawer-body"></div>
+    <div class="sts-drawer-footer">
+        <button type="button" class="sts-btn-outline" onclick="closeEmployeeDrawer()">Close</button>
+        <div style="display: flex; gap: 8px;">
+            <button type="button" id="drawerBtnFullDetails" class="sts-btn-outline">Full Details</button>
+            <button type="button" id="drawerBtnEdit" class="sts-btn-navy"><i class="fa fa-pencil"></i> Edit Record</button>
+        </div>
+    </div>
+</aside>
+
+<div id="stsEmpToast" class="sts-emp-toast"></div>
+
+<script>
+    window.CreateEmployee = function () {
+        var url = '@Url.Action("Create", "Employee")';
+        if (typeof showLoading === 'function') { showLoading(); }
+        $.get(url, function (data) {
+            $('#create-employee-dialog-container').html(data);
+            $('#create-employee-dialog').modal('show');
+            if (typeof hideLoading === 'function') { hideLoading(); }
+        }).fail(function (xhr) {
+            if (typeof hideLoading === 'function') { hideLoading(); }
+            if (typeof alertDialog === 'function') { alertDialog("Failed to load Add Employee form (HTTP " + (xhr.status || 'Error') + ")."); }
+        });
+    };
+
+    window.EditEmployee = function (id) {
+        if (!id) return;
+        var url = '@Url.Action("Edit", "Employee")/' + encodeURIComponent(id);
+        if (typeof showLoading === 'function') { showLoading(); }
+        $.get(url, function (data) {
+            $('#create-employee-dialog-container').html(data);
+            $('#create-employee-dialog').modal('show');
+            if (typeof hideLoading === 'function') { hideLoading(); }
+        }).fail(function (xhr) {
+            if (typeof hideLoading === 'function') { hideLoading(); }
+            if (typeof alertDialog === 'function') { alertDialog("Failed to load Edit Employee form (HTTP " + (xhr.status || 'Error') + ")."); }
+        });
+    };
+
+    window.ViewEmployee = function (id) {
+        if (!id) return;
+        var url = '@Url.Action("Edit", "Employee")/' + encodeURIComponent(id) + '?mode=view';
+        if (typeof showLoading === 'function') { showLoading(); }
+        $.get(url, function (data) {
+            $('#create-employee-dialog-container').html(data);
+            $('#create-employee-dialog').modal('show');
+            if (typeof hideLoading === 'function') { hideLoading(); }
+        }).fail(function (xhr) {
+            if (typeof hideLoading === 'function') { hideLoading(); }
+            if (typeof alertDialog === 'function') { alertDialog("Failed to load Employee Details (HTTP " + (xhr.status || 'Error') + ")."); }
+        });
+    };
+
+    (function () {
+        var allEmployees = @Html.Raw(empJson);
+        var filteredEmployees = allEmployees.slice();
+        var selectedIds = {};
+        var currentView = 'table';
+        var currentStatus = 'all';
+        var currentPage = 1;
+        var pageSize = 10;
+        var exportDt = null;
+        var antiForgeryToken = '@Html.AntiForgeryTokenForAjaxPost()';
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getInitials(name) {
+            var parts = (name || '').trim().split(/\s+/);
+            if (parts.length === 0 || !parts[0]) return 'EM';
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function showToast(msg) {
+            var $t = $('#stsEmpToast');
+            $t.text(msg).fadeIn(150);
+            clearTimeout(window.__stsEmpToastTimer);
+            window.__stsEmpToastTimer = setTimeout(function () { $t.fadeOut(250); }, 2800);
+        }
+
+        function applyFiltersAndSort() {
+            var search = ($('#empSearchInput').val() || '').trim().toLowerCase();
+            var desig = $('#filterDesignation').val() || '';
+            var mgr = $('#filterManager').val() || '';
+
+            $('#btnClearEmpSearch').toggle(search.length > 0);
+
+            filteredEmployees = allEmployees.filter(function (e) {
+                if (currentStatus === 'active' && e.isActive !== 1) return false;
+                if (currentStatus === 'inactive' && e.isActive === 1) return false;
+
+                if (desig && e.designation.toLowerCase() !== desig.toLowerCase()) return false;
+                if (mgr && e.reportManager.toLowerCase() !== mgr.toLowerCase()) return false;
+
+                if (search) {
+                    var hay = (e.empId + ' ' + e.firstName + ' ' + e.lastName + ' ' + e.fullName + ' ' + e.designation + ' ' + e.reportManager + ' ' + e.email + ' ' + e.mobile).toLowerCase();
+                    if (hay.indexOf(search) === -1) return false;
+                }
+                return true;
+            });
+
+            filteredEmployees.sort(function (a, b) {
+                return a.fullName.localeCompare(b.fullName);
+            });
+
+            currentPage = 1;
+            renderCurrentView();
+            syncExportTable();
+        }
+
+        function getPagedEmployees() {
+            var start = (currentPage - 1) * pageSize;
+            return filteredEmployees.slice(start, start + pageSize);
+        }
+
+        function updateBulkBanner() {
+            var keys = Object.keys(selectedIds).filter(function (k) { return selectedIds[k]; });
+            $('#bulkSelectedCount').text(keys.length);
+            $('#empBulkBanner').toggleClass('visible', keys.length > 0);
+        }
+
+        var avatarPalettes = [
+            { bg: '#00307B', soft: '#EDF3FC', border: '#00307B' },
+            { bg: '#00307B', soft: '#EDF3FC', border: '#00307B' },
+            { bg: '#0d9488', soft: '#f0fdfa', border: '#0d9488' },
+            { bg: '#4f46e5', soft: '#eef2ff', border: '#4f46e5' },
+            { bg: '#7c3aed', soft: '#f5f3ff', border: '#7c3aed' },
+            { bg: '#0891b2', soft: '#ecfeff', border: '#0891b2' },
+            { bg: '#d97706', soft: '#fffbeb', border: '#d97706' }
+        ];
+
+        function getAvatarPalette(id) {
+            var idx = Math.abs(parseInt(id, 10) || 0) % avatarPalettes.length;
+            return avatarPalettes[idx];
+        }
+
+        function renderActionButtons(e) {
+            var btns = '<div style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">';
+            btns += '<button type="button" class="sts-action-btn" style="color:#00307B;" title="View Employee" onclick="ViewEmployee(' + e.userId + ')"><i class="fa fa-eye"></i></button>';
+            btns += '<button type="button" class="sts-action-btn" style="color:#4f46e5;" title="Edit Employee" onclick="EditEmployee(' + e.userId + ')"><i class="fa fa-pencil"></i></button>';
+            if (e.isActive === 1) {
+                btns += '<button type="button" class="sts-action-btn" style="color:#e11d48;" title="Deactivate Employee" onclick="DeactivateEmployee(' + e.userId + ')"><i class="fa fa-ban"></i></button>';
+            } else {
+                btns += '<button type="button" class="sts-action-btn" style="color:#059669;" title="Activate Employee" onclick="ActivateEmployee(' + e.userId + ')"><i class="fa fa-check-circle"></i></button>';
+            }
+            btns += '</div>';
+            return btns;
+        }
+
+        function renderDocBadge(e) {
+            if (e.hasDocs) {
+                return '<button type="button" class="sts-doc-btn" onclick="ViewDoc(' + e.userId + ')"><i class="fa fa-folder-open"></i> View (' + e.fileCount + ')</button>';
+            }
+            return '<span style="font-size:12px;color:#94a3b8;">None</span>';
+        }
+
+        function renderStatusBadge(e) {
+            return e.isActive === 1
+                ? '<span class="sts-badge-active"><i class="fa fa-circle" style="font-size:7px;"></i> Active</span>'
+                : '<span class="sts-badge-inactive"><i class="fa fa-circle" style="font-size:7px;"></i> Inactive</span>';
+        }
+
+        function renderCurrentView() {
+            var paged = getPagedEmployees();
+            var isEmpty = filteredEmployees.length === 0;
+
+            $('#empEmptyState').toggle(isEmpty);
+            $('#empTableView').toggle(!isEmpty && currentView === 'table');
+            $('#empGridView').css('display', (!isEmpty && currentView === 'grid') ? 'grid' : 'none');
+            $('#empListView').toggle(!isEmpty && currentView === 'list');
+
+            if (currentView === 'table') {
+                var rowsHtml = paged.map(function (e) {
+                    var checked = selectedIds[e.userId] ? 'checked' : '';
+                    var pal = getAvatarPalette(e.userId);
+                    return '<tr>' +
+                        '<td><input type="checkbox" class="emp-row-chk" data-id="' + e.userId + '" ' + checked + ' /></td>' +
+                        '<td><div class="sts-emp-cell" onclick="ViewEmployee(' + e.userId + ')">' +
+                            '<div class="sts-emp-avatar" style="background:' + pal.bg + ';">' + escapeHtml(getInitials(e.fullName)) + '</div>' +
+                            '<div><span class="sts-emp-name">' + escapeHtml(e.fullName) + '</span></div>' +
+                        '</div></td>' +
+                        '<td><span style="font-family:monospace;font-size:12.5px;font-weight:600;color:#00307B;background:#f1f5f9;padding:3px 8px;border-radius:6px;">' + escapeHtml(e.empId || '-') + '</span></td>' +
+                        '<td>' + escapeHtml(e.designation || '-') + '</td>' +
+                        '<td>' + escapeHtml(e.reportManager || '-') + '</td>' +
+                        '<td>' + escapeHtml(e.email || '-') + '</td>' +
+                        '<td>' + renderStatusBadge(e) + '</td>' +
+                        '<td style="white-space:nowrap;">' + renderActionButtons(e) + '</td>' +
+                        '</tr>';
+                }).join('');
+                $('#empTableBody').html(rowsHtml);
+            } else if (currentView === 'grid') {
+                var cardsHtml = paged.map(function (e) {
+                    var checked = selectedIds[e.userId] ? 'checked' : '';
+                    var pal = getAvatarPalette(e.userId);
+                    return '<div class="sts-grid-card" style="border-top: 3px solid ' + pal.bg + ';">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                            '<div style="display:flex;align-items:center;gap:6px;">' +
+                                '<input type="checkbox" class="emp-row-chk" data-id="' + e.userId + '" ' + checked + ' />' +
+                                '<span style="font-family:monospace;font-size:11.5px;font-weight:600;color:#475569;background:#f1f5f9;padding:2px 8px;border-radius:9999px;">' + escapeHtml(e.empId || '-') + '</span>' +
+                            '</div>' +
+                            renderStatusBadge(e) +
+                        '</div>' +
+                        '<div style="text-align:center;padding:4px 0;cursor:pointer;" onclick="ViewEmployee(' + e.userId + ')">' +
+                            '<div class="sts-grid-avatar-lg" style="background:' + pal.soft + ';border-color:' + pal.border + ';color:' + pal.bg + ';">' + escapeHtml(getInitials(e.fullName)) + '</div>' +
+                            '<div style="font-size:14.5px;font-weight:700;color:#00307B;line-height:1.3;">' + escapeHtml(e.fullName) + '</div>' +
+                            '<div style="margin-top:6px;"><span style="display:inline-block;background:#eef2ff;color:#4f46e5;font-size:11.5px;font-weight:600;padding:2px 10px;border-radius:9999px;">' + escapeHtml(e.designation || 'Employee') + '</span></div>' +
+                        '</div>' +
+                        '<div style="padding-top:6px;border-top:1px solid #f1f5f9;">' +
+                            '<div class="sts-grid-kv"><span>Joined</span><strong>' + escapeHtml(e.doj || '-') + '</strong></div>' +
+                            '<div class="sts-grid-kv"><span>Manager</span><strong>' + escapeHtml(e.reportManager || '-') + '</strong></div>' +
+                        '</div>' +
+                        '<div style="display:flex;justify-content:center;align-items:center;gap:8px;">' +
+                            '<button type="button" class="sts-grid-profile-btn" onclick="ViewEmployee(' + e.userId + ')">Profile</button>' +
+                            renderActionButtons(e) +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+                $('#empGridView').html(cardsHtml);
+            } else {
+                var listHtml = paged.map(function (e) {
+                    var checked = selectedIds[e.userId] ? 'checked' : '';
+                    var pal = getAvatarPalette(e.userId);
+                    return '<div class="sts-list-row">' +
+                        '<div style="display:flex;align-items:center;gap:12px;">' +
+                            '<input type="checkbox" class="emp-row-chk" data-id="' + e.userId + '" ' + checked + ' />' +
+                            '<div class="sts-emp-cell" onclick="ViewEmployee(' + e.userId + ')">' +
+                                '<div class="sts-emp-avatar" style="background:' + pal.bg + ';">' + escapeHtml(getInitials(e.fullName)) + '</div>' +
+                                '<div><span class="sts-emp-name">' + escapeHtml(e.fullName) + ' (' + escapeHtml(e.empId) + ')</span>' +
+                                '<span class="sts-emp-code">' + escapeHtml(e.designation || '-') + ' &bull; Mgr: ' + escapeHtml(e.reportManager || '-') + '</span></div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+                            renderStatusBadge(e) + '<div>' + renderActionButtons(e) + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+                $('#empListView').html(listHtml);
+            }
+
+            // Sync Select-All checkbox
+            var allVisibleSelected = paged.length > 0 && paged.every(function (e) { return !!selectedIds[e.userId]; });
+            $('#chkSelectAllEmp').prop('checked', allVisibleSelected);
+
+            renderPagination();
+            updateBulkBanner();
+        }
+
+        function renderPagination() {
+            var total = filteredEmployees.length;
+            var totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            var startIdx = total === 0 ? 0 : ((currentPage - 1) * pageSize + 1);
+            var endIdx = Math.min(total, currentPage * pageSize);
+            $('#empPagingInfo').text('Showing ' + startIdx + ' to ' + endIdx + ' of ' + total + ' entries');
+
+            var btnsHtml = '<button type="button" class="sts-page-btn" ' + (currentPage <= 1 ? 'disabled' : '') + ' data-page="' + (currentPage - 1) + '">Prev</button>';
+            var startP = Math.max(1, currentPage - 2);
+            var endP = Math.min(totalPages, startP + 4);
+            for (var p = startP; p <= endP; p++) {
+                btnsHtml += '<button type="button" class="sts-page-btn ' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
+            }
+            btnsHtml += '<button type="button" class="sts-page-btn" ' + (currentPage >= totalPages ? 'disabled' : '') + ' data-page="' + (currentPage + 1) + '">Next</button>';
+            $('#empPaginationBtns').html(btnsHtml);
+        }
+
+        function syncExportTable() {
+            if (exportDt) {
+                exportDt.destroy();
+                exportDt = null;
+            }
+            var exportRows = filteredEmployees.map(function (e) {
+                return '<tr>' +
+                    '<td>' + escapeHtml(e.fullName) + '</td>' +
+                    '<td>' + escapeHtml(e.empId) + '</td>' +
+                    '<td>' + escapeHtml(e.designation || '-') + '</td>' +
+                    '<td>' + escapeHtml(e.reportManager || '-') + '</td>' +
+                    '<td>' + escapeHtml(e.email || '-') + '</td>' +
+                    '<td>' + (e.isActive === 1 ? 'Active' : 'Inactive') + '</td>' +
+                    '</tr>';
+            }).join('');
+            $('#empExportTable tbody').html(exportRows);
+
+            var todayStr = new Date().toLocaleDateString();
+            exportDt = $('#empExportTable').DataTable({
+                paging: false,
+                searching: false,
+                info: false,
+                dom: 'Bfrtip',
+                buttons: [
+                    { extend: 'copyHtml5', title: 'HR Connect Employee Directory (' + todayStr + ')' },
+                    { extend: 'excelHtml5', title: 'STS_Employee_Directory', filename: 'STS_Employee_Directory' },
+                    { extend: 'csvHtml5', title: 'STS_Employee_Directory', filename: 'STS_Employee_Directory' },
+                    {
+                        extend: 'pdfHtml5',
+                        title: 'HR Connect - Employee Directory',
+                        filename: 'STS_Employee_Directory',
+                        orientation: 'landscape',
+                        pageSize: 'A4',
+                        customize: function (doc) {
+                            doc.content.splice(0, 0, {
+                                text: 'HR Connect | Generated: ' + todayStr,
+                                fontSize: 10,
+                                color: '#64748B',
+                                margin: [0, 0, 0, 8]
+                            });
+                            if (doc.styles && doc.styles.tableHeader) {
+                                doc.styles.tableHeader.fillColor = '#00307B';
+                                doc.styles.tableHeader.color = '#FFFFFF';
+                                doc.styles.tableHeader.fontSize = 10;
+                            }
+                            doc.footer = function (page, pages) {
+                                return {
+                                    columns: [
+                                        { text: 'Cybervault Innovations - HR Connect Enterprise HRMS', alignment: 'left', fontSize: 8, color: '#64748B', margin: [40, 0] },
+                                        { text: 'Page ' + page + ' of ' + pages, alignment: 'right', fontSize: 8, color: '#64748B', margin: [0, 0, 40, 0] }
+                                    ]
+                                };
+                            };
+                        }
+                    }
+                ]
+            });
+        }
+
+        window.triggerEmpExport = function (type) {
+            if (filteredEmployees.length === 0) {
+                showToast('No employee records to export.');
+                return;
+            }
+            var idxMap = { copy: 0, excel: 1, csv: 2, pdf: 3 };
+            var idx = idxMap[type];
+            if (exportDt && idx !== undefined) {
+                exportDt.button(idx).trigger();
+                showToast(type === 'copy' ? 'Copied ' + filteredEmployees.length + ' record(s) to clipboard.' : 'Exporting ' + filteredEmployees.length + ' record(s)...');
+            }
+        };
+
+        window.setStatusFilter = function (st) {
+            currentStatus = st;
+            $('.sts-status-pill').removeClass('active');
+            $('.sts-status-pill[data-status="' + st + '"]').addClass('active');
+            applyFiltersAndSort();
+        };
+
+        window.clearEmpSelection = function () {
+            selectedIds = {};
+            $('.emp-row-chk, #chkSelectAllEmp').prop('checked', false);
+            updateBulkBanner();
+        };
+
+        window.executeBulkStatus = function (newStatus) {
+            var ids = Object.keys(selectedIds).filter(function (k) { return selectedIds[k]; }).map(Number);
+            if (ids.length === 0) return;
+
+            var label = newStatus === 1 ? 'Activate' : 'Deactivate';
+            var tokenVal = $('input[name="__RequestVerificationToken"]').last().val() || '';
+            confirmDialogYesorNo('Are you sure you want to ' + label + ' ' + ids.length + ' selected employee(s)?', function () {
+                showLoading();
+                $.ajax({
+                    url: '/Employee/BulkUpdateStatus',
+                    type: 'POST',
+                    traditional: true,
+                    data: { ids: ids, status: newStatus, __RequestVerificationToken: tokenVal },
+                    success: function (res) {
+                        hideLoading();
+                        if (res && res.value === 'OK') {
+                            showToast('Updated ' + (res.updatedCount || ids.length) + ' employee(s) successfully.');
+                            $('.Employee').click();
+                        } else {
+                            alertDialog((res && res.value) || 'Bulk update failed.');
+                        }
+                    },
+                    error: function () {
+                        hideLoading();
+                        alertDialog('Server error performing bulk status update.');
+                    }
+                });
+            });
+        };
+
+        window.openEmployeeDrawer = function (userId) {
+            $('#empDrawerBackdrop, #empProfileDrawer').addClass('open');
+            $('#drawerEmpName').text('Loading...');
+            $('#drawerEmpCode').text('');
+            $('#empDrawerBody').html('<div style="text-align:center;padding:40px;"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i><p style="margin-top:10px;color:#64748b;">Loading employee profile...</p></div>');
+
+            $.get('/Employee/GetEmployeeProfileJson/' + userId, function (res) {
+                if (!res || !res.success || !res.employee) {
+                    $('#empDrawerBody').html('<div class="alert alert-danger">Could not load employee details.</div>');
+                    return;
+                }
+                var emp = res.employee;
+                var docs = res.documents || [];
+                $('#drawerEmpName').text(emp.fullName || 'Employee');
+                $('#drawerEmpCode').text((emp.empId || '') + (emp.designation ? ' • ' + emp.designation : ''));
+
+                $('#drawerBtnEdit').off('click').on('click', function () {
+                    closeEmployeeDrawer();
+                    EditEmployee(emp.userId);
+                });
+                $('#drawerBtnFullDetails').off('click').on('click', function () {
+                    closeEmployeeDrawer();
+                    ViewEmployee(emp.userId);
+                });
+
+                var docsHtml = docs.length > 0
+                    ? docs.map(function (d) {
+                        return '<div class="sts-drawer-kv"><span><i class="fa fa-file-o text-warning"></i> ' + escapeHtml(d.fileName) + '</span>' +
+                            '<a href="/Employee/DownloadDoc/' + d.id + '" class="btn btn-xs btn-default"><i class="fa fa-download"></i> Download</a></div>';
+                    }).join('')
+                    : '<div style="font-size:12.5px;color:#94a3b8;">No documents uploaded.</div>';
+
+                var html = '' +
+                    '<div class="sts-drawer-section">' +
+                        '<h5 class="sts-drawer-sec-title">Employment &amp; Organization</h5>' +
+                        '<div class="sts-drawer-kv"><span>Status</span><strong>' + (emp.isActive === 1 ? '<span class="sts-badge-active">Active</span>' : '<span class="sts-badge-inactive">Inactive</span>') + '</strong></div>' +
+                        '<div class="sts-drawer-kv"><span>Employee Code</span><strong>' + escapeHtml(emp.empId || '-') + '</strong></div>' +
+                        '<div class="sts-drawer-kv"><span>Designation</span><strong>' + escapeHtml(emp.designation || '-') + '</strong></div>' +
+                        '<div class="sts-drawer-kv"><span>Role / Group</span><strong>' + escapeHtml(emp.groupName || '-') + '</strong></div>' +
+                        '<div class="sts-drawer-kv"><span>Reporting Manager</span><strong>' + escapeHtml(emp.reportManager || '-') + '</strong></div>' +
+                        '<div class="sts-drawer-kv"><span>Date of Join</span><strong>' + escapeHtml(emp.doJ || '-') + '</strong></div>' +
+                    '</div>' +
+                    '<div class="sts-drawer-section">' +
+                        '<h5 class="sts-drawer-sec-title">Contact &amp; Personal</h5>' +
+                        '<div class="sts-drawer-kv"><span>Email</span><strong>' + escapeHtml(emp.email || '-') + '</strong></div>' +
+                        '<div class="sts-drawer-kv"><span>Mobile</span><strong>' + escapeHtml(emp.mobile || '-') + '</strong></div>' +
+                        '<div class="sts-drawer-kv"><span>Gender / Nationality</span><strong>' + escapeHtml((emp.gender || '-') + ' / ' + (emp.nationality || '-')) + '</strong></div>' +
+                        '<div class="sts-drawer-kv"><span>Address</span><strong>' + escapeHtml(emp.address || '-') + '</strong></div>' +
+                    '</div>' +
+                    '<div class="sts-drawer-section">' +
+                        '<h5 class="sts-drawer-sec-title">Documents (' + docs.length + ')</h5>' +
+                        docsHtml +
+                    '</div>' +
+                    '<div class="sts-drawer-section">' +
+                        '<h5 class="sts-drawer-sec-title">Audit Information</h5>' +
+                        '<div class="sts-drawer-kv"><span>Created Date</span><strong>' + escapeHtml(emp.createdDate || '-') + '</strong></div>' +
+                        '<div class="sts-drawer-kv"><span>Last Updated</span><strong>' + escapeHtml(emp.updatedDate || '-') + '</strong></div>' +
+                    '</div>';
+
+                $('#empDrawerBody').html(html);
+            }).fail(function () {
+                $('#empDrawerBody').html('<div class="alert alert-danger">Network error loading employee profile.</div>');
+            });
+        };
+
+        window.closeEmployeeDrawer = function () {
+            $('#empDrawerBackdrop, #empProfileDrawer').removeClass('open');
+        };
+
+        // Event bindings
+        $('#empSearchInput').on('keyup input', applyFiltersAndSort);
+        $('#btnClearEmpSearch').on('click', function () {
+            $('#empSearchInput').val('');
+            applyFiltersAndSort();
+        });
+        $('#filterDesignation, #filterManager').on('change', applyFiltersAndSort);
+
+        $('.sts-view-btn').on('click', function () {
+            $('.sts-view-btn').removeClass('active');
+            $(this).addClass('active');
+            currentView = $(this).data('view');
+            if (currentView === 'grid' && (pageSize === 10 || pageSize === 12)) {
+                pageSize = 9;
+                currentPage = 1;
+                $('#empPageSize').val('9').trigger('stsSync');
+            }
+            renderCurrentView();
+        });
+
+        $('#btnResetEmpFilters').on('click', function () {
+            $('#empSearchInput').val('');
+            $('#filterDesignation').val('').trigger('stsSync');
+            $('#filterManager').val('').trigger('stsSync');
+            setStatusFilter('all');
+        });
+
+        $('.sts-emp-page select.sts-filter-select').each(function () {
+            var $sel = $(this);
+            if ($sel.data('stsDirCselect')) return;
+            $sel.data('stsDirCselect', true);
+            $sel.css({ position: 'absolute', opacity: 0, pointerEvents: 'none', width: '1px', height: '1px' });
+
+            var isCompact = $sel.attr('id') === 'empPageSize';
+            var $wrap = $('<div class="sts-dir-cselect' + (isCompact ? ' is-compact' : '') + '"></div>');
+            var $btn = $('<button type="button" class="sts-dir-cselect-btn"></button>');
+            var $caret = $('<i class="fa fa-chevron-down sts-dir-cselect-caret" aria-hidden="true"></i>');
+            var $menu = $('<div class="sts-dir-cselect-menu"></div>');
+
+            function syncDirSelect() {
+                var curr = String($sel.val() || '');
+                var $opt = $sel.find('option:selected');
+                $btn.text($opt.length ? $opt.text() : '');
+                $menu.find('.sts-dir-cselect-opt').each(function () {
+                    $(this).toggleClass('is-selected', $(this).attr('data-val') === curr);
+                });
+            }
+
+            $sel.find('option').each(function () {
+                var val = $(this).attr('value');
+                if (val === undefined) val = $(this).text();
+                var $item = $('<button type="button" class="sts-dir-cselect-opt"></button>')
+                    .attr('data-val', val)
+                    .text($(this).text());
+                $item.on('click', function (e) {
+                    e.stopPropagation();
+                    $sel.val(val).trigger('change');
+                    syncDirSelect();
+                    $wrap.removeClass('open');
+                });
+                $menu.append($item);
+            });
+
+            $btn.on('click', function (e) {
+                e.stopPropagation();
+                var wasOpen = $wrap.hasClass('open');
+                $('.sts-dir-cselect.open').removeClass('open');
+                if (!wasOpen) $wrap.addClass('open');
+            });
+
+            $sel.on('change stsSync', syncDirSelect);
+            $sel.after($wrap.append($btn, $caret, $menu));
+            syncDirSelect();
+        });
+
+        $(document).off('click.stsDirCselect').on('click.stsDirCselect', function () {
+            $('.sts-dir-cselect.open').removeClass('open');
+        });
+
+        $('#empPageSize').on('change', function () {
+            pageSize = parseInt($(this).val(), 10) || 10;
+            currentPage = 1;
+            renderCurrentView();
+        });
+
+        $(document).off('click.empPage').on('click.empPage', '.sts-page-btn', function () {
+            var p = parseInt($(this).data('page'), 10);
+            if (!isNaN(p) && p >= 1) {
+                currentPage = p;
+                renderCurrentView();
+            }
+        });
+
+        $(document).off('change.empChk').on('change.empChk', '.emp-row-chk', function () {
+            var id = $(this).data('id');
+            selectedIds[id] = $(this).is(':checked');
+            updateBulkBanner();
+        });
+
+        $('#chkSelectAllEmp').on('change', function () {
+            var checked = $(this).is(':checked');
+            getPagedEmployees().forEach(function (e) {
+                selectedIds[e.userId] = checked;
+            });
+            renderCurrentView();
+        });
+
+        // Initial render
+        applyFiltersAndSort();
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('ERP Master', 'Employee Directory');
+        }
+    })();
+</script>
+@Html.AntiForgeryToken()

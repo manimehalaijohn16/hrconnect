@@ -1,0 +1,197 @@
+@model Eng360Web.Models.ViewModel.PayrollViewModel
+
+@{
+    Layout = null;
+    var fmtDate = Eng360Web.Models.Utility.AppSettings.GetDateFormat();
+    Func<string, string> safeVal = v => string.IsNullOrWhiteSpace(v) ? "-" : v;
+    var doj = (Model.eng_employee_profile != null && Model.eng_employee_profile.DoJ != null)
+        ? Convert.ToDateTime(Model.eng_employee_profile.DoJ).ToString(fmtDate) : "-";
+    var crdt = Model.CreatedDate != null ? Convert.ToDateTime(Model.CreatedDate).ToString(fmtDate) : "-";
+    var updt = Model.UpdatedDate != null ? Convert.ToDateTime(Model.UpdatedDate).ToString(fmtDate) : "-";
+    var paydt = Model.PayDate != null ? Convert.ToDateTime(Model.PayDate).ToString(fmtDate) : "-";
+    var stdt = Model.StartDate != null ? Convert.ToDateTime(Model.StartDate).ToString(fmtDate) : "-";
+    var enddt = Model.EndDate != null ? Convert.ToDateTime(Model.EndDate).ToString(fmtDate) : "-";
+}
+
+<style>
+    .sts-mod-modal { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0F172A; background: #FFFFFF; border-radius: 16px; overflow: hidden; }
+    .sts-mod-modal-header { background: linear-gradient(135deg, #00307B 0%, #1E3A5F 100%); color: #FFFFFF; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sts-mod-modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-mod-modal-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #FFFFFF; flex-shrink: 0; }
+    .sts-mod-modal-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; }
+    .sts-mod-modal-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-mod-modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1); color: #FFFFFF; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sts-mod-modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .sts-mod-modal-body { padding: 20px 24px; background: #F8FAFC; max-height: 70vh; overflow-y: auto; }
+    .sts-mod-section { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03); }
+    .sts-mod-section:last-child { margin-bottom: 0; }
+    .sts-mod-section.accent-blue { border-top: 3px solid #00307B; }
+    .sts-mod-section.accent-amber { border-top: 3px solid #D97706; }
+    .sts-mod-section.accent-green { border-top: 3px solid #059669; }
+    .sts-mod-section.accent-violet { border-top: 3px solid #6D28D9; }
+    .sts-mod-section-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #00307B; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #F1F5F9; }
+    .sts-mod-section-badge { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-blue .sts-mod-section-badge { background: #EDF3FC; color: #00307B; }
+    .accent-amber .sts-mod-section-badge { background: #FFFBEB; color: #D97706; }
+    .accent-green .sts-mod-section-badge { background: #ECFDF5; color: #059669; }
+    .accent-violet .sts-mod-section-badge { background: #F5F3FF; color: #6D28D9; }
+
+    .sts-mod-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .sts-mod-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .sts-mod-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-mod-label { font-size: 11.5px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.03em; margin: 0; }
+    .sts-mod-input-ro { width: 100%; min-height: 36px; padding: 7px 12px; border: 1px solid #E2E8F0; border-radius: 9px; font-size: 13px; font-weight: 600; color: #0F172A; background: #F8FAFC; }
+
+    .sts-sal-net-box { margin-top: 14px; padding: 14px 18px; border-radius: 10px; background: #00307B; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; }
+    .sts-sal-net-box span:first-child { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #93C5FD; }
+    .sts-sal-net-box span:last-child { font-size: 20px; font-weight: 800; color: #FFFFFF; }
+
+    .sts-mod-modal-footer { padding: 14px 24px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .sts-mod-btn { height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+    .sts-mod-btn-cancel { background: #FFFFFF; border-color: #CBD5E1; color: #475569; }
+    .sts-mod-btn-cancel:hover { background: #F1F5F9; color: #0F172A; }
+    @@media (max-width: 768px) { .sts-mod-grid-3, .sts-mod-grid-4 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon"><i class="fa fa-eye"></i></div>
+            <div>
+                <h4 class="sts-mod-modal-title">Employee Salary Details</h4>
+                <p class="sts-mod-modal-sub">
+                    @(Model.eng_employee_profile != null ? (Model.eng_employee_profile.FirstName + " " + Model.eng_employee_profile.LastName + " • " + Model.eng_employee_profile.Designation) : "")
+                    &bull; Payroll #@Model.PayrollID
+                </p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sts-mod-modal-body">
+        <div class="sts-mod-section accent-blue">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">1</span>
+                <span>Employee &amp; Payroll Period</span>
+            </div>
+            <div class="sts-mod-grid-3" style="margin-bottom: 12px;">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Payroll ID</label>
+                    <div class="sts-mod-input-ro">#@Model.PayrollID</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Employee Name</label>
+                    <div class="sts-mod-input-ro">@(Model.eng_employee_profile != null ? (Model.eng_employee_profile.FirstName + " " + Model.eng_employee_profile.LastName) : "-")</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Designation</label>
+                    <div class="sts-mod-input-ro">@(Model.eng_employee_profile != null ? Model.eng_employee_profile.Designation : "-")</div>
+                </div>
+            </div>
+            <div class="sts-mod-grid-3">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Date of Join</label>
+                    <div class="sts-mod-input-ro">@doj</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Currency Type</label>
+                    <div class="sts-mod-input-ro">@(Model.eng_currency != null ? Model.eng_currency.CurrencyCode : "-")</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">@(Model.StartDate == null ? "Pay Date" : "Pay Period")</label>
+                    <div class="sts-mod-input-ro">@(Model.StartDate == null ? paydt : (stdt + " - " + enddt))</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-amber">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">2</span>
+                <span>Attendance &amp; Leaves</span>
+            </div>
+            <div class="sts-mod-grid-4">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Attendance</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.Attendence)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Annual Leave Taken</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.ALTaken)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Medical Leave Taken</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.MLTaken)</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">LOP Days</label>
+                    <div class="sts-mod-input-ro">@safeVal(Model.LOPDays)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-green">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">3</span>
+                <span>Earnings, Deductions &amp; Reimbursements</span>
+            </div>
+            <div class="sts-mod-grid-3" style="margin-bottom: 12px;">
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Earning Amount 1</label><div class="sts-mod-input-ro">@safeVal(Model.EarningAmount1)</div></div>
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Earning Amount 2</label><div class="sts-mod-input-ro">@safeVal(Model.EarningAmount2)</div></div>
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Earning Amount 3</label><div class="sts-mod-input-ro">@safeVal(Model.EarningAmount3)</div></div>
+            </div>
+            <div class="sts-mod-grid-3" style="margin-bottom: 12px;">
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Deduction Amount 1</label><div class="sts-mod-input-ro">@safeVal(Model.DeductionAmount1)</div></div>
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Deduction Amount 2</label><div class="sts-mod-input-ro">@safeVal(Model.DeductionAmount2)</div></div>
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Deduction Amount 3</label><div class="sts-mod-input-ro">@safeVal(Model.DeductionAmount3)</div></div>
+            </div>
+            <div class="sts-mod-grid-3" style="margin-bottom: 12px;">
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Deduction YTD 1</label><div class="sts-mod-input-ro">@safeVal(Model.DeductionYTD1)</div></div>
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Deduction YTD 2</label><div class="sts-mod-input-ro">@safeVal(Model.DeductionYTD2)</div></div>
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Deduction YTD 3</label><div class="sts-mod-input-ro">@safeVal(Model.DeductionYTD3)</div></div>
+            </div>
+            <div class="sts-mod-grid-4">
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Reimbursement 1</label><div class="sts-mod-input-ro">@safeVal(Model.ReimbursementAmount1)</div></div>
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Reimbursement 2</label><div class="sts-mod-input-ro">@safeVal(Model.ReimbursementAmount2)</div></div>
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Reimbursement YTD 1</label><div class="sts-mod-input-ro">@safeVal(Model.ReimbursementYTD1)</div></div>
+                <div class="sts-mod-form-group"><label class="sts-mod-label">Reimbursement YTD 2</label><div class="sts-mod-input-ro">@safeVal(Model.ReimbursementYTD2)</div></div>
+            </div>
+
+            <div class="sts-sal-net-box">
+                <span>Net Salary</span>
+                <span>@(Model.eng_currency != null ? Model.eng_currency.CurrencySymbol + " " : "")@safeVal(Model.NetSalary)</span>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-violet">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">4</span>
+                <span>Audit Information</span>
+            </div>
+            <div class="sts-mod-grid-4">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Created By</label>
+                    <div class="sts-mod-input-ro">@(Model.eng_employee_profile1 != null ? (Model.eng_employee_profile1.FirstName + " " + Model.eng_employee_profile1.LastName) : "-")</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Created Date</label>
+                    <div class="sts-mod-input-ro">@crdt</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Updated By</label>
+                    <div class="sts-mod-input-ro">@(Model.eng_employee_profile2 != null ? (Model.eng_employee_profile2.FirstName + " " + Model.eng_employee_profile2.LastName) : "-")</div>
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Updated Date</label>
+                    <div class="sts-mod-input-ro">@updt</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sts-mod-modal-footer">
+        <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">
+            <i class="fa fa-arrow-left"></i> Back to Employee Salary
+        </button>
+    </div>
+</div>

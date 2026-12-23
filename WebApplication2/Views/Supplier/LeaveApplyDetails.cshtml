@@ -1,0 +1,141 @@
+@model Eng360Web.Models.ViewModel.LeaveMasViewModel
+
+
+
+@{
+Layout = null;
+}
+
+
+
+<style>
+    .sts-lad-wrap {
+        padding: 20px 24px 32px; background: #FFFFFF; min-height: calc(100vh - 60px);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .sts-lad-header {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+    }
+    .sts-lad-title-box { display: flex; align-items: center; gap: 12px; }
+    .sts-lad-accent {
+        width: 5px; height: 38px; border-radius: 9999px;
+        background: linear-gradient(180deg, #00307B 0%, #06B6D4 55%, #289868 100%);
+    }
+    .sts-lad-title { margin: 0; font-size: 21px; font-weight: 700; color: #00307B; }
+    .sts-lad-sub { margin: 2px 0 0; font-size: 13px; color: #64748B; }
+    .sts-lad-btn-back {
+        display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px;
+        border-radius: 8px; font-size: 13px; font-weight: 600;
+        background: #FFFFFF; color: #00307B; border: 1px solid #CBD5E1; cursor: pointer;
+    }
+    .sts-lad-btn-back:hover { background: #F8FAFC; border-color: #94A3B8; }
+    .sts-lad-card {
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px;
+        overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .sts-lad-card-head {
+        background: linear-gradient(135deg, #00307B 0%, #00307B 100%);
+        color: #FFFFFF; padding: 14px 20px; font-size: 15px; font-weight: 700;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .sts-lad-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; padding: 22px;
+    }
+    @@media (max-width: 767px) { .sts-lad-grid { grid-template-columns: 1fr; } }
+    .sts-lad-item { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 16px; }
+    .sts-lad-label { font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .sts-lad-val { font-size: 14px; font-weight: 600; color: #0F172A; }
+</style>
+
+<div class="sts-lad-wrap inner-page--container view">
+    <div class="sts-lad-header">
+        <div class="sts-lad-title-box">
+            <div class="sts-lad-accent"></div>
+            <div>
+                <h2 class="sts-lad-title">Leave Application Details</h2>
+                <p class="sts-lad-sub">Review submitted leave dates, remaining balance, and remarks</p>
+            </div>
+        </div>
+        <div>
+            <button type="button" id="create-hliday-dialog-save" class="sts-lad-btn-back LeaveMas">
+                <i class="fa fa-arrow-left"></i> Back to My Leave
+            </button>
+        </div>
+    </div>
+
+    <div class="sts-lad-card">
+        <div class="sts-lad-card-head">
+            <span><i class="fa fa-file-text-o" style="margin-right:8px;"></i>Leave Summary — @Html.DisplayFor(model => model.LeaveMasCode)</span>
+        </div>
+        <div class="sts-lad-grid">
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">Employee ID</div>
+                <div class="sts-lad-val">@Html.DisplayFor(model => model.eng_employee_profile.EmpID)</div>
+            </div>
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">Employee Name</div>
+                <div class="sts-lad-val">@Html.DisplayFor(model => model.eng_employee_profile.FirstName) @Html.DisplayFor(model => model.eng_employee_profile.LastName)</div>
+            </div>
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">Leave Code</div>
+                <div class="sts-lad-val">@Html.DisplayFor(model => model.LeaveMasCode)</div>
+            </div>
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">Leave Type</div>
+                <div class="sts-lad-val">@Html.DisplayFor(model => model.eng_leave_settings.LeaveName)</div>
+            </div>
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">From Date</div>
+                <div class="sts-lad-val">
+                    @if (Model.FromDate != null)
+                    {
+                        @Convert.ToDateTime(Model.FromDate).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat())
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </div>
+            </div>
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">To Date</div>
+                <div class="sts-lad-val">
+                    @if (Model.ToDate != null)
+                    {
+                        @Convert.ToDateTime(Model.ToDate).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat())
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </div>
+            </div>
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">Remaining Leaves</div>
+                <div class="sts-lad-val">@Html.DisplayFor(model => model.RemainingLeaves)</div>
+            </div>
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">Submitted Date</div>
+                <div class="sts-lad-val">
+                    @if (Model.SubmittedDate != null)
+                    {
+                        @Convert.ToDateTime(Model.SubmittedDate).ToString(Eng360Web.Models.Utility.AppSettings.GetDateFormat())
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </div>
+            </div>
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">Meridiem</div>
+                <div class="sts-lad-val">@(string.IsNullOrEmpty(Model.Meridiem) ? "-" : Model.Meridiem)</div>
+            </div>
+            <div class="sts-lad-item">
+                <div class="sts-lad-label">Leave Reason</div>
+                <div class="sts-lad-val">@Html.DisplayFor(model => model.LeaveReason)</div>
+            </div>
+        </div>
+    </div>
+</div>

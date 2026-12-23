@@ -1,0 +1,202 @@
+﻿@model Eng360Web.Models.ViewModel.EmployeeViewModel
+
+
+
+@{
+    Layout = null;
+}
+<script src="~/Scripts/moment.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.js"></script>
+<link href="~/Content/bootstrap-datetimepicker.css" rel="stylesheet" />
+
+
+
+
+<style>
+    .table-condensed tbody > tr > td > a {
+        color: #4eb1ba !important;
+    }
+
+
+
+    .required::after {
+        content: "*";
+        font-weight: bold;
+        color: red;
+    }
+</style>
+
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <b> Edit Contact</b>
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+            </div>
+            <!-- /.panel-heading -->
+            <div class="panel-body">
+                @using (Html.BeginForm("EditContactDetails", "Employee", FormMethod.Post, new { role = "form", id = "employeeEditForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    @Html.HiddenFor(model => model.UserID)
+                    @Html.HiddenFor(model => model.AddressID)
+                    @Html.HiddenFor(model => model.EmpID)
+                    @Html.HiddenFor(model => model.eng_address_master.AddressID)
+                    @Html.HiddenFor(model => model.IsActive)
+                    @Html.HiddenFor(model => model.CreatedDate)
+                    @Html.HiddenFor(model => model.CreatedBy)
+                    @Html.HiddenFor(model => model.FirstName)
+                    @Html.HiddenFor(model => model.LastName)
+                    @Html.HiddenFor(model => model.Nationality)
+                    @Html.HiddenFor(model => model.Designation)
+                    @Html.HiddenFor(model => model.Gender)
+                    @Html.HiddenFor(model => model.DoB)
+                    @Html.HiddenFor(model => model.DoJ)
+                    @Html.HiddenFor(model => model.Salary)
+                    @Html.HiddenFor(model => model.Passport_Number)
+                    @Html.HiddenFor(model => model.Passport_Valid_Till)
+                    @Html.HiddenFor(model => model.BankName)
+                    @Html.HiddenFor(model => model.AccountNo)
+                    @Html.HiddenFor(model => model.IFSCCode)
+                    @Html.HiddenFor(model => model.Report_Manager)
+                    @Html.HiddenFor(model => model.ReportManager)
+                    @Html.HiddenFor(model => model.Image_Path)
+                    @Html.HiddenFor(model => model.ClientID)
+
+
+
+
+                    <div class="row">
+
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.eng_address_master.Address1, htmlAttributes: new { @class = "control-label " })
+                            <div>
+                                @Html.EditorFor(model => model.eng_address_master.Address1, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.eng_address_master.Address1, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.eng_address_master.Address2, htmlAttributes: new { @class = "control-label" })
+                            <div>
+                                @Html.EditorFor(model => model.eng_address_master.Address2, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.eng_address_master.Address2, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.eng_address_master.City, htmlAttributes: new { @class = "control-label " })
+                            <div>
+                                @Html.EditorFor(model => model.eng_address_master.City, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.eng_address_master.City, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.Country, htmlAttributes: new { @class = "control-label " })
+                            <div>
+                                @Html.DropDownListFor(m => m.Country, new List<SelectListItem>
+                            { new SelectListItem{Text="INDIA", Value="INDIA"},
+                            new SelectListItem{Text="SINGAPORE", Value="SINGAPORE" },
+                             new SelectListItem{Text="UNITED KINGDOM", Value="UNITED KINGDOM" },
+                             new SelectListItem{Text="UNITED ARAB EMIRATES", Value="UNITED ARAB EMIRATES" },
+                             }, "-Select-", htmlAttributes: new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Country, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.eng_address_master.Postal_Code, htmlAttributes: new { @class = "control-label " })
+                            <div>
+                                @Html.EditorFor(model => model.eng_address_master.Postal_Code, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.eng_address_master.Postal_Code, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.MaritalStatus, htmlAttributes: new { @class = "control-label" })
+                            <div>
+                                @Html.DropDownListFor(m => m.MaritalStatus, new List<SelectListItem>
+                                {
+
+                               new SelectListItem{Text="Married", Value="Married"},
+                                new SelectListItem{Text="Unmarried", Value="Unmarried"},
+                           new SelectListItem{Text="Others", Value="Others"}}, "-Select-", htmlAttributes: new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.MaritalStatus, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
+
+
+
+
+                    <div class="modal-footer">
+                        <button class="btn" data-dismiss="modal" aria-hidden="true">Close</button>
+
+
+
+                        <button type="button" id="create-employeeContact-dialog-Edit" class="btn btn-primary">Save</button>
+
+
+
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+
+
+    $(function () {
+
+
+        $("#tabsEmployee").tabs();
+
+
+
+        $('#DoB').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#DoJ').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#DoR').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#Passport_Valid_Till').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#Permit_Valid_From').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#Permit_Valid_To').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#Licence_Valid_Till').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#Insurance_Valid_Till').datetimepicker({ format: 'DD/MM/YYYY' });
+
+
+
+
+        $('#License_Scissor_Lift_ExpiryDate').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#License_Boom_Lift_ExpiryDate').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#License_WorkatHeight_ExpiryDate').datetimepicker({ format: 'DD/MM/YYYY' });
+        $('#License_IslandPass_ExpiryDate').datetimepicker({ format: 'DD/MM/YYYY' });
+
+
+
+        $('#License_Course_Expiry_Date').datetimepicker({ format: 'DD/MM/YYYY' });
+
+
+
+    });
+    $("form").removeData("validator");
+    $("form").removeData("unobtrusiveValidation");
+    $.validator.unobtrusive.parse("form");
+
+
+
+
+</script>

@@ -1,0 +1,844 @@
+@model Eng360Web.Models.ViewModel.TimeEntryMasterViewModel
+
+
+@{
+    Layout = null;
+
+
+
+}
+
+<style>
+    .sts-ete-page {
+        background: #FFFFFF; padding: 20px 24px 36px; min-height: calc(100vh - 64px);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0F172A;
+    }
+    .sts-ete-header {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 14px; margin-bottom: 18px;
+    }
+    .sts-ete-title-wrap { display: flex; align-items: center; gap: 14px; }
+    .sts-ete-accent {
+        width: 4px; height: 42px; border-radius: 4px;
+        background: linear-gradient(180deg, #00307B 0%, #00307B 60%, #289868 100%);
+    }
+    .sts-ete-title { margin: 0; font-size: 22px; font-weight: 700; color: #00307B; line-height: 1.2; }
+    .sts-ete-sub { margin: 4px 0 0; font-size: 13px; color: #64748B; }
+    .sts-ete-actions { display: flex; align-items: center; gap: 10px; }
+    .sts-ete-code-pill {
+        padding: 6px 12px; border-radius: 999px; background: #EDF3FC; border: 1px solid #C7D8F4;
+        color: #00307B; font-size: 12px; font-weight: 700;
+    }
+    .sts-ete-btn-back {
+        display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px;
+        border-radius: 9px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #00307B !important;
+        font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s ease;
+    }
+    .sts-ete-btn-back:hover { border-color: #00307B; color: #00307B !important; background: #EDF3FC; }
+    .sts-ete-btn-submit {
+        display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 20px;
+        border-radius: 9px; border: none; background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #FFFFFF !important; font-size: 13px; font-weight: 600; cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25); transition: all .15s ease;
+    }
+    .sts-ete-btn-submit:hover { background: linear-gradient(135deg, #00245F 0%, #00245F 100%); }
+    .sts-ete-reject-banner {
+        display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; margin-bottom: 16px;
+        border-radius: 10px; background: #FFF1F2; border: 1px solid #FECDD3; color: #9F1239; font-size: 13px;
+    }
+    .sts-ete-card {
+        background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3px solid #00307B;
+        border-radius: 12px; padding: 18px 20px 20px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .sts-ete-card thead th {
+        background: #00307B !important; color: #FFFFFF !important;
+        font-size: 12px !important; font-weight: 600 !important;
+        border-color: #1E3A5F !important; white-space: nowrap;
+    }
+    .sts-ete-card .txtWorkHour {
+        width: 48px; height: 32px; text-align: center; border-radius: 6px;
+        border: 1px solid #CBD5E1; font-size: 12.5px; font-weight: 600; color: #0F172A;
+    }
+    .sts-ete-card .txtWorkHour:disabled { background: #F1F5F9; color: #94A3B8; cursor: not-allowed; }
+    .sts-ete-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+</style>
+
+<div class="sts-ete-page inner-page--container view">
+    <div class="sts-ete-header">
+        <div class="sts-ete-title-wrap">
+            <div class="sts-ete-accent"></div>
+            <div>
+                <h2 class="sts-ete-title">Edit Rejected Time Sheet</h2>
+                <p class="sts-ete-sub">Update daily working hours and resubmit your monthly timesheet.</p>
+            </div>
+        </div>
+        <div class="sts-ete-actions">
+            @if (!string.IsNullOrWhiteSpace(Model.TimeEntryCode))
+            {
+                <span class="sts-ete-code-pill">@Model.TimeEntryCode</span>
+            }
+            <button type="button" id="create-hliday-dialog-save" class="sts-ete-btn-back SubTime">
+                <i class="fa fa-arrow-left"></i> Back
+            </button>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.RejectedRemarks))
+    {
+        <div class="sts-ete-reject-banner">
+            <i class="fa fa-exclamation-circle" style="margin-top:2px;"></i>
+            <div><strong>Rejection Remarks:</strong> @Model.RejectedRemarks</div>
+        </div>
+    }
+
+    <div class="sts-ete-card">
+        <div style="padding:4px 0;">
+            @{
+                var n = 0;
+                var m = 0;
+                var s = 0;
+                var y = 0;
+                var p = 0;
+                var l = 0;
+                if (Model.Returndays != null)
+                {
+                    var x = Model.Returndays.Count();
+
+                    string[] date = new string[x];
+                    int[] type = new int[x];
+                    int[] Status = new int[x];
+
+                    string[] halfday = new string[x];
+                    string[] Reason = new string[x];
+
+                    var d = Model.LeaveIds.Count();
+
+                    int[] leavetype = new int[d];
+                    foreach (var tst in Model.Returndays)
+                    {
+                        date[n] = tst.date;
+                        n++;
+                    }
+                    foreach (var tst in Model.Returndays)
+                    {
+                        type[m] = tst.LeaveId ?? default(int);
+                        m++;
+                    }
+                    foreach (var tst in Model.Returndays)
+                    {
+                        halfday[s] = tst.HalfDay;
+                        s++;
+                    }
+                    foreach (var tst in Model.Returndays)
+                    {
+                        Status[l] = tst.status;
+                        l++;
+                    }
+                    foreach (var tst in Model.Returndays)
+                    {
+                        Reason[p] = tst.LeaveReason;
+                        p++;
+                    }
+                    if (Model.LeaveIds != null)
+                    {
+
+
+                        foreach (var tst in Model.LeaveIds)
+                        {
+                            leavetype[y] = tst;
+                            y++;
+                        }
+
+                    }
+
+                    ViewBag.date = date;
+                    ViewBag.type = type;
+                    ViewBag.halfday = halfday;
+                    ViewBag.leave = leavetype;
+                    ViewBag.LeaveStatus = Status;
+                    ViewBag.Reason = Reason;
+
+
+                }
+
+
+
+            }
+
+            @using (Html.BeginForm("SubmitEdit", "Supplier", FormMethod.Post, new { role = "form", id = "TMEdit", Class = "TMEdit" }))
+            {
+                @Html.AntiForgeryToken()
+                //@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.TEMasterID)
+                @Html.HiddenFor(model => model.TimeEntryCode)
+                @Html.HiddenFor(model => model.EmpID)
+                @Html.HiddenFor(model => model.ManagerID)
+                @Html.HiddenFor(model => model.Month)
+                @Html.HiddenFor(model => model.Status)
+                @Html.HiddenFor(model => model.Returndays)
+                @Html.HiddenFor(model => model.WorkingDaysOfMonth)
+                @Html.HiddenFor(model => model.LeaveDaysOfMonth)
+                <input type="hidden" id="EmpId" value="model.e" />
+
+                <table class="table table-striped table-bordered" id="timesheetTable1">
+                    <thead>
+                        <tr>
+
+                            <th>
+                                Project
+
+                            </th>
+
+
+                            @{
+                                var NOD = 0;
+                                for (var date = new DateTime(@ViewBag.year, @ViewBag.month, 1); date.Month == @ViewBag.month; date = date.AddDays(1))
+                                {
+                                    NOD++;
+                                    var shortDayName = date.DayOfWeek.ToString();
+                                    var dte = date.ToString("dd-MMM");
+
+                                    <th width="100">@dte (@shortDayName.Substring(0, 3))</th>
+                                }
+                            }
+
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.tegridvm != null)
+                        {
+                            foreach (var item in Model.tegridvm)
+                            {
+
+                                <tr>
+
+                                    <td style="position: sticky; background-color: #f9f9f9; left: 0; z-index: 2; ">
+                                        @item.ProjectName
+                                    </td>
+
+
+                                    @{
+
+                                        var val = 0;
+                                        var ID = "";
+
+                                        ID = "Day_1_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day1 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day1 ?? default(int);
+                                            }
+                                            @*<input type="time" value="00:00" step="60" placeholder="hrs:mins" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour" onkeypress="return fnAllowNumeric()" />*@
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_2_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td id="@ID">
+                                            @if (item.Day2 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day2 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_3_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day3 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day3 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_4_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day4 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day4 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_5_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day5 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day5 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_6_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day6 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day6 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_7_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day7 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day7 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_8_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day8 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day8 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_9_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day9 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day9 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_10_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day10 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day10 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_11_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day11 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day11 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_12_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day12 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day12 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_13_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day13 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day13 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_14_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day14 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day14 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_15_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day15 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day15 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_16_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day16 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day16 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_17_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day17 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day17 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_18_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day18 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day18 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_19_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day19 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day19 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_20_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day20 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day20 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_21_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day21 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day21 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_22_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day22 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day22 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_23_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day23 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day23 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_24_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day24 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day24 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_25_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day25 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day25 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_26_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day26 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day26 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+                                        ID = "Day_27_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+
+                                            @if (item.Day27 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day27 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+
+
+                                        </td>
+
+                                        ID = "Day_28_" + item.ProjectID + "_" + item.TEGridID;
+                                        <td>
+                                            @if (item.Day28 == null)
+                                            {
+                                                val = 0;
+                                            }
+                                            else
+                                            {
+                                                val = item.Day28 ?? default(int);
+                                            }
+                                            <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                        </td>
+
+
+                                        if (NOD >= 29)
+                                        {
+                                            ID = "Day_29_" + item.ProjectID + "_" + item.TEGridID;
+                                            <td>
+                                                @if (item.Day29 == null)
+                                                {
+                                                    val = 0;
+                                                }
+                                                else
+                                                {
+                                                    val = item.Day29 ?? default(int);
+                                                }
+                                                <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                            </td>
+                                        }
+
+                                        if (NOD >= 30)
+                                        {
+                                            ID = "Day_30_" + item.ProjectID + "_" + item.TEGridID;
+                                            <td>
+                                                @if (item.Day30 == null)
+                                                {
+                                                    val = 0;
+                                                }
+                                                else
+                                                {
+                                                    val = item.Day30 ?? default(int);
+                                                }
+                                                <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                            </td>
+                                        }
+
+                                        if (NOD >= 31)
+                                        {
+                                            ID = "Day_31_" + item.ProjectID + "_" + item.TEGridID;
+                                            <td>
+                                                @if (item.Day31 == null)
+                                                {
+                                                    val = 0;
+                                                }
+                                                else
+                                                {
+                                                    val = item.Day31 ?? default(int);
+                                                }
+                                                <input type="text" id="@ID" name="workHour" value="@val" size="5" class="txtWorkHour form-control" onkeypress="return fnAllowNumeric()" />
+                                            </td>
+                                        }
+                                        @*// var dates = new List<DateTime>();
+                        var cnt = 0;
+                        // Loop from the first day of the month until we hit the next month, moving forward a day at a time
+                        for (var date = new DateTime(yearnum, monnum, 1); date.Month == monnum; date = date.AddDays(1))
+                        {
+                            cnt++;
+                            var txtBoxId = "Day_" + @cnt + "_workHrTxt_" + item.ProjectID;
+                            <td>
+                                <input type="text" id="@txtBoxId" name="workHour" value="0" size="5" class="txtWorkHour" onkeypress="return fnAllowNumeric()"/>
+                            </td>
+                        }*@
+
+                                    }
+
+
+
+                                </tr>
+                            }
+                        }
+
+
+                    </tbody>
+
+
+                </table>
+            }
+            <div class="sts-ete-footer">
+                <button type="button" class="sts-ete-btn-back SubTime">
+                    <i class="fa fa-arrow-left"></i> Cancel
+                </button>
+                <button type="button" class="sts-ete-btn-submit" onclick="SubmitEdit()">
+                    <i class="fa fa-paper-plane"></i> Submit Timesheet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+
+    var mod = @Html.Raw(Json.Encode(ViewBag.date));
+    var mod1 = @Html.Raw(Json.Encode(ViewBag.halfday));
+    var mod2 = @Html.Raw(Json.Encode(ViewBag.type));
+    var mod3 = @Html.Raw(Json.Encode(ViewBag.leave));
+    var mod4 = @Html.Raw(Json.Encode(ViewBag.LeaveStatus));
+    var mod5 = @Html.Raw(Json.Encode(ViewBag.Reason));
+    console.log(mod);
+
+    console.log(mod1);
+
+    console.log(mod2);
+
+    console.log(mod3);
+
+    console.log(mod4);
+    console.log(mod5);
+    $(document).ready(function () {
+
+
+        $.each(mod, function (index, value) {
+
+
+            if (value != null) {
+                if (value.startsWith(0)) {
+                    value = parseInt(value);
+
+                }
+                if (mod1[index] == "True") {
+                    var lev = mod2[index] + 900000;
+
+                    var mid = "Day_" + value + "_" + lev + "_";
+                    var day = $("input[id^='" + mid + "']");
+                    console.log(day.val());
+                    var z = 0;
+                    while (mod3[z] != null) {
+                        var lev = mod3[z] + 900000;
+
+                        var mid1 = "Day_" + value + "_" + lev + "_";
+                        var day1 = $("input[id^='" + mid1 + "']");
+
+                        day1.prop("disabled", true);
+                        day1.prop("title", mod5[index]);
+                        z++;
+                    }
+                    var mid3 = "Day_" + value + "_";
+                    var day3 = $("input[id^='" + mid3 + "']");
+                    day3.prop("value", "0")
+                    day.prop("value", "4");
+
+                }
+                else if (mod1[index] == "False") {
+                    var lev = mod2[index] + 900000;
+
+                    var mid = "Day_" + value + "_" + lev + "_";
+                    var mid1 = "Day_" + value + "_";
+
+
+                    var day = $("input[id^='" + mid + "']");
+                    var day1 = $("input[id^='" + mid1 + "']");
+                    if (mod4[index] == 3) {
+                        day1.prop("value", "0");
+
+
+                    }
+                    else {
+                        day1.prop("value", "0")
+                        day.prop("value", "8");
+                        //console.log(mod5[index]);
+                        day1.prop('title', mod5[index]);
+                        day1.prop("disabled", true);
+                    }
+
+                }
+                else {
+
+                    var mid = "Day_" + value + "_";
+
+                    var day = $("input[id^='" + mid + "']");
+                    day.prop('title', mod5[index]);
+                    day.prop('value', "0");
+
+                    day.prop("disabled", true);
+                }
+               
+            }
+
+        });
+    });
+    var actmon = "";
+
+
+    $('#timesheetTable1').DataTable({
+        "pageLength": 100,
+        "autoWidth": true,
+        "scrollX": true,
+        "scrollY": "500px",
+        scrollCollapse: true,
+        dom: 'Bfrtipl',
+        fixedColumns: {
+            leftColumns: 1,
+
+        },
+        "order": [],
+        //rowsGroup: [0, 1, 2, days, days - 1, days-2,days-3],
+        buttons: [
+            //'excelHtml5',
+            //'csvHtml5',
+            //'pdfHtml5',
+
+        ]
+    });
+
+
+    //$('.dt-buttons').prepend('<a  onclick="SaveDraft()" class="dt-button buttons-copy buttons-html5" tabindex="0" aria-controls="productTable" href="#"><span>Save Draft</span></a>')
+
+
+    //$('.dt-buttons').prepend('<a  onclick="Submit()" class="dt-button buttons-copy buttons-html5" tabindex="0" aria-controls="productTable" href="#"><span>Submit</span></a>')
+
+    //$('.dt-button').addClass('btn btn-primary').removeClass('dt-button').css('margin-right', '5px')
+
+
+
+
+    $('.txtWorkHour').change(function () {
+        var getchkid = $(this).attr('id');
+        var tid = getchkid.split('_')[1];
+        var nid = getchkid.split('_')[2];
+        var mid = "Day_" + tid + "_";
+        //var mid = "Day_";
+        var value = $('#' + getchkid).val();
+
+
+        var totHr = 0;
+
+        $.each($("input[id^='" + mid + "']"), function (i, v) {
+            var myid = $(v).prop('id').split('_')[1];
+            var tbid = $(v).attr('id');
+            //alert($('#'+ tbid).val());
+            totHr = totHr + parseInt($('#' + tbid).val());
+        });
+        //obj[0].DateDone = $(v).val();
+        if (totHr > 12) {
+            alert("Total hour shoud be 12");
+            return false;
+        }
+        //return false
+    });
+
+
+    function fnAllowNumeric() {
+        if ((event.keyCode < 48 || event.keyCode > 57) && event.keyCode != 8) {
+            event.keyCode = 0;
+            alert("Accept only Integer..!");
+            return false;
+        }
+
+    }
+
+    //Gathering Date Done
+
+
+</script>

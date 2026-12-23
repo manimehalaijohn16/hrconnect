@@ -1,0 +1,1282 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.LeaveSettingViewModel>
+@{
+    Layout = null;
+    var leaveList = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.LeaveSettingViewModel>();
+    var totalTypes = leaveList.Count;
+    var totalDays = leaveList.Sum(l => l.Days);
+    var maxDays = leaveList.Any() ? leaveList.Max(l => l.Days) : 0;
+
+    var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var serializedLeaves = serializer.Serialize(leaveList.Select(l => new
+    {
+        leaveId = l.LeaveId,
+        leaveCode = l.LeaveCode ?? "",
+        leaveName = l.LeaveName ?? "",
+        days = l.Days,
+        leaveDescription = l.LeaveDescription ?? "",
+        remarks = l.Remarks ?? ""
+    }));
+}
+
+<style>
+    .sts-lev-wrap {
+        --sts-navy-deep: #00307B;
+        --sts-navy: #00307B;
+        --sts-blue: #00307B;
+        --sts-blue-hover: #00245F;
+        --sts-teal: #0d9488;
+        --sts-teal-soft: #f0fdfa;
+        --sts-indigo: #4f46e5;
+        --sts-indigo-soft: #eef2ff;
+        --sts-violet: #7c3aed;
+        --sts-amber: #d97706;
+        --sts-amber-soft: #fffbeb;
+        --sts-rose: #e11d48;
+        --sts-rose-soft: #fff1f2;
+        --sts-emerald: #059669;
+        --sts-emerald-soft: #ecfdf5;
+        --sts-surface: #ffffff;
+        --sts-bg: #ffffff;
+        --sts-text: #1e293b;
+        --sts-muted: #64748b;
+        --sts-border: #e2e8f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--sts-text);
+        padding: 20px 24px 32px;
+        background: var(--sts-bg);
+        min-height: calc(100vh - 64px);
+    }
+
+    /* Header */
+    .sts-lev-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .sts-lev-title-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .sts-lev-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    .sts-lev-roster-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        background: #EDF3FC;
+        border: 1px solid #C7D8F4;
+        color: #00245F;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .sts-lev-roster-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #00307B;
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.18);
+    }
+
+    .sts-lev-subtitle {
+        margin: 6px 0 0;
+        font-size: 13.5px;
+        color: var(--sts-muted);
+    }
+
+    .sts-lev-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sts-lev-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .sts-lev-btn-outline {
+        background: var(--sts-surface);
+        border-color: var(--sts-border);
+        color: var(--sts-text);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-lev-btn-outline:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-lev-btn-primary {
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25);
+    }
+
+    .sts-lev-btn-primary:hover {
+        background: linear-gradient(135deg, #00245F 0%, #00245F 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 48, 123, 0.32);
+        color: #ffffff;
+    }
+
+    /* Export dropdown */
+    .sts-lev-export-wrap {
+        position: relative;
+        display: inline-block;
+    }
+
+    .sts-lev-export-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 170px;
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+        padding: 6px;
+        z-index: 90;
+        display: none;
+    }
+
+    .sts-lev-export-menu.open {
+        display: block;
+    }
+
+    .sts-lev-export-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 8px 12px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--sts-text);
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.14s ease;
+    }
+
+    .sts-lev-export-item:hover {
+        background: #f1f5f9;
+        color: var(--sts-blue);
+    }
+
+    /* KPI Summary Cards */
+    .sts-lev-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .sts-lev-kpi-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        border-radius: 14px;
+        border: 1px solid var(--sts-border);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sts-lev-kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .sts-lev-kpi-card.kpi-blue {
+        background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%);
+        border-color: #C7D8F4;
+        border-top: 3px solid #00307B;
+    }
+
+    .sts-lev-kpi-card.kpi-teal {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border-color: #a7f3d0;
+        border-top: 3px solid #059669;
+    }
+
+    .sts-lev-kpi-card.kpi-indigo {
+        background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+        border-color: #c7d2fe;
+        border-top: 3px solid #4f46e5;
+    }
+
+    .sts-lev-kpi-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--sts-muted);
+        margin-bottom: 6px;
+    }
+
+    .kpi-blue .sts-lev-kpi-label { color: #00307B; }
+    .kpi-teal .sts-lev-kpi-label { color: #065f46; }
+    .kpi-indigo .sts-lev-kpi-label { color: #3730a3; }
+
+    .sts-lev-kpi-value {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .kpi-blue .sts-lev-kpi-value { color: #00307B; }
+    .kpi-teal .sts-lev-kpi-value { color: #059669; }
+    .kpi-indigo .sts-lev-kpi-value { color: #4f46e5; }
+
+    .sts-lev-kpi-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.88);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .kpi-blue .sts-lev-kpi-icon { color: #00307B; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.14); }
+    .kpi-teal .sts-lev-kpi-icon { color: #059669; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14); }
+    .kpi-indigo .sts-lev-kpi-icon { color: #4f46e5; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.14); }
+
+    /* Toolbar */
+    .sts-lev-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: var(--sts-surface);
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-lev-toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1 1 380px;
+        flex-wrap: wrap;
+    }
+
+    .sts-lev-search-box {
+        position: relative;
+        flex: 1 1 280px;
+        max-width: 440px;
+    }
+
+    .sts-lev-search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 14px;
+        pointer-events: none;
+    }
+
+    .sts-lev-search-input {
+        width: 100%;
+        height: 38px;
+        padding: 0 34px 0 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 13.5px;
+        color: var(--sts-text);
+        background: #f8fafc;
+        outline: none;
+        transition: all 0.16s ease;
+    }
+
+    .sts-lev-search-input:focus {
+        background: #ffffff;
+        border-color: var(--sts-blue);
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-lev-search-clear {
+        position: absolute;
+        right: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 22px;
+        border: none;
+        background: #e2e8f0;
+        color: #475569;
+        border-radius: 50%;
+        font-size: 12px;
+        line-height: 1;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .sts-lev-search-clear.visible {
+        display: inline-flex;
+    }
+
+    .sts-lev-reset-btn {
+        height: 38px;
+        padding: 0 13px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .sts-lev-reset-btn:hover {
+        background: #f1f5f9;
+        color: var(--sts-navy-deep);
+        border-color: #94a3b8;
+    }
+
+    .sts-lev-view-switcher {
+        display: inline-flex;
+        align-items: center;
+        background: #f1f5f9;
+        padding: 3px;
+        border-radius: 10px;
+        border: 1px solid var(--sts-border);
+    }
+
+    .sts-lev-view-btn {
+        height: 32px;
+        padding: 0 12px;
+        border: none;
+        background: transparent;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--sts-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .sts-lev-view-btn.active {
+        background: var(--sts-navy-deep);
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(0, 48, 123, 0.25);
+    }
+
+    /* Table View */
+    .sts-lev-table-card {
+        background: var(--sts-surface);
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-lev-table-scroll {
+        overflow-x: auto;
+    }
+
+    .sts-lev-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .sts-lev-table thead th {
+        background: var(--sts-navy-deep);
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 13px 16px;
+        white-space: nowrap;
+        border-bottom: 1px solid #162241;
+    }
+
+    .sts-lev-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.14s ease;
+    }
+
+    .sts-lev-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .sts-lev-table tbody td {
+        padding: 13px 16px;
+        font-size: 13.5px;
+        color: var(--sts-text);
+        vertical-align: middle;
+    }
+
+    .sts-lev-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .sts-lev-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #ffffff;
+        flex-shrink: 0;
+        letter-spacing: 0.03em;
+    }
+
+    .sts-lev-name-text {
+        font-weight: 600;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-lev-code-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .sts-lev-days-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .sts-lev-days-badge.has-days {
+        background: #f0fdfa;
+        color: #0d9488;
+        border: 1px solid #99f6e4;
+    }
+
+    .sts-lev-days-badge.zero-days {
+        background: #fffbeb;
+        color: #d97706;
+        border: 1px solid #fde68a;
+    }
+
+    .sts-lev-desc-cell {
+        max-width: 280px;
+        color: #475569;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sts-lev-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sts-lev-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .sts-lev-icon-btn.view-btn { color: #00307B; }
+    .sts-lev-icon-btn.view-btn:hover { background: #EDF3FC; border-color: #93c5fd; }
+
+    .sts-lev-icon-btn.edit-btn { color: #0d9488; }
+    .sts-lev-icon-btn.edit-btn:hover { background: #f0fdfa; border-color: #5eead4; }
+
+    .sts-lev-icon-btn.del-btn { color: #e11d48; }
+    .sts-lev-icon-btn.del-btn:hover { background: #fff1f2; border-color: #fda4af; }
+
+    /* Grid View (3x3) */
+    .sts-lev-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .sts-lev-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        border: 1.5px solid #cbd5e1;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-lev-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .sts-lev-card.accent-0 { border-color: #93c5fd; box-shadow: 0 4px 16px rgba(0, 48, 123, 0.10); }
+    .sts-lev-card.accent-1 { border-color: #5eead4; box-shadow: 0 4px 16px rgba(13, 148, 136, 0.10); }
+    .sts-lev-card.accent-2 { border-color: #a5b4fc; box-shadow: 0 4px 16px rgba(79, 70, 229, 0.10); }
+    .sts-lev-card.accent-3 { border-color: #c4b5fd; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.10); }
+    .sts-lev-card.accent-4 { border-color: #6ee7b7; box-shadow: 0 4px 16px rgba(5, 150, 105, 0.10); }
+    .sts-lev-card.accent-5 { border-color: #fcd34d; box-shadow: 0 4px 16px rgba(217, 119, 6, 0.10); }
+
+    .sts-lev-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .sts-lev-card-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        padding: 4px 0;
+    }
+
+    .sts-lev-card-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 800;
+        color: #ffffff;
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    .sts-lev-card-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+        margin: 0;
+    }
+
+    .sts-lev-card-meta {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 10px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12.5px;
+    }
+
+    .sts-lev-card-meta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .sts-lev-card-meta-label {
+        color: var(--sts-muted);
+        font-weight: 500;
+        flex-shrink: 0;
+    }
+
+    .sts-lev-card-meta-val {
+        color: var(--sts-text);
+        font-weight: 600;
+        text-align: right;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sts-lev-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 4px;
+    }
+
+    .sts-lev-card-view-btn {
+        flex: 1;
+        height: 34px;
+        border-radius: 8px;
+        border: none;
+        background: var(--sts-navy-deep);
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: background 0.15s ease;
+    }
+
+    .sts-lev-card-view-btn:hover {
+        background: #00245F;
+    }
+
+    /* List View */
+    .sts-lev-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .sts-lev-list-item {
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sts-lev-list-item:hover {
+        border-color: #93c5fd;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .sts-lev-list-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 240px;
+        flex: 1 1 300px;
+    }
+
+    .sts-lev-list-mid {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex: 2 1 320px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    /* Pagination */
+    .sts-lev-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 18px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+    }
+
+    .sts-lev-page-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--sts-muted);
+    }
+
+    .sts-lev-page-select {
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: var(--sts-text);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .sts-lev-page-btns {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .sts-lev-page-btn {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--sts-border);
+        background: #ffffff;
+        color: var(--sts-text);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.14s ease;
+    }
+
+    .sts-lev-page-btn:hover:not(:disabled) {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+    }
+
+    .sts-lev-page-btn.active {
+        background: var(--sts-navy-deep);
+        border-color: var(--sts-navy-deep);
+        color: #ffffff;
+    }
+
+    .sts-lev-page-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .sts-lev-empty {
+        text-align: center;
+        padding: 48px 20px;
+        background: #ffffff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        color: var(--sts-muted);
+    }
+
+    .sts-lev-toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 9999;
+        background: #00307B;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+        display: none;
+        align-items: center;
+        gap: 8px;
+    }
+
+    @@media (max-width: 992px) {
+        .sts-lev-kpi-grid { grid-template-columns: 1fr; }
+        .sts-lev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 640px) {
+        .sts-lev-wrap { padding: 14px; }
+        .sts-lev-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="sts-lev-wrap" id="stsLeaveDirectory">
+    <!-- Page Header -->
+    <div class="sts-lev-header">
+        <div>
+            <div class="sts-lev-title-row">
+                <h1 class="sts-lev-title">Leave Settings</h1>
+                <span class="sts-lev-roster-pill">
+                    <span class="sts-lev-roster-dot"></span>
+                    Live Roster (<span id="stsLevRosterCount">@totalTypes</span>)
+                </span>
+            </div>
+            <p class="sts-lev-subtitle">Configure and manage leave types and leave entitlements across your organization.</p>
+        </div>
+
+        <div class="sts-lev-header-actions">
+            <div class="sts-lev-export-wrap" id="stsLevExportWrap">
+                <button type="button" class="sts-lev-btn sts-lev-btn-outline" id="stsLevExportBtn">
+                    <i class="fa fa-download"></i>
+                    <span>Export</span>
+                    <i class="fa fa-caret-down"></i>
+                </button>
+                <div class="sts-lev-export-menu" id="stsLevExportMenu">
+                    <button type="button" class="sts-lev-export-item" data-export="copy"><i class="fa fa-files-o"></i> Copy</button>
+                    <button type="button" class="sts-lev-export-item" data-export="excel"><i class="fa fa-file-excel-o"></i> Excel</button>
+                    <button type="button" class="sts-lev-export-item" data-export="csv"><i class="fa fa-file-text-o"></i> CSV</button>
+                    <button type="button" class="sts-lev-export-item" data-export="pdf"><i class="fa fa-file-pdf-o"></i> PDF</button>
+                </div>
+            </div>
+
+            <button type="button" class="sts-lev-btn sts-lev-btn-primary" onclick="CreateLeaveSetting()">
+                <i class="fa fa-plus"></i>
+                <span>Add New Leave</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <div class="sts-lev-kpi-grid">
+        <div class="sts-lev-kpi-card kpi-blue">
+            <div>
+                <div class="sts-lev-kpi-label">Total Leave Types</div>
+                <div class="sts-lev-kpi-value">@totalTypes</div>
+            </div>
+            <div class="sts-lev-kpi-icon">
+                <i class="fa fa-calendar-check-o"></i>
+            </div>
+        </div>
+
+        <div class="sts-lev-kpi-card kpi-teal">
+            <div>
+                <div class="sts-lev-kpi-label">Total Configured Days</div>
+                <div class="sts-lev-kpi-value">@totalDays</div>
+            </div>
+            <div class="sts-lev-kpi-icon">
+                <i class="fa fa-clock-o"></i>
+            </div>
+        </div>
+
+        <div class="sts-lev-kpi-card kpi-indigo">
+            <div>
+                <div class="sts-lev-kpi-label">Max Allowance (Days)</div>
+                <div class="sts-lev-kpi-value">@maxDays</div>
+            </div>
+            <div class="sts-lev-kpi-icon">
+                <i class="fa fa-sliders"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & View Switcher Toolbar -->
+    <div class="sts-lev-toolbar">
+        <div class="sts-lev-toolbar-left">
+            <div class="sts-lev-search-box">
+                <i class="fa fa-search sts-lev-search-icon"></i>
+                <input type="text" id="stsLevSearchInput" class="sts-lev-search-input" placeholder="Search leave code, name, description, or remarks..." autocomplete="off" />
+                <button type="button" id="stsLevSearchClear" class="sts-lev-search-clear" title="Clear search">&times;</button>
+            </div>
+            <button type="button" id="stsLevResetBtn" class="sts-lev-reset-btn">
+                <i class="fa fa-refresh"></i>
+                <span>Reset Filters</span>
+            </button>
+        </div>
+
+        <div class="sts-lev-view-switcher" role="group" aria-label="View Switcher">
+            <button type="button" class="sts-lev-view-btn active" data-view="table"><i class="fa fa-table"></i> Table</button>
+            <button type="button" class="sts-lev-view-btn" data-view="grid"><i class="fa fa-th-large"></i> Grid</button>
+            <button type="button" class="sts-lev-view-btn" data-view="list"><i class="fa fa-list"></i> List</button>
+        </div>
+    </div>
+
+    <!-- Dynamic View Container -->
+    <div id="stsLevContentHost"></div>
+
+    <!-- Pagination -->
+    <div class="sts-lev-pagination" id="stsLevPagination">
+        <div class="sts-lev-page-info">
+            <span id="stsLevPageSummary">Showing 0 to 0 of 0 entries</span>
+            <select id="stsLevPageSize" class="sts-lev-page-select" aria-label="Rows per page">
+                <option value="9">9 / page</option>
+                <option value="10" selected>10 / page</option>
+                <option value="25">25 / page</option>
+                <option value="50">50 / page</option>
+                <option value="100">100 / page</option>
+            </select>
+        </div>
+        <div class="sts-lev-page-btns" id="stsLevPageBtns"></div>
+    </div>
+
+    <!-- Hidden Export Table for DataTables Buttons -->
+    <div style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden;">
+        <table id="leaveExportTable">
+            <thead>
+                <tr>
+                    <th>Leave Code</th>
+                    <th>Leave Name</th>
+                    <th>Days</th>
+                    <th>Leave Description</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="stsLevToast" class="sts-lev-toast">
+        <i class="fa fa-check-circle"></i>
+        <span id="stsLevToastText"></span>
+    </div>
+</div>
+
+<script>
+    window.ViewLeaveSettings = function (id) {
+        var url = "Supplier/LevDetails/" + id;
+        $.get(url, function (data) {
+            $('#create-lev-dialog-container').html(data);
+            $('#create-lev-dialog').modal('show');
+        });
+    };
+
+    (function () {
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('ERP Master', 'Leave Settings');
+        }
+
+        var allLeaves = @Html.Raw(serializedLeaves);
+        var filteredLeaves = allLeaves.slice();
+        var currentView = 'table';
+        var currentPage = 1;
+        var pageSize = 10;
+        var exportDt = null;
+
+        var avatarColors = [
+            'linear-gradient(135deg, #00307B, #00245F)',
+            'linear-gradient(135deg, #0d9488, #0f766e)',
+            'linear-gradient(135deg, #4f46e5, #4338ca)',
+            'linear-gradient(135deg, #7c3aed, #6d28d9)',
+            'linear-gradient(135deg, #059669, #047857)',
+            'linear-gradient(135deg, #d97706, #b45309)'
+        ];
+
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getInitials(name) {
+            if (!name) return 'LV';
+            var parts = String(name).trim().split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return String(name).trim().substring(0, 2).toUpperCase();
+        }
+
+        function showToast(msg) {
+            var $t = $('#stsLevToast');
+            $('#stsLevToastText').text(msg);
+            $t.css('display', 'inline-flex');
+            clearTimeout($t.data('timer'));
+            $t.data('timer', setTimeout(function () {
+                $t.fadeOut(180);
+            }, 2600));
+        }
+
+        function applyFilters() {
+            var q = ($('#stsLevSearchInput').val() || '').trim().toLowerCase();
+            $('#stsLevSearchClear').toggleClass('visible', q.length > 0);
+
+            filteredLeaves = allLeaves.filter(function (item) {
+                if (!q) return true;
+                return (item.leaveCode && item.leaveCode.toLowerCase().indexOf(q) !== -1) ||
+                       (item.leaveName && item.leaveName.toLowerCase().indexOf(q) !== -1) ||
+                       (item.leaveDescription && item.leaveDescription.toLowerCase().indexOf(q) !== -1) ||
+                       (item.remarks && item.remarks.toLowerCase().indexOf(q) !== -1) ||
+                       String(item.days).indexOf(q) !== -1;
+            });
+
+            $('#stsLevRosterCount').text(filteredLeaves.length);
+            currentPage = 1;
+            renderCurrentView();
+            syncExportTable();
+        }
+
+        function getPagedItems() {
+            var start = (currentPage - 1) * pageSize;
+            return filteredLeaves.slice(start, start + pageSize);
+        }
+
+        function renderDaysBadge(days) {
+            var num = Number(days) || 0;
+            var cls = num > 0 ? 'has-days' : 'zero-days';
+            var label = num === 1 ? '1 Day' : (num + ' Days');
+            return '<span class="sts-lev-days-badge ' + cls + '"><i class="fa fa-calendar"></i> ' + escapeHtml(label) + '</span>';
+        }
+
+        function renderActions(id) {
+            return '<div class="sts-lev-actions">' +
+                '<button type="button" class="sts-lev-icon-btn view-btn" title="View Leave Details" onclick="ViewLeaveSettings(' + id + ')"><i class="fa fa-eye"></i></button>' +
+                '<button type="button" class="sts-lev-icon-btn edit-btn" title="Edit Leave" onclick="EditLeaveSetting(' + id + ')"><i class="fa fa-pencil"></i></button>' +
+                '<button type="button" class="sts-lev-icon-btn del-btn" title="Delete Leave" onclick="DeleteLeaveSetting(' + id + ')"><i class="fa fa-trash-o"></i></button>' +
+                '</div>';
+        }
+
+        function renderTable(items) {
+            var html = '<div class="sts-lev-table-card"><div class="sts-lev-table-scroll"><table class="sts-lev-table">' +
+                '<thead><tr>' +
+                '<th>Leave Name</th>' +
+                '<th>Leave Code</th>' +
+                '<th>Days</th>' +
+                '<th>Leave Description</th>' +
+                '<th>Remarks</th>' +
+                '<th style="text-align:right;">Actions</th>' +
+                '</tr></thead><tbody>';
+
+            items.forEach(function (item, idx) {
+                var color = avatarColors[(idx + (currentPage - 1) * pageSize) % avatarColors.length];
+                html += '<tr>' +
+                    '<td><div class="sts-lev-name-cell">' +
+                        '<span class="sts-lev-avatar" style="background:' + color + ';">' + escapeHtml(getInitials(item.leaveName)) + '</span>' +
+                        '<span class="sts-lev-name-text">' + escapeHtml(item.leaveName || '—') + '</span>' +
+                    '</div></td>' +
+                    '<td><span class="sts-lev-code-pill">' + escapeHtml(item.leaveCode || '—') + '</span></td>' +
+                    '<td>' + renderDaysBadge(item.days) + '</td>' +
+                    '<td class="sts-lev-desc-cell" title="' + escapeHtml(item.leaveDescription) + '">' + escapeHtml(item.leaveDescription || '—') + '</td>' +
+                    '<td class="sts-lev-desc-cell" title="' + escapeHtml(item.remarks) + '">' + escapeHtml(item.remarks || '—') + '</td>' +
+                    '<td style="text-align:right;">' + renderActions(item.leaveId) + '</td>' +
+                    '</tr>';
+            });
+
+            html += '</tbody></table></div></div>';
+            return html;
+        }
+
+        function renderGrid(items) {
+            var html = '<div class="sts-lev-grid">';
+            items.forEach(function (item, idx) {
+                var globalIdx = idx + (currentPage - 1) * pageSize;
+                var color = avatarColors[globalIdx % avatarColors.length];
+                var accentClass = 'accent-' + (globalIdx % 6);
+                html += '<div class="sts-lev-card ' + accentClass + '">' +
+                    '<div class="sts-lev-card-top">' +
+                        '<span class="sts-lev-code-pill">' + escapeHtml(item.leaveCode || '—') + '</span>' +
+                        renderDaysBadge(item.days) +
+                    '</div>' +
+                    '<div class="sts-lev-card-center">' +
+                        '<div class="sts-lev-card-avatar" style="background:' + color + ';">' + escapeHtml(getInitials(item.leaveName)) + '</div>' +
+                        '<h3 class="sts-lev-card-title">' + escapeHtml(item.leaveName || '—') + '</h3>' +
+                    '</div>' +
+                    '<div class="sts-lev-card-meta">' +
+                        '<div class="sts-lev-card-meta-row"><span class="sts-lev-card-meta-label">Description</span><span class="sts-lev-card-meta-val" title="' + escapeHtml(item.leaveDescription) + '">' + escapeHtml(item.leaveDescription || '—') + '</span></div>' +
+                        '<div class="sts-lev-card-meta-row"><span class="sts-lev-card-meta-label">Remarks</span><span class="sts-lev-card-meta-val" title="' + escapeHtml(item.remarks) + '">' + escapeHtml(item.remarks || '—') + '</span></div>' +
+                    '</div>' +
+                    '<div class="sts-lev-card-footer">' +
+                        '<button type="button" class="sts-lev-card-view-btn" onclick="ViewLeaveSettings(' + item.leaveId + ')"><i class="fa fa-eye"></i> View Details</button>' +
+                        '<button type="button" class="sts-lev-icon-btn edit-btn" title="Edit Leave" onclick="EditLeaveSetting(' + item.leaveId + ')"><i class="fa fa-pencil"></i></button>' +
+                        '<button type="button" class="sts-lev-icon-btn del-btn" title="Delete Leave" onclick="DeleteLeaveSetting(' + item.leaveId + ')"><i class="fa fa-trash-o"></i></button>' +
+                    '</div>' +
+                '</div>';
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function renderList(items) {
+            var html = '<div class="sts-lev-list">';
+            items.forEach(function (item, idx) {
+                var color = avatarColors[(idx + (currentPage - 1) * pageSize) % avatarColors.length];
+                html += '<div class="sts-lev-list-item">' +
+                    '<div class="sts-lev-list-left">' +
+                        '<span class="sts-lev-avatar" style="background:' + color + ';">' + escapeHtml(getInitials(item.leaveName)) + '</span>' +
+                        '<div>' +
+                            '<div class="sts-lev-name-text">' + escapeHtml(item.leaveName || '—') + '</div>' +
+                            '<div style="margin-top:4px;"><span class="sts-lev-code-pill">' + escapeHtml(item.leaveCode || '—') + '</span></div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="sts-lev-list-mid">' +
+                        renderDaysBadge(item.days) +
+                        '<span><strong>Description:</strong> ' + escapeHtml(item.leaveDescription || '—') + '</span>' +
+                        '<span><strong>Remarks:</strong> ' + escapeHtml(item.remarks || '—') + '</span>' +
+                    '</div>' +
+                    '<div>' + renderActions(item.leaveId) + '</div>' +
+                '</div>';
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function renderPagination() {
+            var total = filteredLeaves.length;
+            var totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            var startIdx = total === 0 ? 0 : ((currentPage - 1) * pageSize) + 1;
+            var endIdx = Math.min(total, currentPage * pageSize);
+            $('#stsLevPageSummary').text('Showing ' + startIdx + ' to ' + endIdx + ' of ' + total + ' entries');
+
+            var btnsHtml = '<button type="button" class="sts-lev-page-btn" data-page="' + (currentPage - 1) + '" ' + (currentPage <= 1 ? 'disabled' : '') + '>Prev</button>';
+            for (var p = 1; p <= totalPages; p++) {
+                if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+                    btnsHtml += '<button type="button" class="sts-lev-page-btn ' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
+                } else if (Math.abs(p - currentPage) === 2) {
+                    btnsHtml += '<span style="padding:0 4px; color:#94a3b8;">...</span>';
+                }
+            }
+            btnsHtml += '<button type="button" class="sts-lev-page-btn" data-page="' + (currentPage + 1) + '" ' + (currentPage >= totalPages ? 'disabled' : '') + '>Next</button>';
+
+            $('#stsLevPageBtns').html(btnsHtml);
+        }
+
+        function renderCurrentView() {
+            var items = getPagedItems();
+            var $host = $('#stsLevContentHost');
+            if (!items.length) {
+                $host.html('<div class="sts-lev-empty"><i class="fa fa-calendar-times-o" style="font-size:28px; margin-bottom:10px; display:block;"></i><strong>No leave settings found</strong><div style="font-size:13px; margin-top:4px;">Try adjusting your search query or add a new leave type.</div></div>');
+                renderPagination();
+                return;
+            }
+
+            if (currentView === 'grid') $host.html(renderGrid(items));
+            else if (currentView === 'list') $host.html(renderList(items));
+            else $host.html(renderTable(items));
+
+            renderPagination();
+        }
+
+        function syncExportTable() {
+            if (!$.fn.DataTable) return;
+            if (exportDt) {
+                exportDt.destroy();
+                exportDt = null;
+            }
+            var tbodyHtml = '';
+            filteredLeaves.forEach(function (item) {
+                tbodyHtml += '<tr>' +
+                    '<td>' + escapeHtml(item.leaveCode) + '</td>' +
+                    '<td>' + escapeHtml(item.leaveName) + '</td>' +
+                    '<td>' + escapeHtml(item.days) + '</td>' +
+                    '<td>' + escapeHtml(item.leaveDescription) + '</td>' +
+                    '<td>' + escapeHtml(item.remarks) + '</td>' +
+                    '</tr>';
+            });
+            $('#leaveExportTable tbody').html(tbodyHtml);
+            exportDt = $('#leaveExportTable').DataTable({
+                dom: 'Bfrtip',
+                paging: false,
+                searching: false,
+                info: false,
+                buttons: ['copyHtml5', 'excelHtml5', 'csvHtml5', 'pdfHtml5']
+            });
+        }
+
+        // Event Bindings
+        $('#stsLevSearchInput').on('input', applyFilters);
+        $('#stsLevSearchClear').on('click', function () {
+            $('#stsLevSearchInput').val('');
+            applyFilters();
+        });
+        $('#stsLevResetBtn').on('click', function () {
+            $('#stsLevSearchInput').val('');
+            applyFilters();
+            showToast('Filters reset');
+        });
+
+        $('.sts-lev-view-btn').on('click', function () {
+            var nextView = $(this).data('view');
+            if (!nextView || nextView === currentView) return;
+            currentView = nextView;
+            $('.sts-lev-view-btn').removeClass('active');
+            $(this).addClass('active');
+            if (currentView === 'grid' && pageSize === 10) {
+                pageSize = 9;
+                $('#stsLevPageSize').val('9');
+            } else if (currentView !== 'grid' && pageSize === 9) {
+                pageSize = 10;
+                $('#stsLevPageSize').val('10');
+            }
+            currentPage = 1;
+            renderCurrentView();
+        });
+
+        $('#stsLevPageSize').on('change', function () {
+            pageSize = parseInt($(this).val(), 10) || 10;
+            currentPage = 1;
+            renderCurrentView();
+        });
+
+        $('#stsLevPageBtns').on('click', '.sts-lev-page-btn', function () {
+            var p = parseInt($(this).data('page'), 10);
+            if (!isNaN(p) && p >= 1) {
+                currentPage = p;
+                renderCurrentView();
+            }
+        });
+
+        $('#stsLevExportBtn').on('click', function (e) {
+            e.stopPropagation();
+            $('#stsLevExportMenu').toggleClass('open');
+        });
+
+        $(document).off('click.stsLevExport').on('click.stsLevExport', function () {
+            $('#stsLevExportMenu').removeClass('open');
+        });
+
+        $('#stsLevExportMenu').on('click', '.sts-lev-export-item', function () {
+            var type = $(this).data('export');
+            $('#stsLevExportMenu').removeClass('open');
+            if (!exportDt) return;
+            var idxMap = { copy: 0, excel: 1, csv: 2, pdf: 3 };
+            if (idxMap[type] !== undefined) {
+                exportDt.button(idxMap[type]).trigger();
+                showToast('Exported Leave Settings (' + type.toUpperCase() + ')');
+            }
+        });
+
+        // Initial render
+        renderCurrentView();
+        syncExportTable();
+    })();
+</script>

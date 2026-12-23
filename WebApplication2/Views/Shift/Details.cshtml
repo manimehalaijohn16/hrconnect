@@ -1,0 +1,128 @@
+@model Eng360Web.Models.ViewModel.ShiftViewModel
+@{
+    Layout = null;
+}
+
+<style>
+    .sts-mod-modal { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; background: #ffffff; border-radius: 16px; overflow: hidden; }
+    .sts-mod-modal-header { background: linear-gradient(135deg, #00307B 0%, #00307B 100%); color: #ffffff; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sts-mod-modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-mod-modal-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #ffffff; flex-shrink: 0; }
+    .sts-mod-modal-title { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
+    .sts-mod-modal-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-mod-modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1); color: #ffffff; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sts-mod-modal-body { padding: 20px 24px; background: #f8fafc; max-height: 72vh; overflow-y: auto; }
+    .sts-mod-section { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03); }
+    .sts-mod-section:last-child { margin-bottom: 0; }
+    .sts-mod-section.accent-teal { border-top: 3px solid #0d9488; }
+    .sts-mod-section.accent-indigo { border-top: 3px solid #4f46e5; }
+    .sts-mod-section.accent-blue { border-top: 3px solid #00307B; }
+    .sts-mod-section-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #00307B; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
+    .sts-mod-section-badge { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-teal .sts-mod-section-badge { background: #f0fdfa; color: #0d9488; }
+    .accent-indigo .sts-mod-section-badge { background: #eef2ff; color: #4f46e5; }
+    .accent-blue .sts-mod-section-badge { background: #EDF3FC; color: #00307B; }
+    .sts-mod-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-mod-label { font-size: 12.5px; font-weight: 600; color: #334155; margin: 0; }
+    .sts-mod-input-ro { width: 100%; height: 38px; padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: #1e293b; background: #f8fafc; outline: none; cursor: default; }
+    .sts-shf-det-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sts-shf-det-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; }
+    .sts-shf-det-pill.on { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .sts-shf-det-pill.off { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+    .sts-mod-modal-footer { padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .sts-mod-btn { height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+    .sts-mod-btn-cancel { background: #ffffff; border-color: #cbd5e1; color: #475569; }
+    @@media (max-width: 768px) { .sts-mod-grid-2, .sts-mod-grid-3 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon"><i class="fa fa-eye"></i></div>
+            <div>
+                <h4 class="sts-mod-modal-title">View Shift Policy Details</h4>
+                <p class="sts-mod-modal-sub">Read-only shift configuration (@(Model.PolicyID ?? "-"))</p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sts-mod-modal-body">
+        <div class="sts-mod-section accent-teal">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">A</span>
+                <span>Policy Information</span>
+            </div>
+            <div class="sts-mod-grid-3">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Policy ID</label>
+                    <input type="text" class="sts-mod-input-ro" value="@(string.IsNullOrWhiteSpace(Model.PolicyID) ? "-" : Model.PolicyID)" readonly="readonly" />
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Policy Name</label>
+                    <input type="text" class="sts-mod-input-ro" value="@(string.IsNullOrWhiteSpace(Model.PolicyName) ? "-" : Model.PolicyName)" readonly="readonly" />
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Linked Shift</label>
+                    <input type="text" class="sts-mod-input-ro" value="@(string.IsNullOrWhiteSpace(Model.LinkedShift) ? "-" : Model.LinkedShift)" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-indigo">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">B</span>
+                <span>Shift Timings &amp; Work Hours</span>
+            </div>
+            <div class="sts-mod-grid-3" style="margin-bottom: 14px;">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Normal Check-in</label>
+                    <input type="text" class="sts-mod-input-ro" value="@(string.IsNullOrWhiteSpace(Model.NormalCheckIn) ? "-" : Model.NormalCheckIn)" readonly="readonly" />
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Normal Check-out</label>
+                    <input type="text" class="sts-mod-input-ro" value="@(string.IsNullOrWhiteSpace(Model.NormalCheckOut) ? "-" : Model.NormalCheckOut)" readonly="readonly" />
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Grace Period</label>
+                    <input type="text" class="sts-mod-input-ro" value="@((Model.GracePeriodMinutes ?? 0) + " mins")" readonly="readonly" />
+                </div>
+            </div>
+            <div class="sts-mod-grid-3">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Min Work Hours</label>
+                    <input type="text" class="sts-mod-input-ro" value="@(string.IsNullOrWhiteSpace(Model.MinWorkHours) ? "-" : Model.MinWorkHours)" readonly="readonly" />
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Half Day Hours</label>
+                    <input type="text" class="sts-mod-input-ro" value="@(string.IsNullOrWhiteSpace(Model.HalfDayHours) ? "-" : Model.HalfDayHours)" readonly="readonly" />
+                </div>
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Overtime Starts After</label>
+                    <input type="text" class="sts-mod-input-ro" value="@(string.IsNullOrWhiteSpace(Model.OvertimeStartsAfter) ? "-" : Model.OvertimeStartsAfter)" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-blue">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">C</span>
+                <span>Attendance Requirements &amp; Automation</span>
+            </div>
+            <div class="sts-shf-det-badges">
+                <span class="sts-shf-det-pill @(Model.ShiftRequired ? "on" : "off")">Shift Required: @(Model.ShiftRequired ? "Yes" : "No")</span>
+                <span class="sts-shf-det-pill @(Model.GpsRequired ? "on" : "off")">GPS Required: @(Model.GpsRequired ? "Yes" : "No")</span>
+                <span class="sts-shf-det-pill @(Model.GeofenceRequired ? "on" : "off")">Geofence Required: @(Model.GeofenceRequired ? "Yes" : "No")</span>
+                <span class="sts-shf-det-pill @(Model.PhotoRequired ? "on" : "off")">Photo Required: @(Model.PhotoRequired ? "Yes" : "No")</span>
+                <span class="sts-shf-det-pill @(Model.AllowWorkFromHome ? "on" : "off")">Work From Home: @(Model.AllowWorkFromHome ? "Allowed" : "No")</span>
+                <span class="sts-shf-det-pill @(Model.AutoCheckout ? "on" : "off")">Auto Checkout: @(Model.AutoCheckout ? "Enabled" : "Disabled")</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="sts-mod-modal-footer">
+        <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">Close</button>
+    </div>
+</div>

@@ -1,0 +1,134 @@
+@model Eng360Web.Models.ViewModel.ClientViewModel
+
+@{
+    Layout = null;
+    var clientCode = string.IsNullOrWhiteSpace(Model.ClientDisplayID) ? "-" : Model.ClientDisplayID;
+    var companyName = string.IsNullOrWhiteSpace(Model.Company_Name) ? "-" : Model.Company_Name;
+    var reference = (string.IsNullOrWhiteSpace(Model.Reference) || string.Equals(Model.Reference.Trim(), "NULL", StringComparison.OrdinalIgnoreCase)) ? "-" : Model.Reference;
+    var email = (Model.eng_address_master != null && !string.IsNullOrWhiteSpace(Model.eng_address_master.Email)) ? Model.eng_address_master.Email : "-";
+    var mobile = (Model.eng_address_master != null && !string.IsNullOrWhiteSpace(Model.eng_address_master.Mobile)) ? Model.eng_address_master.Mobile : "-";
+    var address1 = (Model.eng_address_master != null && !string.IsNullOrWhiteSpace(Model.eng_address_master.Address1)) ? Model.eng_address_master.Address1 : "-";
+    var address2 = (Model.eng_address_master != null && !string.IsNullOrWhiteSpace(Model.eng_address_master.Address2)) ? Model.eng_address_master.Address2 : "-";
+    var city = (Model.eng_address_master != null && !string.IsNullOrWhiteSpace(Model.eng_address_master.City)) ? Model.eng_address_master.City : "-";
+    var country = string.IsNullOrWhiteSpace(Model.Country) ? "-" : Model.Country;
+    var postalCode = (Model.eng_address_master != null && !string.IsNullOrWhiteSpace(Model.eng_address_master.Postal_Code)) ? Model.eng_address_master.Postal_Code : "-";
+}
+
+<style>
+    .sts-mod-modal { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; background: #ffffff; border-radius: 16px; overflow: hidden; }
+    .sts-mod-modal-header { background: linear-gradient(135deg, #00307B 0%, #00307B 100%); color: #ffffff; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sts-mod-modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .sts-mod-modal-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #ffffff; flex-shrink: 0; }
+    .sts-mod-modal-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #ffffff; }
+    .sts-mod-modal-sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .sts-mod-modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.1); color: #ffffff; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sts-mod-modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+    .sts-mod-modal-body { padding: 20px 24px; background: #f8fafc; }
+    .sts-mod-section { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03); }
+    .sts-mod-section:last-child { margin-bottom: 0; }
+    .sts-mod-section.accent-teal { border-top: 3px solid #0d9488; }
+    .sts-mod-section.accent-indigo { border-top: 3px solid #4f46e5; }
+    .sts-mod-section-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #00307B; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
+    .sts-mod-section-badge { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .accent-teal .sts-mod-section-badge { background: #f0fdfa; color: #0d9488; }
+    .accent-indigo .sts-mod-section-badge { background: #eef2ff; color: #4f46e5; }
+    .sts-mod-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sts-mod-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .sts-mod-label { font-size: 12.5px; font-weight: 600; color: #334155; margin: 0; }
+    .sts-mod-input-ro { width: 100%; height: 38px; padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: #1e293b; background: #f8fafc; outline: none; cursor: default; }
+    .sts-mod-modal-footer { padding: 14px 24px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .sts-mod-btn { height: 38px; padding: 0 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+    .sts-mod-btn-cancel { background: #ffffff; border-color: #cbd5e1; color: #475569; }
+    .sts-mod-btn-cancel:hover { background: #f1f5f9; color: #1e293b; }
+    @@media (max-width: 768px) { .sts-mod-grid-2, .sts-mod-grid-3 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-mod-modal">
+    <div class="sts-mod-modal-header">
+        <div class="sts-mod-modal-title-wrap">
+            <div class="sts-mod-modal-icon"><i class="fa fa-eye"></i></div>
+            <div>
+                <h4 class="sts-mod-modal-title">View Client Details</h4>
+                <p class="sts-mod-modal-sub">Read-only client organization profile and address details</p>
+            </div>
+        </div>
+        <button type="button" class="sts-mod-modal-close" data-dismiss="modal" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sts-mod-modal-body">
+        <div class="sts-mod-section accent-teal">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">A</span>
+                <span>Company &amp; Contact Information</span>
+            </div>
+            <div class="sts-mod-grid-3" style="margin-bottom: 14px;">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Client Code</label>
+                    <input type="text" class="sts-mod-input-ro" value="@clientCode" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Company Name</label>
+                    <input type="text" class="sts-mod-input-ro" value="@companyName" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Reference</label>
+                    <input type="text" class="sts-mod-input-ro" value="@reference" readonly="readonly" />
+                </div>
+            </div>
+
+            <div class="sts-mod-grid-2">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Email</label>
+                    <input type="text" class="sts-mod-input-ro" value="@email" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Mobile</label>
+                    <input type="text" class="sts-mod-input-ro" value="@mobile" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+
+        <div class="sts-mod-section accent-indigo">
+            <div class="sts-mod-section-title">
+                <span class="sts-mod-section-badge">B</span>
+                <span>Address &amp; Location</span>
+            </div>
+            <div class="sts-mod-grid-2" style="margin-bottom: 14px;">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Address 1</label>
+                    <input type="text" class="sts-mod-input-ro" value="@address1" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Address 2</label>
+                    <input type="text" class="sts-mod-input-ro" value="@address2" readonly="readonly" />
+                </div>
+            </div>
+
+            <div class="sts-mod-grid-3">
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">City</label>
+                    <input type="text" class="sts-mod-input-ro" value="@city" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Country</label>
+                    <input type="text" class="sts-mod-input-ro" value="@country" readonly="readonly" />
+                </div>
+
+                <div class="sts-mod-form-group">
+                    <label class="sts-mod-label">Postal Code</label>
+                    <input type="text" class="sts-mod-input-ro" value="@postalCode" readonly="readonly" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sts-mod-modal-footer">
+        <button type="button" class="sts-mod-btn sts-mod-btn-cancel" data-dismiss="modal">Close</button>
+    </div>
+</div>

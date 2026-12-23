@@ -1,0 +1,317 @@
+@model Eng360Web.Models.ViewModel.ShiftViewModel
+@{
+    Layout = null;
+}
+
+<style>
+    .shift-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+    .shift-card-header {
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .shift-card-header i {
+        color: #00307B;
+        margin-right: 8px;
+        font-size: 15px;
+    }
+    .sts-toggle-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #f8fafc;
+    }
+    .sts-toggle-item:last-child {
+        border-bottom: none;
+    }
+    .sts-toggle-text {
+        max-width: 82%;
+    }
+    .sts-toggle-title {
+        font-weight: 600;
+        color: #334155;
+        font-size: 12.5px;
+        margin-bottom: 2px;
+    }
+    .sts-toggle-desc {
+        font-size: 11px;
+        color: #64748b;
+        line-height: 1.3;
+    }
+    .sts-switch {
+        position: relative;
+        display: inline-block;
+        width: 42px;
+        height: 22px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+    .sts-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .sts-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: #cbd5e1;
+        transition: .3s;
+        border-radius: 22px;
+    }
+    .sts-slider:before {
+        position: absolute;
+        content: "";
+        height: 16px;
+        width: 16px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .3s;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    input:checked + .sts-slider {
+        background-color: #00307B;
+    }
+    input:checked + .sts-slider:before {
+        transform: translateX(20px);
+    }
+    .input-icon-box {
+        position: relative;
+    }
+    .input-icon-box .form-control {
+        padding-right: 30px;
+    }
+    .input-icon-box .input-icon {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        pointer-events: none;
+    }
+    .required::after {
+        content: " *";
+        color: #ef4444;
+        font-weight: bold;
+    }
+</style>
+
+<div class="modal-header" style="background: linear-gradient(135deg, #00307B 0%, #00307B 100%); color: #ffffff; border-bottom: none; padding: 18px 24px;">
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true" style="color: #ffffff; opacity: 0.85; text-shadow: none;">&times;</button>
+    <h4 class="modal-title" style="font-weight: 700; color: #ffffff;">
+        <i class="fa fa-clock-o"></i> Add Shift Policy
+    </h4>
+    <small style="color: rgba(255,255,255,0.78);">Configure attendance tracking parameters, geolocation rules, WFH provisions, and overtime thresholds.</small>
+</div>
+
+@using (Html.BeginForm("Create", "Shift", FormMethod.Post, new { id = "createShiftForm" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="modal-body" style="max-height: 72vh; overflow-y: auto; background-color: #f8fafc; padding: 15px;">
+        
+        <!-- Card 1: Policy Information -->
+        <div class="shift-card">
+            <div class="shift-card-header">
+                <i class="fa fa-file-text-o"></i> Policy Information
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label class="control-label">Policy ID (Read-only)</label>
+                    @Html.TextBoxFor(m => m.PolicyID, new { @class = "form-control", @readonly = "readonly", style = "background-color: #f1f5f9; font-weight: bold;" })
+                </div>
+                
+                <div class="col-md-6 form-group">
+                    <label class="control-label required">Policy Name</label>
+                    @Html.TextBoxFor(m => m.PolicyName, new { @class = "form-control", placeholder = "Enter Policy Name" })
+                    @Html.ValidationMessageFor(m => m.PolicyName, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="sts-toggle-item">
+                <div class="sts-toggle-text">
+                    <div class="sts-toggle-title">Shift Required</div>
+                    <div class="sts-toggle-desc">Shift scheduling linked check-in validation.</div>
+                </div>
+                <label class="sts-switch">
+                    @Html.CheckBoxFor(m => m.ShiftRequired)
+                    <span class="sts-slider"></span>
+                </label>
+            </div>
+
+            <div class="form-group" style="margin-top: 10px;">
+                <label class="control-label required">Link Shift Dropdown</label>
+                @Html.DropDownListFor(m => m.LinkedShift, new List<SelectListItem>
+                {
+                    new SelectListItem { Text = "-- Select Shift --", Value = "" },
+                    new SelectListItem { Text = "Regular Shift", Value = "Regular Shift" },
+                    new SelectListItem { Text = "Morning Shift", Value = "Morning Shift" },
+                    new SelectListItem { Text = "Afternoon Shift", Value = "Afternoon Shift" },
+                    new SelectListItem { Text = "Night Shift", Value = "Night Shift" },
+                    new SelectListItem { Text = "General Shift", Value = "General Shift" },
+                    new SelectListItem { Text = "Rotational Shift", Value = "Rotational Shift" }
+                }, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.LinkedShift, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <!-- Card 2: Attendance Configuration -->
+        <div class="shift-card">
+            <div class="shift-card-header">
+                <i class="fa fa-sliders"></i> Attendance Configuration
+            </div>
+
+            <div class="form-group">
+                <label class="control-label required">Grace Period (Minutes)</label>
+                @Html.TextBoxFor(m => m.GracePeriodMinutes, new { @class = "form-control", type = "number", min = "0", max = "180", placeholder = "e.g. 15" })
+                @Html.ValidationMessageFor(m => m.GracePeriodMinutes, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label class="control-label required">Min Work Hours</label>
+                    <div class="input-icon-box">
+                        @Html.TextBoxFor(m => m.MinWorkHours, new { @class = "form-control", placeholder = "e.g. 08:00 Hrs" })
+                        <i class="fa fa-clock-o input-icon"></i>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.MinWorkHours, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-md-6 form-group">
+                    <label class="control-label required">Half Day Hours</label>
+                    <div class="input-icon-box">
+                        @Html.TextBoxFor(m => m.HalfDayHours, new { @class = "form-control", placeholder = "e.g. 04:00 Hrs" })
+                        <i class="fa fa-clock-o input-icon"></i>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.HalfDayHours, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="control-label required">Overtime starts after (Hours)</label>
+                <div class="input-icon-box">
+                    @Html.TextBoxFor(m => m.OvertimeStartsAfter, new { @class = "form-control", placeholder = "e.g. 09:00 Hrs" })
+                    <i class="fa fa-clock-o input-icon"></i>
+                </div>
+                @Html.ValidationMessageFor(m => m.OvertimeStartsAfter, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <!-- Card 3: Attendance Requirements -->
+        <div class="shift-card">
+            <div class="shift-card-header">
+                <i class="fa fa-shield"></i> Attendance Requirements
+            </div>
+
+            <div class="sts-toggle-item">
+                <div class="sts-toggle-text">
+                    <div class="sts-toggle-title">GPS Required</div>
+                    <div class="sts-toggle-desc">Requires real time coordinate logging during punch-in.</div>
+                </div>
+                <label class="sts-switch">
+                    @Html.CheckBoxFor(m => m.GpsRequired)
+                    <span class="sts-slider"></span>
+                </label>
+            </div>
+
+            <div class="sts-toggle-item">
+                <div class="sts-toggle-text">
+                    <div class="sts-toggle-title">Geofence Required</div>
+                    <div class="sts-toggle-desc">Restricts check-in to designated office spatial circles.</div>
+                </div>
+                <label class="sts-switch">
+                    @Html.CheckBoxFor(m => m.GeofenceRequired)
+                    <span class="sts-slider"></span>
+                </label>
+            </div>
+
+            <div class="sts-toggle-item">
+                <div class="sts-toggle-text">
+                    <div class="sts-toggle-title">Photo Required</div>
+                    <div class="sts-toggle-desc">Capture selfie during check-in for verification check.</div>
+                </div>
+                <label class="sts-switch">
+                    @Html.CheckBoxFor(m => m.PhotoRequired)
+                    <span class="sts-slider"></span>
+                </label>
+            </div>
+
+            <div class="sts-toggle-item">
+                <div class="sts-toggle-text">
+                    <div class="sts-toggle-title">Allow Work From Home</div>
+                    <div class="sts-toggle-desc">Permits remote spatial locations without geofencing validation.</div>
+                </div>
+                <label class="sts-switch">
+                    @Html.CheckBoxFor(m => m.AllowWorkFromHome)
+                    <span class="sts-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Card 4: Automation -->
+        <div class="shift-card">
+            <div class="shift-card-header">
+                <i class="fa fa-cogs"></i> Automation
+            </div>
+
+            <div class="sts-toggle-item">
+                <div class="sts-toggle-text">
+                    <div class="sts-toggle-title">Auto Checkout</div>
+                    <div class="sts-toggle-desc">Performs automatic clock-out at end-of-day cutoff.</div>
+                </div>
+                <label class="sts-switch">
+                    @Html.CheckBoxFor(m => m.AutoCheckout)
+                    <span class="sts-slider"></span>
+                </label>
+            </div>
+
+            <div class="row" style="margin-top: 10px;">
+                <div class="col-md-6 form-group">
+                    <label class="control-label required">Normal Check-in</label>
+                    <div class="input-icon-box">
+                        @Html.TextBoxFor(m => m.NormalCheckIn, new { @class = "form-control", placeholder = "e.g. 09:00 AM" })
+                        <i class="fa fa-clock-o input-icon"></i>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.NormalCheckIn, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-md-6 form-group">
+                    <label class="control-label required">Normal Check-out</label>
+                    <div class="input-icon-box">
+                        @Html.TextBoxFor(m => m.NormalCheckOut, new { @class = "form-control", placeholder = "e.g. 06:00 PM" })
+                        <i class="fa fa-clock-o input-icon"></i>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.NormalCheckOut, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-footer" style="padding: 12px 20px; background-color: #fff;">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+        <button type="button" id="btnSaveShift" class="btn btn-primary" style="background-color: #00307B; border-color: #00245F; font-weight: 600; padding: 6px 18px;">
+            <i class="fa fa-check"></i> Save Policy
+        </button>
+    </div>
+}
+
+<script>
+    $("form").removeData("validator");
+    $("form").removeData("unobtrusiveValidation");
+    $.validator.unobtrusive.parse("#createShiftForm");
+</script>

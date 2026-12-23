@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="c08874223e7b4cb78a22c0dab53c8399" Name="Diagram1">
+        <EntityTypeShape EntityType="Eng360DemoModel.countryMaster" Width="1.5" PointX="1.5" PointY="97" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_address_master" Width="1.5" PointX="0.75" PointY="90.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_asset" Width="1.5" PointX="12.75" PointY="1.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_assethistory" Width="1.5" PointX="15" PointY="1.375" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_claim" Width="1.5" PointX="19.5" PointY="93.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_claim_description" Width="1.5" PointX="21.75" PointY="95.5" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_claim_files" Width="1.5" PointX="21.75" PointY="107.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_client_contact" Width="1.5" PointX="5.25" PointY="124" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_client_master" Width="1.5" PointX="3" PointY="86.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_company" Width="1.5" PointX="4.75" PointY="11.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_company_cert" Width="1.5" PointX="6.75" PointY="12.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_currency" Width="1.5" PointX="14.25" PointY="76.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_custom_invoice" Width="1.5" PointX="22.5" PointY="87.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_custom_invoice_details" Width="1.5" PointX="24.75" PointY="93.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_do_seqnum" Width="1.5" PointX="12.75" PointY="8.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_employee_files" Width="1.5" PointX="10.5" PointY="150.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_employee_profile" Width="1.5" PointX="8.25" PointY="79" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_exitfeedback" Width="1.5" PointX="12.75" PointY="11.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_expense" Width="1.5" PointX="0.75" PointY="13.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_holiday" Width="1.5" PointX="10.5" PointY="157.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_inv_seqnum" Width="1.5" PointX="8.75" PointY="13.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_invoice_details" Width="1.5" PointX="15.75" PointY="117.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_invoice_master" Width="1.5" PointX="13.5" PointY="116.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_inward" Width="1.5" PointX="13.5" PointY="92.5" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_leave_master" Width="1.5" PointX="12.75" PointY="107.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_leave_settings" Width="1.5" PointX="10.5" PointY="139.5" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_mm_inwdesc" Width="1.5" PointX="15.75" PointY="99.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_mm_outdesc" Width="1.5" PointX="12.75" PointY="98.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_mm_stockadj_master" Width="1.5" PointX="10.5" PointY="78.5" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_mm_trmaster" Width="1.5" PointX="10.5" PointY="73.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_module" Width="1.5" PointX="10.5" PointY="146.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_offboarding" Width="1.5" PointX="14.75" PointY="8.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_outward" Width="1.5" PointX="10.5" PointY="94.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_payroll" Width="1.5" PointX="16.5" PointY="77.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_permission" Width="1.5" PointX="12.75" PointY="153.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_po_description" Width="1.5" PointX="16.5" PointY="87.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_po_master" Width="1.5" PointX="14.25" PointY="86.375" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_product_master" Width="1.5" PointX="8.25" PointY="72.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_project" Width="1.5" PointX="13.5" PointY="80.375" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_project_master" Width="1.5" PointX="22.5" PointY="77.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_project_permission" Width="1.5" PointX="21.75" PointY="91.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_project_report" Width="1.5" PointX="27.75" PointY="78.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_project_report_files" Width="1.5" PointX="0.75" PointY="0.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_PTW_Conspc_Detail_Stage1" Width="1.5" PointX="10" PointY="2.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_PTW_Conspc_Detail_Stage5" Width="1.5" PointX="10" PointY="9.375" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_PTW_Conspc_Employee_Details" Width="1.5" PointX="10" PointY="6.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ptw_conspc_master" Width="1.5" PointX="7.75" PointY="1.375" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_PTW_Detail_Satge1" Width="1.5" PointX="5" PointY="2.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_PTW_Detail_Satge4" Width="1.5" PointX="5" PointY="5.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_PTW_Employee_Details" Width="1.5" PointX="5" PointY="9.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ptw_master" Width="1.5" PointX="2.75" PointY="1.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_pymt_payable" Width="1.5" PointX="29.75" PointY="86.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_pymt_receivable" Width="1.5" PointX="5.25" PointY="80.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_qa_defect" Width="1.5" PointX="16.5" PointY="91.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_qa_defect_cpa" Width="1.5" PointX="21" PointY="100.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_qa_defect_cpa_files" Width="1.5" PointX="23.25" PointY="102" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_qa_defect_detail" Width="1.5" PointX="18.75" PointY="101.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_qa_defect_files" Width="1.5" PointX="18.75" PointY="105.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_quote_description" Width="1.5" PointX="24.75" PointY="80.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_quote_master" Width="1.5" PointX="11.25" PointY="84.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ra_control_measures" Width="1.5" PointX="14.75" PointY="14.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ra_hazardlist" Width="1.5" PointX="6.75" PointY="16.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ra_location" Width="1.5" PointX="16.75" PointY="8.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ra_possible_accident_health" Width="1.5" PointX="8.75" PointY="16.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ra_process" Width="1.5" PointX="10.75" PointY="16.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ra_trans_detail1" Width="1.5" PointX="27" PointY="90.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ra_trans_master" Width="1.5" PointX="24.75" PointY="85.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ra_trans_racm" Width="1.5" PointX="27" PointY="84.375" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_ra_work_activity" Width="1.5" PointX="16.75" PointY="11.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_role" Width="1.5" PointX="18" PointY="109.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_safety_esh" Width="1.5" PointX="24.75" PointY="73.5" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_safety_esh_files" Width="1.5" PointX="27" PointY="74.375" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_safety_hazard_list" Width="1.5" PointX="20.25" PointY="115" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_safety_insp_detail" Width="1.5" PointX="27" PointY="109.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_safety_insp_master" Width="1.5" PointX="24.75" PointY="105.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_safety_master" Width="1.5" PointX="18" PointY="113.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_safety_ppe_list" Width="1.5" PointX="20.25" PointY="112" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_safety_worker_list" Width="1.5" PointX="19.5" PointY="82.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_screens" Width="1.5" PointX="12.75" PointY="146.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_store_master" Width="1.5" PointX="8.25" PointY="66.375" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_supplier_master" Width="1.5" PointX="6" PointY="86.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_claimtype" Width="1.5" PointX="19.5" PointY="73.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_country" Width="1.5" PointX="16.75" PointY="14.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_function" Width="1.5" PointX="0.75" PointY="85" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_industry" Width="1.5" PointX="0.75" PointY="87.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_location" Width="1.5" PointX="20.25" PointY="78.5" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_project_status" Width="1.5" PointX="20.25" PointY="75.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_ptw_stage1_config" Width="1.5" PointX="2.75" PointY="10.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_ptw_stages" Width="1.5" PointX="17.75" PointY="0.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_pymt_status" Width="1.5" PointX="3" PointY="81.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_quotestatus" Width="1.5" PointX="9" PointY="100.875" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_riskmatrix" Width="1.5" PointX="2.75" PointY="17.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_rm_likelihood" Width="1.5" PointX="17.75" PointY="3.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_rm_severity" Width="1.5" PointX="12.75" PointY="17.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_safety_hazard" Width="1.5" PointX="18" PointY="122.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_safety_insp_items" Width="1.5" PointX="24.75" PointY="117.375" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_safety_ppelist" Width="1.5" PointX="18" PointY="119.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_sys_task_status" Width="1.5" PointX="25.5" PointY="71.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_time_entry" Width="1.5" PointX="19.5" PointY="86.25" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_time_entry_grid" Width="1.5" PointX="14.75" PointY="17.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_time_entry_master" Width="1.5" PointX="16.75" PointY="17.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_time_entry_submit" Width="1.5" PointX="26" PointY="97.625" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_transport_master" Width="1.5" PointX="18.75" PointY="6.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_usergroup" Width="1.5" PointX="10.5" PointY="153.125" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_users" Width="1.5" PointX="15.75" PointY="109.5" />
+        <EntityTypeShape EntityType="Eng360DemoModel.sysdiagram" Width="1.5" PointX="18.75" PointY="13.75" />
+        <EntityTypeShape EntityType="Eng360DemoModel.eng_country" Width="1.5" PointX="18.75" PointY="16.75" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_address_master_countryMaster" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_address_master_eng_address_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_address_master_eng_address_master1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_client_master_eng_address_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_employee_profile_eng_address_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_supplier_master_eng_address_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_assethistory_eng_asset" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_claim_description_eng_claim" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_claim_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_claim_eng_project_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_claim_eng_users" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_claim_eng_users1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_claim_files_eng_claim" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_pymt_payable_eng_claim" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_claim_description_eng_sys_claimtype" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_client_contact_eng_client_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_client_master_eng_sys_function" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_client_master_eng_sys_industry" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_employee_profile_eng_client" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_outward_eng_client_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_eng_client_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_pymt_receivable_eng_client_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_quote_master_eng_client_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_payroll_eng_currency" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_custom_invoice_details_eng_custom_invoice" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_custom_invoice_eng_project_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_custom_invoice_eng_quote_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_employee_files_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_employee_profile_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_employee_profile_eng_employee_profile2" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_employee_profile_eng_usergroup" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_holiday_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_holiday_eng_employee_profile1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_inward_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_leave_master_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_leave_settings_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_leave_settings_eng_employee_profile1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_mm_stockadj_master_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_outward_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_payroll_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_payroll_eng_employee_profile1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_payroll_eng_employee_profile2" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_eng_employee_profile1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_eng_employee_profile2" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_permission_eng_project_permission" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_pymt_payable_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_qa_defect_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_qa_defect_eng_employee_profile1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_worker_list_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_time_entry_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_usergroup_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_usergroup_eng_employee_profile1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_users_eng_employee_profile" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_users_eng_employee_profile1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_users_eng_employee_profile2" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_invoice_details_eng_invoice_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_invoice_master_eng_quote_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_inward_eng_store_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_inward_eng_supplier_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_mm_inwdesc_eng_inward" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_leave_master_eng_leave_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_leave_master_eng_leave_settings" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_mm_inwdesc_eng_product_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_mm_outdesc_eng_outward" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_mm_outdesc_eng_product_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_mm_stockadj_master_eng_product_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_mm_stockadj_master_eng_store_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_mm_trmaster_eng_product_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_permission_eng_module" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_screens_eng_module" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_outward_eng_store_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_permission_eng_usergroup" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_po_decription_eng_po_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_po_master_eng_supplier_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_po_master_eng_sys_quotestatus" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_pymt_payable_eng_po_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_eng_project" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_permission_eng_project" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_time_entry_submit_eng_project" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_master_eng_quote_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_master_eng_sys_location" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_master_eng_sys_project_status" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_report_eng_project_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_qa_defect_eng_project_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_quote_description_eng_project_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_ra_team_eng_project_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_esh_eng_project_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_insp_master_eng_project_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_time_entry_eng_project_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_report_eng_project_report" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_report_files_eng_project_report_files" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_project_report_files_eng_project_report_files1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_PTW_Conspc_Detail_Stage1_eng_ptw_conspc_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_PTW_Conspc_Detail_Stage1_eng_sys_ptw_stage1_config" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_PTW_Conspc_Detail_Stage5_eng_ptw_conspc_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_PTW_Conspc_Employee_Details_eng_ptw_conspc_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_PTW_Detail_Satge1_eng_ptw_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_PTW_Detail_Satge1_eng_sys_ptw_stage1_config" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_PTW_Detail_Satge4_eng_ptw_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_PTW_Employee_Details_eng_ptw_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_pymt_payable_eng_sys_pymt_status" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_pymt_receivable_eng_sys_pymt_status" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_qa_defect_details_eng_qa_defect" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_qa_defect_eng_supplier_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_qa_defect_files_eng_qa_defect" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_qa_defect_cpa_eng_qa_defect_detail" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_qa_defect_cpa_files_eng_qa_defect_cpa" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_quote_description_eng_quote_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_quote_master_eng_sys_quotestatus" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_ra_trans_detail1_eng_ra_trans_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_ra_trans_racm_eng_ra_trans_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_role_eng_users" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_role_eng_users1" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_users_eng_role" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_esh_files_eng_safety_esh_files" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_hazard_list_eng_safety_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_hazard_list_eng_sys_safety_hazard" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_insp_detail_eng_safety_insp_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_insp_detail_eng_sys_safety_insp_items" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_master_eng_users" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_ppe_list_eng_safety_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_worker_list_eng_safety_master" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_safety_ppe_list_eng_sys_safety_ppelist" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_supplier_master_eng_sys_industry" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_sys_pymt_status_eng_sys_pymt_status" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_time_entry_eng_users" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_time_entry_submit_Approve" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_time_entry_submit_eng_time_entry_submit" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_time_entry_submit_eng_user" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_time_entry_submit_submittedby" />
+        <AssociationConnector Association="Eng360DemoModel.FK_eng_users_eng_usergroup" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

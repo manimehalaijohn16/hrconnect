@@ -1,0 +1,805 @@
+@model IEnumerable<Eng360Web.Models.ViewModel.ClientViewModel>
+@{
+    Layout = null;
+    var clients = Model != null ? Model.ToList() : new List<Eng360Web.Models.ViewModel.ClientViewModel>();
+    var totalClients = clients.Count;
+
+    var countries = clients
+        .Where(c => !string.IsNullOrWhiteSpace(c.Country))
+        .Select(c => c.Country.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(c => c)
+        .ToList();
+
+    var cities = clients
+        .Where(c => c.eng_address_master != null && !string.IsNullOrWhiteSpace(c.eng_address_master.City))
+        .Select(c => c.eng_address_master.City.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(c => c)
+        .ToList();
+
+    var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var clientPayload = clients.Select(c => new
+    {
+        clientId = c.ClientID,
+        clientCode = c.ClientDisplayID ?? "",
+        companyName = c.Company_Name ?? "",
+        reference = c.Reference ?? "",
+        email = (c.eng_address_master != null && !string.IsNullOrWhiteSpace(c.eng_address_master.Email)) ? c.eng_address_master.Email : "",
+        mobile = (c.eng_address_master != null && !string.IsNullOrWhiteSpace(c.eng_address_master.Mobile)) ? c.eng_address_master.Mobile : "",
+        city = (c.eng_address_master != null && !string.IsNullOrWhiteSpace(c.eng_address_master.City)) ? c.eng_address_master.City : "",
+        country = c.Country ?? ""
+    }).ToList();
+    var clientJson = serializer.Serialize(clientPayload);
+}
+
+<style>
+    :root {
+        --sts-navy-deep: #00307B;
+        --sts-navy: #00307B;
+        --sts-blue: #00307B;
+        --sts-blue-hover: #00245F;
+        --sts-surface: #ffffff;
+        --sts-bg-light: #f8fafc;
+        --sts-text-dark: #1e293b;
+        --sts-text-muted: #64748b;
+        --sts-border: #e2e8f0;
+        --sts-border-input: #cbd5e1;
+        --employee-success: #059669;
+        --employee-success-soft: #ecfdf5;
+        --employee-teal: #0d9488;
+        --employee-teal-soft: #f0fdfa;
+        --employee-cyan: #0891b2;
+        --employee-cyan-soft: #ecfeff;
+        --employee-violet: #7c3aed;
+        --employee-violet-soft: #f5f3ff;
+        --employee-indigo: #4f46e5;
+        --employee-indigo-soft: #eef2ff;
+        --employee-warning: #d97706;
+        --employee-warning-soft: #fffbeb;
+        --employee-danger: #e11d48;
+        --employee-danger-soft: #fff1f2;
+    }
+
+    .sts-mod-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 4px 0 14px 0; margin-bottom: 10px; }
+    .sts-mod-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-mod-title { font-size: 20px; font-weight: 700; color: #00307B; margin: 0; }
+    .sts-mod-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .sts-mod-pill--teal { background: #f0fdfa; color: #0d9488; }
+    .sts-mod-subtitle { font-size: 13px; color: #64748b; margin: 4px 0 0 0; }
+    .sts-mod-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sts-mod-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; text-decoration: none; white-space: nowrap; }
+    .sts-mod-btn--primary { background: #00307B; border-color: #00307B; color: #ffffff; box-shadow: 0 1px 3px rgba(0, 48, 123, 0.25); }
+    .sts-mod-btn--primary:hover, .sts-mod-btn--primary:focus { background: #00245F; border-color: #00245F; color: #ffffff; }
+    .sts-mod-btn--outline { background: #ffffff; border-color: #e2e8f0; color: #00307B; }
+    .sts-mod-btn--outline:hover { background: #f1f5f9; border-color: #cbd5e1; color: #00307B; }
+
+    .sts-mod-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .sts-mod-kpi-card { border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05); }
+    .sts-mod-kpi-card--blue { background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%); border-color: #C7D8F4; border-top: 3px solid #00307B; }
+    .sts-mod-kpi-card--teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; border-top: 3px solid #0d9488; }
+    .sts-mod-kpi-card--indigo { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe; border-top: 3px solid #4f46e5; }
+    .sts-mod-kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .sts-mod-kpi-value { font-size: 26px; font-weight: 700; line-height: 1.1; }
+    .sts-mod-kpi-icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(255, 255, 255, 0.88); display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.1); }
+
+    .sts-mod-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 48, 123, 0.05); overflow: hidden; }
+    .sts-mod-table { width: 100% !important; border-collapse: collapse !important; font-size: 13px; margin-bottom: 0; }
+    .sts-mod-table thead th { background-color: #00307B !important; color: #ffffff !important; font-size: 11.5px !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 14px !important; border: none !important; white-space: nowrap; }
+    .sts-mod-table tbody td { padding: 12px 14px !important; vertical-align: middle !important; border-bottom: 1px solid #f1f5f9 !important; color: #1e293b; }
+    .sts-mod-table tbody tr:hover { background-color: #f8fafc !important; }
+
+    .sts-mod-code { font-family: monospace; font-size: 12px; font-weight: 600; color: #00307B; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; }
+    .sts-mod-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .sts-mod-badge--teal { background: #f0fdfa; color: #0d9488; }
+
+    .sts-mod-act { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 7px; border: 1px solid #e2e8f0; background: #ffffff; cursor: pointer; font-size: 13px; transition: all 0.15s ease; text-decoration: none !important; }
+    .sts-mod-act:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .sts-mod-act--view { color: #00307B; }
+    .sts-mod-act--edit { color: #4f46e5; }
+    .sts-mod-act--info { color: #0d9488; }
+    .sts-mod-act--delete { color: #e11d48; }
+
+    @@media (max-width: 768px) { .sts-mod-kpi-grid { grid-template-columns: 1fr; } }
+    .sts-cli-page {
+        background-color: var(--sts-bg-light, #f8fafc);
+        padding: 4px 0 24px 0;
+        color: var(--sts-text-dark, #1e293b);
+    }
+
+    .sts-cli-toolbar {
+        background: #ffffff;
+        border: 1px solid var(--sts-border, #e2e8f0);
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 3px rgba(0, 48, 123, 0.04);
+    }
+
+    .sts-cli-toolbar-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .sts-cli-search-box {
+        position: relative;
+        flex: 1 1 220px;
+        min-width: 210px;
+    }
+
+    .sts-cli-search-box .fa-search {
+        position: absolute;
+        left: 12px;
+        top: 11px;
+        color: #94a3b8;
+    }
+
+    .sts-cli-search-input {
+        width: 100%;
+        height: 38px;
+        padding: 6px 34px 6px 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #1e293b;
+        outline: none;
+    }
+
+    .sts-cli-search-input:focus {
+        border-color: var(--sts-blue, #00307B);
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-cli-search-clear {
+        position: absolute;
+        right: 10px;
+        top: 9px;
+        border: none;
+        background: none;
+        color: #94a3b8;
+        cursor: pointer;
+        display: none;
+    }
+
+    .sts-cli-view-switcher {
+        display: inline-flex;
+        border: 1px solid var(--sts-border, #e2e8f0);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f8fafc;
+        margin-left: auto;
+    }
+
+    .sts-cli-view-btn {
+        border: none;
+        background: transparent;
+        padding: 7px 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .sts-cli-view-btn.active {
+        background: var(--sts-navy, #00307B);
+        color: #ffffff;
+    }
+
+    .sts-cli-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
+
+    .sts-cli-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .sts-cli-name {
+        font-weight: 600;
+        color: var(--sts-navy-deep, #00307B);
+    }
+
+    .sts-cli-name:hover { text-decoration: underline; }
+
+    /* Grid View (3x3) */
+    .sts-cli-grid {
+        display: none;
+        padding: 18px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .sts-cli-grid-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        transition: box-shadow 0.15s ease;
+    }
+
+    .sts-cli-avatar-lg {
+        width: 58px;
+        height: 58px;
+        border-radius: 9999px;
+        border: 2px solid;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 auto 8px auto;
+    }
+
+    .sts-cli-kv {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        line-height: 1.75;
+        gap: 12px;
+        max-width: 250px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .sts-cli-kv span:first-child { color: #64748b; }
+    .sts-cli-kv strong { color: #1e293b; font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .sts-cli-profile-btn {
+        flex: 0 0 auto;
+        min-width: 100px;
+        height: 28px;
+        padding: 0 16px;
+        border: none;
+        border-radius: 9999px;
+        background: var(--sts-navy, #00307B);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .sts-cli-profile-btn:hover { background: var(--sts-navy-deep, #00307B); }
+
+    /* List View */
+    .sts-cli-list {
+        display: none;
+        padding: 14px 18px;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .sts-cli-list-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #ffffff;
+    }
+
+    .sts-cli-list-row:hover { background: #f8fafc; }
+
+    /* Pagination */
+    .sts-cli-paging {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 18px;
+        border-top: 1px solid #e2e8f0;
+        font-size: 12.5px;
+        color: #64748b;
+    }
+
+    .sts-cli-page-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .sts-cli-page-btn {
+        min-width: 32px;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #00307B;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .sts-cli-page-btn.active {
+        background: #00307B;
+        border-color: #00307B;
+        color: #ffffff;
+    }
+
+    .sts-cli-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Custom Select */
+    .sts-cli-cselect { position: relative; display: inline-block; }
+    .sts-cli-cselect-btn {
+        height: 38px;
+        min-width: 165px;
+        padding: 0 32px 0 12px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #1e293b;
+        text-align: left;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .sts-cli-cselect.is-compact .sts-cli-cselect-btn { height: 30px; min-width: 105px; font-size: 12px; padding: 0 26px 0 10px; }
+    .sts-cli-cselect-caret { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: #00307B; pointer-events: none; font-size: 12px; }
+    .sts-cli-cselect-menu {
+        position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 240px; overflow-y: auto;
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+        box-shadow: 0 12px 28px -6px rgba(0, 48, 123, 0.18); padding: 4px; z-index: 1060; display: none;
+    }
+    .sts-cli-cselect.open .sts-cli-cselect-menu { display: block; }
+    .sts-cli-cselect-opt {
+        display: block; width: 100%; padding: 7px 10px; border: none; border-radius: 7px; background: transparent;
+        text-align: left; font-size: 13px; color: #1e293b; cursor: pointer; white-space: nowrap;
+    }
+    .sts-cli-cselect-opt:hover { background: #EDF3FC; color: #00307B; }
+    .sts-cli-cselect-opt.is-selected { background: #00307B; color: #ffffff; font-weight: 600; }
+
+    .sts-cli-hidden-export { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .sts-cli-toast { position: fixed; right: 24px; bottom: 24px; z-index: 1090; background: #00307B; color: #fff; padding: 11px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25); display: none; }
+
+    @@media (max-width: 1100px) { .sts-cli-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 640px) { .sts-cli-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="sts-cli-page sts-mod-page">
+    <!-- Header -->
+    <div class="sts-mod-header">
+        <div>
+            <div class="sts-mod-title-row">
+                <h2 class="sts-mod-title">Client Directory</h2>
+                <span class="sts-mod-pill sts-mod-pill--teal"><span style="width:7px;height:7px;border-radius:50%;background:var(--employee-teal);"></span> Live Roster (@totalClients)</span>
+            </div>
+            <p class="sts-mod-subtitle">Manage and view client information across your organization.</p>
+        </div>
+        <div class="sts-mod-actions">
+            <div class="btn-group">
+                <button type="button" class="sts-mod-btn sts-mod-btn--outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa fa-download"></i> Export <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right">
+                    <li><a href="javascript:void(0);" onclick="triggerClientExport('copy')"><i class="fa fa-files-o"></i> Copy to Clipboard</a></li>
+                    <li><a href="javascript:void(0);" onclick="triggerClientExport('excel')"><i class="fa fa-file-excel-o text-success"></i> Export Excel (.xlsx)</a></li>
+                    <li><a href="javascript:void(0);" onclick="triggerClientExport('csv')"><i class="fa fa-file-text-o text-info"></i> Export CSV (.csv)</a></li>
+                    <li><a href="javascript:void(0);" onclick="triggerClientExport('pdf')"><i class="fa fa-file-pdf-o text-danger"></i> Export PDF (.pdf)</a></li>
+                </ul>
+            </div>
+            <button type="button" class="sts-mod-btn sts-mod-btn--primary" onclick="CreateClient()">
+                <i class="fa fa-plus"></i> Add New Client
+            </button>
+        </div>
+    </div>
+
+    <!-- Shaded Summary Cards -->
+    <div class="sts-mod-kpi-grid">
+        <div class="sts-mod-kpi-card sts-mod-kpi-card--blue">
+            <div>
+                <div class="sts-mod-kpi-label" style="color: var(--sts-navy);">Total Clients</div>
+                <div class="sts-mod-kpi-value" style="color: var(--sts-navy-deep);">@totalClients</div>
+            </div>
+            <div class="sts-mod-kpi-icon" style="color: var(--sts-blue);"><i class="fa fa-building"></i></div>
+        </div>
+        <div class="sts-mod-kpi-card sts-mod-kpi-card--teal">
+            <div>
+                <div class="sts-mod-kpi-label" style="color: #115e59;">Countries Covered</div>
+                <div class="sts-mod-kpi-value" style="color: var(--employee-teal);">@countries.Count</div>
+            </div>
+            <div class="sts-mod-kpi-icon" style="color: var(--employee-teal);"><i class="fa fa-globe"></i></div>
+        </div>
+        <div class="sts-mod-kpi-card sts-mod-kpi-card--indigo">
+            <div>
+                <div class="sts-mod-kpi-label" style="color: #3730a3;">Cities Covered</div>
+                <div class="sts-mod-kpi-value" style="color: var(--employee-indigo);">@cities.Count</div>
+            </div>
+            <div class="sts-mod-kpi-icon" style="color: var(--employee-indigo);"><i class="fa fa-map-marker"></i></div>
+        </div>
+    </div>
+
+    <!-- Single-Line Search & Filter Toolbar -->
+    <div class="sts-cli-toolbar">
+        <div class="sts-cli-toolbar-row">
+            <div class="sts-cli-search-box">
+                <i class="fa fa-search"></i>
+                <input type="text" id="clientSearchInput" class="sts-cli-search-input" placeholder="Search Clients (code, company, email, mobile, city...)" />
+                <button type="button" id="btnClearClientSearch" class="sts-cli-search-clear" title="Clear search"><i class="fa fa-times"></i></button>
+            </div>
+
+            <select id="filterClientCountry" class="sts-cli-filter-select">
+                <option value="">All Countries</option>
+                @foreach (var co in countries)
+                {
+                    <option value="@co">@co</option>
+                }
+            </select>
+
+            <select id="filterClientCity" class="sts-cli-filter-select">
+                <option value="">All Cities</option>
+                @foreach (var ci in cities)
+                {
+                    <option value="@ci">@ci</option>
+                }
+            </select>
+
+            <button type="button" id="btnResetClientFilters" class="sts-mod-btn sts-mod-btn--outline" style="height: 38px; padding: 0 13px; font-size: 12.5px;">
+                <i class="fa fa-refresh"></i> Reset Filters
+            </button>
+
+            <div class="sts-cli-view-switcher" role="group" aria-label="View Switcher">
+                <button type="button" class="sts-cli-view-btn active" data-view="table"><i class="fa fa-table"></i> Table</button>
+                <button type="button" class="sts-cli-view-btn" data-view="grid"><i class="fa fa-th-large"></i> Grid</button>
+                <button type="button" class="sts-cli-view-btn" data-view="list"><i class="fa fa-list"></i> List</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Directory Content Card -->
+    <div class="sts-mod-card" style="padding: 0;">
+        <div id="clientTableView" class="table-responsive">
+            <table class="table sts-mod-table" id="clientTable">
+                <thead>
+                    <tr>
+                        <th>Company Name</th>
+                        <th>Client Code</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>City</th>
+                        <th style="width: 155px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="clientTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="clientGridView" class="sts-cli-grid"></div>
+        <div id="clientListView" class="sts-cli-list"></div>
+
+        <div id="clientEmptyState" style="display: none; text-align: center; padding: 48px 20px;">
+            <i class="fa fa-building-o" style="font-size: 38px; color: #cbd5e1; margin-bottom: 10px;"></i>
+            <h4 style="color: var(--sts-navy-deep); font-weight: 600; margin: 0 0 6px 0;">No matching clients found</h4>
+            <p style="color: #64748b; font-size: 13px; margin-bottom: 14px;">Try adjusting your search or filter criteria.</p>
+            <button type="button" class="sts-mod-btn sts-mod-btn--outline" onclick="$('#btnResetClientFilters').click()">Reset Filters</button>
+        </div>
+
+        <div class="sts-cli-paging">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="clientPagingInfo">Showing 0 to 0 of 0 entries</span>
+                <select id="clientPageSize" class="sts-cli-filter-select">
+                    <option value="9">9 / page</option>
+                    <option value="10" selected>10 / page</option>
+                    <option value="25">25 / page</option>
+                    <option value="50">50 / page</option>
+                    <option value="100">100 / page</option>
+                </select>
+            </div>
+            <div id="clientPaginationBtns" class="sts-cli-page-btns"></div>
+        </div>
+    </div>
+
+    <div class="sts-cli-hidden-export" aria-hidden="true">
+        <table id="clientExportTable">
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Client Code</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>City</th>
+                    <th>Country</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="stsClientToast" class="sts-cli-toast"></div>
+
+<script>
+    window.ViewClient = function (id) {
+        var url = "Client/Details/" + id;
+        $.get(url, function (data) {
+            $('#create-client-dialog-container').html(data);
+            $('#create-client-dialog').modal('show');
+        });
+    };
+
+    (function () {
+        var allClients = @Html.Raw(clientJson);
+        var filteredClients = allClients.slice();
+        var currentView = 'table';
+        var currentPage = 1;
+        var pageSize = 10;
+        var exportDt = null;
+
+        var avatarPalettes = [
+            { bg: '#00307B', soft: '#EDF3FC', border: '#00307B', ring: 'rgba(42, 60, 108, 0.14)' },
+            { bg: '#00307B', soft: '#EDF3FC', border: '#00307B', ring: 'rgba(0, 48, 123, 0.14)' },
+            { bg: '#0d9488', soft: '#f0fdfa', border: '#0d9488', ring: 'rgba(13, 148, 136, 0.14)' },
+            { bg: '#4f46e5', soft: '#eef2ff', border: '#4f46e5', ring: 'rgba(79, 70, 229, 0.14)' },
+            { bg: '#7c3aed', soft: '#f5f3ff', border: '#7c3aed', ring: 'rgba(124, 58, 237, 0.14)' },
+            { bg: '#0891b2', soft: '#ecfeff', border: '#0891b2', ring: 'rgba(8, 145, 178, 0.14)' },
+            { bg: '#d97706', soft: '#fffbeb', border: '#d97706', ring: 'rgba(217, 119, 6, 0.14)' }
+        ];
+
+        function getAvatarPalette(id) {
+            return avatarPalettes[Math.abs(parseInt(id, 10) || 0) % avatarPalettes.length];
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function getInitials(name) {
+            var parts = (name || '').trim().split(/\s+/);
+            if (!parts[0]) return 'CL';
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function showToast(msg) {
+            var $t = $('#stsClientToast');
+            $t.text(msg).fadeIn(150);
+            clearTimeout(window.__stsCliToastTimer);
+            window.__stsCliToastTimer = setTimeout(function () { $t.fadeOut(250); }, 2800);
+        }
+
+        function renderActions(c) {
+            return '<div style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">' +
+                '<a class="sts-mod-act sts-mod-act--view" title="View Client Details" onclick="ViewClient(' + c.clientId + ')"><i class="fa fa-eye"></i></a>' +
+                '<a class="sts-mod-act sts-mod-act--edit" title="Edit Client" onclick="EditClient(' + c.clientId + ')"><i class="fa fa-pencil"></i></a>' +
+                '<a class="sts-mod-act sts-mod-act--info" title="Client Contacts & Info" onclick="InfoClient(' + c.clientId + ')"><i class="fa fa-info-circle"></i></a>' +
+                '<a class="sts-mod-act sts-mod-act--delete" title="Delete Client" onclick="DeleteClient(' + c.clientId + ')"><i class="fa fa-trash"></i></a>' +
+                '</div>';
+        }
+
+        function applyFilters() {
+            var q = ($('#clientSearchInput').val() || '').trim().toLowerCase();
+            var country = $('#filterClientCountry').val() || '';
+            var city = $('#filterClientCity').val() || '';
+
+            $('#btnClearClientSearch').toggle(q.length > 0);
+
+            filteredClients = allClients.filter(function (c) {
+                if (country && c.country.toLowerCase() !== country.toLowerCase()) return false;
+                if (city && c.city.toLowerCase() !== city.toLowerCase()) return false;
+                if (q) {
+                    var hay = (c.clientCode + ' ' + c.companyName + ' ' + c.email + ' ' + c.mobile + ' ' + c.city + ' ' + c.country).toLowerCase();
+                    if (hay.indexOf(q) === -1) return false;
+                }
+                return true;
+            });
+
+            filteredClients.sort(function (a, b) { return a.companyName.localeCompare(b.companyName); });
+            currentPage = 1;
+            renderCurrentView();
+            syncExportTable();
+        }
+
+        function renderCurrentView() {
+            var start = (currentPage - 1) * pageSize;
+            var paged = filteredClients.slice(start, start + pageSize);
+            var isEmpty = filteredClients.length === 0;
+
+            $('#clientEmptyState').toggle(isEmpty);
+            $('#clientTableView').toggle(!isEmpty && currentView === 'table');
+            $('#clientGridView').css('display', (!isEmpty && currentView === 'grid') ? 'grid' : 'none');
+            $('#clientListView').css('display', (!isEmpty && currentView === 'list') ? 'flex' : 'none');
+
+            if (currentView === 'table') {
+                $('#clientTableBody').html(paged.map(function (c) {
+                    var pal = getAvatarPalette(c.clientId);
+                    return '<tr>' +
+                        '<td><div class="sts-cli-cell" onclick="ViewClient(' + c.clientId + ')">' +
+                            '<div class="sts-cli-avatar" style="background:' + pal.bg + ';">' + escapeHtml(getInitials(c.companyName)) + '</div>' +
+                            '<span class="sts-cli-name">' + escapeHtml(c.companyName) + '</span>' +
+                        '</div></td>' +
+                        '<td><span class="sts-mod-code">' + escapeHtml(c.clientCode || '-') + '</span></td>' +
+                        '<td>' + escapeHtml(c.email || '-') + '</td>' +
+                        '<td>' + escapeHtml(c.mobile || '-') + '</td>' +
+                        '<td>' + escapeHtml(c.city || '-') + '</td>' +
+                        '<td style="white-space:nowrap;">' + renderActions(c) + '</td>' +
+                        '</tr>';
+                }).join(''));
+            } else if (currentView === 'grid') {
+                $('#clientGridView').html(paged.map(function (c) {
+                    var pal = getAvatarPalette(c.clientId);
+                    return '<div class="sts-cli-grid-card" style="border: 1.5px solid ' + pal.border + '; box-shadow: 0 0 0 3px ' + pal.ring + ', 0 6px 16px ' + pal.ring + ';">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                            '<span class="sts-mod-code">' + escapeHtml(c.clientCode || '-') + '</span>' +
+                            (c.country ? '<span class="sts-mod-badge sts-mod-badge--teal">' + escapeHtml(c.country) + '</span>' : '') +
+                        '</div>' +
+                        '<div style="text-align:center;padding:4px 0;cursor:pointer;" onclick="ViewClient(' + c.clientId + ')">' +
+                            '<div class="sts-cli-avatar-lg" style="background:' + pal.soft + ';border-color:' + pal.border + ';color:' + pal.bg + ';">' + escapeHtml(getInitials(c.companyName)) + '</div>' +
+                            '<div style="font-size:14.5px;font-weight:700;color:#00307B;line-height:1.3;">' + escapeHtml(c.companyName) + '</div>' +
+                            '<div style="margin-top:6px;"><span style="display:inline-block;background:#eef2ff;color:#4f46e5;font-size:11.5px;font-weight:600;padding:2px 10px;border-radius:9999px;">' + escapeHtml(c.city || 'Client') + '</span></div>' +
+                        '</div>' +
+                        '<div style="padding-top:6px;border-top:1px solid #f1f5f9;">' +
+                            '<div class="sts-cli-kv"><span>Email</span><strong title="' + escapeHtml(c.email) + '">' + escapeHtml(c.email || '-') + '</strong></div>' +
+                            '<div class="sts-cli-kv"><span>Mobile</span><strong>' + escapeHtml(c.mobile || '-') + '</strong></div>' +
+                        '</div>' +
+                        '<div style="display:flex;justify-content:center;align-items:center;gap:6px;">' +
+                            '<button type="button" class="sts-cli-profile-btn" onclick="ViewClient(' + c.clientId + ')">Profile</button>' +
+                            renderActions(c) +
+                        '</div>' +
+                    '</div>';
+                }).join(''));
+            } else {
+                $('#clientListView').html(paged.map(function (c) {
+                    var pal = getAvatarPalette(c.clientId);
+                    return '<div class="sts-cli-list-row">' +
+                        '<div class="sts-cli-cell" onclick="ViewClient(' + c.clientId + ')">' +
+                            '<div class="sts-cli-avatar" style="background:' + pal.bg + ';">' + escapeHtml(getInitials(c.companyName)) + '</div>' +
+                            '<div><span class="sts-cli-name">' + escapeHtml(c.companyName) + ' (' + escapeHtml(c.clientCode) + ')</span>' +
+                            '<div style="font-size:11.5px;color:#64748b;">' + escapeHtml(c.city || '-') + ' &bull; ' + escapeHtml(c.email || '-') + ' &bull; ' + escapeHtml(c.mobile || '-') + '</div></div>' +
+                        '</div>' +
+                        renderActions(c) +
+                    '</div>';
+                }).join(''));
+            }
+
+            renderPagination();
+        }
+
+        function renderPagination() {
+            var total = filteredClients.length;
+            var totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+            var startIdx = total === 0 ? 0 : ((currentPage - 1) * pageSize + 1);
+            var endIdx = Math.min(total, currentPage * pageSize);
+            $('#clientPagingInfo').text('Showing ' + startIdx + ' to ' + endIdx + ' of ' + total + ' entries');
+
+            var btnsHtml = '<button type="button" class="sts-cli-page-btn" ' + (currentPage <= 1 ? 'disabled' : '') + ' data-page="' + (currentPage - 1) + '">Prev</button>';
+            var startP = Math.max(1, currentPage - 2);
+            var endP = Math.min(totalPages, startP + 4);
+            for (var p = startP; p <= endP; p++) {
+                btnsHtml += '<button type="button" class="sts-cli-page-btn ' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
+            }
+            btnsHtml += '<button type="button" class="sts-cli-page-btn" ' + (currentPage >= totalPages ? 'disabled' : '') + ' data-page="' + (currentPage + 1) + '">Next</button>';
+            $('#clientPaginationBtns').html(btnsHtml);
+        }
+
+        function syncExportTable() {
+            if (exportDt) { exportDt.destroy(); exportDt = null; }
+            $('#clientExportTable tbody').html(filteredClients.map(function (c) {
+                return '<tr><td>' + escapeHtml(c.companyName) + '</td><td>' + escapeHtml(c.clientCode) + '</td><td>' + escapeHtml(c.email || '-') + '</td><td>' + escapeHtml(c.mobile || '-') + '</td><td>' + escapeHtml(c.city || '-') + '</td><td>' + escapeHtml(c.country || '-') + '</td></tr>';
+            }).join(''));
+            exportDt = $('#clientExportTable').DataTable({
+                paging: false, searching: false, info: false, dom: 'Bfrtip',
+                buttons: [
+                    { extend: 'copyHtml5', title: 'HR Connect Client Directory' },
+                    { extend: 'excelHtml5', title: 'STS_Client_Directory', filename: 'STS_Client_Directory' },
+                    { extend: 'csvHtml5', title: 'STS_Client_Directory', filename: 'STS_Client_Directory' },
+                    { extend: 'pdfHtml5', title: 'HR Connect - Client Directory', filename: 'HR_Connect_Client_Directory', orientation: 'landscape', pageSize: 'A4' }
+                ]
+            });
+        }
+
+        window.triggerClientExport = function (type) {
+            if (!filteredClients.length) { showToast('No client records to export.'); return; }
+            var idx = { copy: 0, excel: 1, csv: 2, pdf: 3 }[type];
+            if (exportDt && idx !== undefined) {
+                exportDt.button(idx).trigger();
+                showToast(type === 'copy' ? 'Copied ' + filteredClients.length + ' client(s).' : 'Exporting ' + filteredClients.length + ' client(s)...');
+            }
+        };
+
+        $('#clientSearchInput').on('keyup input', applyFilters);
+        $('#btnClearClientSearch').on('click', function () { $('#clientSearchInput').val(''); applyFilters(); });
+        $('#filterClientCountry, #filterClientCity').on('change', applyFilters);
+
+        $('#btnResetClientFilters').on('click', function () {
+            $('#clientSearchInput').val('');
+            $('#filterClientCountry').val('').trigger('stsCliSync');
+            $('#filterClientCity').val('').trigger('stsCliSync');
+            applyFilters();
+        });
+
+        $('.sts-cli-view-btn').on('click', function () {
+            $('.sts-cli-view-btn').removeClass('active');
+            $(this).addClass('active');
+            currentView = $(this).data('view');
+            if (currentView === 'grid' && pageSize === 10) {
+                pageSize = 9;
+                currentPage = 1;
+                $('#clientPageSize').val('9').trigger('stsCliSync');
+            }
+            renderCurrentView();
+        });
+
+        $('#clientPageSize').on('change', function () {
+            pageSize = parseInt($(this).val(), 10) || 10;
+            currentPage = 1;
+            renderCurrentView();
+        });
+
+        $(document).off('click.cliPage').on('click.cliPage', '.sts-cli-page-btn', function () {
+            var p = parseInt($(this).data('page'), 10);
+            if (!isNaN(p) && p >= 1) { currentPage = p; renderCurrentView(); }
+        });
+
+        $('.sts-cli-page select.sts-cli-filter-select').each(function () {
+            var $sel = $(this);
+            if ($sel.data('stsCliCselect')) return;
+            $sel.data('stsCliCselect', true);
+            $sel.css({ position: 'absolute', opacity: 0, pointerEvents: 'none', width: '1px', height: '1px' });
+
+            var isCompact = $sel.attr('id') === 'clientPageSize';
+            var $wrap = $('<div class="sts-cli-cselect' + (isCompact ? ' is-compact' : '') + '"></div>');
+            var $btn = $('<button type="button" class="sts-cli-cselect-btn"></button>');
+            var $caret = $('<i class="fa fa-chevron-down sts-cli-cselect-caret" aria-hidden="true"></i>');
+            var $menu = $('<div class="sts-cli-cselect-menu"></div>');
+
+            function syncSel() {
+                var curr = String($sel.val() || '');
+                var $opt = $sel.find('option:selected');
+                $btn.text($opt.length ? $opt.text() : '');
+                $menu.find('.sts-cli-cselect-opt').each(function () {
+                    $(this).toggleClass('is-selected', $(this).attr('data-val') === curr);
+                });
+            }
+
+            $sel.find('option').each(function () {
+                var val = $(this).attr('value'); if (val === undefined) val = $(this).text();
+                $('<button type="button" class="sts-cli-cselect-opt"></button>').attr('data-val', val).text($(this).text())
+                    .on('click', function (e) { e.stopPropagation(); $sel.val(val).trigger('change'); syncSel(); $wrap.removeClass('open'); })
+                    .appendTo($menu);
+            });
+
+            $btn.on('click', function (e) {
+                e.stopPropagation();
+                var wasOpen = $wrap.hasClass('open');
+                $('.sts-cli-cselect.open').removeClass('open');
+                if (!wasOpen) $wrap.addClass('open');
+            });
+
+            $sel.on('change stsCliSync', syncSel);
+            $sel.after($wrap.append($btn, $caret, $menu));
+            syncSel();
+        });
+
+        $(document).off('click.cliCselect').on('click.cliCselect', function () { $('.sts-cli-cselect.open').removeClass('open'); });
+
+        applyFilters();
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('ERP Master', 'Client Directory');
+        }
+    })();
+</script>
+@Html.AntiForgeryToken()

@@ -1,0 +1,122 @@
+﻿@model IEnumerable<Eng360Web.Models.ViewModel.EmployeeViewModel>
+
+@{
+    Layout = null;
+
+
+}
+<div class="inner-page--container view">
+    <div class="modal-footer">
+        @*<button class="btn" data-dismiss="modal" aria-hidden="true">Close</button>*@
+        <input type="button" value="Back" class="btn btn-primary Employee" />
+
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <b> Employee Information</b>
+
+        </div>
+
+
+        <h3> <span style="font-weight:bold; color:#536489;"> @ViewBag.fullname </span><br /><br /></h3>
+
+                @*foreach(var item in Model.prjname)
+                {
+
+                }*@
+                <div class="panel-body">
+                    <table class="table table-striped table-bordered" id="emplyeeTable">
+                        <thead>
+                            <tr>
+                                <th>
+                                    Project Name
+                                </th>
+                                <th>
+                                    Client Name
+                                </th>
+                            </tr>
+
+                        </thead>
+                        <tbody>
+                            @if (Model != null)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    //var pn = "ProjectName";
+                                    <tr>
+
+                                        <td>
+                                            @item.pjname
+                                        </td>
+                                        <td>
+                                            @foreach (var items in item.clientname)
+                                            {
+                                                @items <br />
+                                            }
+
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+
+
+                <!-- /.panel-heading -->
+    </div>
+</div>
+
+<script src="~/Scripts/lobipanel-master/dist/js/lobipanel.min.js"></script>
+<script>
+    $(document).ready(function () {
+       
+        $('#emplyeeTable').DataTable({
+            "autoWidth": true,
+            //"scrollX": true,
+            //dom: 'Bfrtipl',
+            //buttons: [
+            //    {
+            //        extend: 'copyHtml5',
+            //        text: '<i class="fa fa-files-o"></i>',
+            //        titleAttr: 'Copy'
+            //    },
+            //    {
+            //        extend: 'excelHtml5',
+            //        text: '<i class="fa fa-file-excel-o"></i>',
+            //        titleAttr: 'Excel'
+            //    },
+            //    {
+            //        extend: 'csvHtml5',
+            //        text: '<i class="fa fa-file-text-o"></i>',
+            //        titleAttr: 'CSV'
+            //    },
+            //    {
+            //        extend: 'pdfHtml5',
+            //        text: '<i class="fa fa-file-pdf-o"></i>',
+            //        titleAttr: 'PDF'
+            //    }
+            //]
+        });
+    });
+    //$('.dt-buttons').prepend('<a  onclick="CreateClient()" class="dt-button buttons-create buttons-html5" tabindex="0" aria-controls="emplyeeTable" href="#" title="Create"><i class="fa fa-plus"></i></a>')
+    //$('.dt-button').addClass('btn btn-primary').removeClass('dt-button')
+
+    //$(function () {
+    //    $('#testpanel, #testpanel1').lobiPanel({
+    //        //Options go here             
+    //        reload: false,
+    //        close: false,
+    //        editTitle: false
+
+    //    });
+    //});
+
+ //   $('.panel-expanded .buttons-create, .panel-unpin .buttons-create').click(function(){
+	//$('.lobipanel').hide();
+ //   });
+
+</script>
+

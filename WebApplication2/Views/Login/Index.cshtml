@@ -1,0 +1,3514 @@
+@using Eng360Web.Models.ViewModel
+@model LoginViewModel
+@{
+    ViewBag.Title = "Sign In - HR Connect";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>@ViewBag.Title</title>
+    <link rel="shortcut icon" href="~/favicon.ico" type="image/x-icon" />
+    <link type="text/css" rel="stylesheet" href="~/Scripts/Login-1/assets/css/bootstrap.min.css" />
+    <link type="text/css" rel="stylesheet" href="~/Scripts/Login-1/assets/fonts/font-awesome/css/font-awesome.min.css" />
+    <style>
+        @@font-face {
+            font-family: 'Poppins-Regular';
+            src: url('@Url.Content("~/Content/font/poppins/Poppins-Regular.ttf")');
+        }
+        @@font-face {
+            font-family: 'Poppins-Medium';
+            src: url('@Url.Content("~/Content/font/poppins/Poppins-Medium.ttf")');
+        }
+        @@font-face {
+            font-family: 'Poppins-SemiBold';
+            src: url('@Url.Content("~/Content/font/poppins/Poppins-SemiBold.ttf")');
+        }
+        @@font-face {
+            font-family: 'Poppins-Bold';
+            src: url('@Url.Content("~/Content/font/poppins/Poppins-Bold.ttf")');
+        }
+
+        :root {
+            --sts-navy-deep: #00307B;
+            --sts-navy: #00307B;
+            --sts-navy-dark: #061E36;
+            --sts-navy-light: #0E3A66;
+            --sts-slate: #536489;
+            --sts-blue: #00307B;
+            --sts-blue-hover: #00245F;
+            --sts-blue-soft: #6f9dcd;
+            --sts-cyan: #3FBDF1;
+            --sts-orange: #f98715;
+            --sts-bg-light: #f8fafc;
+            --sts-bg-page: #fafafa;
+            --sts-surface: #ffffff;
+            --sts-text-dark: #1e293b;
+            --sts-text-muted: #64748b;
+            --sts-border: #e2e8f0;
+            --sts-border-input: #cbd5e1;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Poppins-Regular', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: var(--sts-bg-light);
+            color: var(--sts-text-dark);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .sts-login-shell {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* =========================================================
+           LEFT SECTION – BRANDING PANEL
+           ========================================================= */
+        .sts-brand-panel {
+            position: relative;
+            flex: 0 0 50%;
+            max-width: 50%;
+            background: radial-gradient(circle at 86% 40%, rgba(0, 48, 123, 0.22) 0%, transparent 48%),
+                        linear-gradient(145deg, #00307B 0%, #07223E 52%, #051A30 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 28px 44px 28px 44px;
+            overflow: hidden;
+        }
+
+        .sts-brand-dots {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .sts-brand-bg-svg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.9;
+        }
+
+        .sts-brand-glow-top {
+            position: absolute;
+            top: -90px;
+            right: -70px;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(63, 189, 241, 0.22) 0%, rgba(0, 48, 123, 0.08) 45%, transparent 72%);
+            pointer-events: none;
+            z-index: 0;
+            animation: stsGlowPulse 7s ease-in-out infinite;
+        }
+
+        .sts-brand-glow-bottom {
+            position: absolute;
+            bottom: -140px;
+            left: -100px;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 48, 123, 0.2) 0%, rgba(42, 63, 109, 0.05) 55%, transparent 75%);
+            pointer-events: none;
+            z-index: 0;
+            animation: stsGlowPulse 9s ease-in-out infinite reverse;
+        }
+
+        @@keyframes stsGlowPulse {
+            0%, 100% { transform: scale(1); opacity: 0.75; }
+            50% { transform: scale(1.12); opacity: 1; }
+        }
+
+        @@keyframes stsHeroCircuitFlow {
+            0% { stroke-dashoffset: 60; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        @@keyframes stsHeroRingSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @@keyframes stsFloatGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @@keyframes stsCardFadeUp {
+            0% { opacity: 0; transform: translateY(14px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .sts-brand-bg-svg path {
+            stroke-dasharray: 10 6;
+            animation: stsHeroCircuitFlow 6s linear infinite;
+        }
+
+        .sts-brand-bg-svg circle[stroke-dasharray] {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: stsHeroRingSpin 24s linear infinite;
+        }
+
+        .sts-os-dot {
+            animation: stsNodePulse 2.2s ease-in-out infinite;
+        }
+
+        .sts-showcase-wrap {
+            animation: stsFloatGentle 6s ease-in-out infinite;
+        }
+
+        .sts-auth-card {
+            animation: stsCardFadeUp 0.5s ease-out both;
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            .sts-brand-glow-top,
+            .sts-brand-glow-bottom,
+            .sts-brand-bg-svg path,
+            .sts-brand-bg-svg circle[stroke-dasharray],
+            .sts-os-dot,
+            .sts-showcase-wrap,
+            .sts-auth-card {
+                animation: none !important;
+            }
+        }
+
+        .sts-brand-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .sts-brand-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .sts-left-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sts-left-logo-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+        }
+
+        .sts-left-logo-box img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            display: block;
+        }
+
+        .sts-left-brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .sts-left-brand-name {
+            font-family: 'Poppins-Bold', 'Poppins-Regular', Arial, sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .sts-left-brand-name span {
+            display: block;
+            color: #f59e0b;
+        }
+
+        .sts-left-brand-tagline {
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-top: 3px;
+            letter-spacing: 0.02em;
+        }
+
+        .sts-os-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(42, 63, 109, 0.65);
+            border: 1px solid rgba(111, 157, 205, 0.38);
+            font-size: 12px;
+            font-weight: 500;
+            color: #e2e8f0;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+            white-space: nowrap;
+        }
+
+        .sts-os-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #f59e0b;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+        }
+
+        .sts-os-version {
+            color: #f59e0b;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .sts-brand-title {
+            font-family: 'Poppins-Bold', 'Poppins-Regular', Arial, sans-serif;
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1.18;
+            letter-spacing: -0.02em;
+            margin: 0 0 6px 0;
+            background: linear-gradient(180deg, #FFFFFF 30%, #BAE6FD 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sts-brand-title .sts-highlight {
+            background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 55%, #FB923C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sts-brand-tagline-hero {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: #cbd5e1;
+            margin: 4px 0 14px 0;
+        }
+
+        .sts-brand-sub {
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #cbd5e1;
+            margin: 0 0 26px 0;
+        }
+
+        /* 4 Horizontal Feature Cards */
+        .sts-feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .sts-feature-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(191, 219, 254, 0.24);
+            border-radius: 12px;
+            padding: 16px 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            backdrop-filter: blur(8px);
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sts-feature-card:hover,
+        .sts-feature-card:focus {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.72);
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 10px 24px rgba(10, 18, 40, 0.35), 0 0 16px rgba(245, 158, 11, 0.2);
+            text-decoration: none;
+        }
+
+        .sts-feature-card:hover .sts-feature-icon {
+            transform: scale(1.08);
+        }
+
+        .sts-feature-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            transition: transform 0.2s ease;
+        }
+
+        .sts-feature-icon--amber {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #f59e0b;
+        }
+
+        .sts-feature-icon--blue {
+            background: rgba(0, 48, 123, 0.16);
+            border-color: rgba(0, 48, 123, 0.35);
+            color: #60a5fa;
+        }
+
+        .sts-feature-icon--green {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #34d399;
+        }
+
+        .sts-feature-label {
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.35;
+            color: #f59e0b;
+        }
+
+        .sts-feature-label strong {
+            display: block;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Bottom Device Showcase (Laptop + Phone) */
+        .sts-showcase-wrap {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            padding-top: 4px;
+        }
+
+        .sts-laptop-frame {
+            position: relative;
+            width: 82%;
+            margin: 0 auto 0 6%;
+            background: #0f172a;
+            border-radius: 12px 12px 0 0;
+            padding: 8px 8px 0 8px;
+            border: 1.5px solid #334155;
+            box-shadow: 0 20px 50px rgba(8, 15, 35, 0.55);
+        }
+
+        .sts-laptop-cam {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #475569;
+            margin: 0 auto 6px auto;
+        }
+
+        .sts-laptop-screen {
+            background: #f8fafc;
+            border-radius: 6px 6px 0 0;
+            overflow: hidden;
+            display: flex;
+            height: 196px;
+            color: #1e293b;
+        }
+
+        .sts-mini-sidebar {
+            width: 68px;
+            background: var(--sts-navy);
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .sts-mini-brand {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .sts-mini-nav-item {
+            height: 7px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.22);
+            width: 100%;
+        }
+
+        .sts-mini-nav-item.active {
+            background: var(--sts-blue);
+            box-shadow: 0 0 0 2px rgba(63, 189, 241, 0.35);
+        }
+
+        .sts-mini-main {
+            flex: 1;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .sts-mini-topbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .sts-mini-live {
+            font-size: 7.5px;
+            font-weight: 600;
+            color: #059669;
+            background: #d1fae5;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+
+        .sts-mini-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .sts-mini-kpi {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+
+        .sts-mini-kpi-val {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.1;
+        }
+
+        .sts-mini-kpi-lbl {
+            font-size: 7px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .sts-mini-bottom {
+            display: grid;
+            grid-template-columns: 0.95fr 1.35fr;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .sts-mini-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 7px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .sts-donut {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: conic-gradient(var(--sts-orange) 0% 72%, #e2e8f0 72% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 4px auto;
+        }
+
+        .sts-donut-inner {
+            width: 31px;
+            height: 31px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .sts-mini-activity-title {
+            font-size: 8px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .sts-mini-user {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px;
+        }
+
+        .sts-mini-avatar {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--sts-navy);
+            color: #ffffff;
+            font-size: 7px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sts-mini-avatar.alt {
+            background: var(--sts-blue);
+        }
+
+        .sts-mini-user-name {
+            font-size: 8px;
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.1;
+        }
+
+        .sts-mini-user-sub {
+            font-size: 6.5px;
+            color: #64748b;
+        }
+
+        .sts-laptop-base {
+            width: 94%;
+            height: 11px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 65%, #64748b 100%);
+            border-radius: 0 0 10px 10px;
+            position: relative;
+        }
+
+        .sts-laptop-notch {
+            width: 64px;
+            height: 4px;
+            background: #475569;
+            border-radius: 0 0 4px 4px;
+            margin: 0 auto;
+        }
+
+        /* Overlapping Smartphone Mockup */
+        .sts-phone-frame {
+            position: absolute;
+            right: 4%;
+            bottom: 4px;
+            width: 118px;
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 6px;
+            border: 1.5px solid #475569;
+            box-shadow: 0 16px 36px rgba(8, 15, 35, 0.65);
+            z-index: 4;
+        }
+
+        .sts-phone-notch {
+            width: 38px;
+            height: 5px;
+            background: #1e293b;
+            border-radius: 999px;
+            margin: 1px auto 5px auto;
+        }
+
+        .sts-phone-screen {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 8px 7px;
+            color: #1e293b;
+        }
+
+        .sts-phone-greet {
+            font-size: 7.5px;
+            color: #64748b;
+            line-height: 1.2;
+        }
+
+        .sts-phone-name {
+            font-size: 8.5px;
+            font-weight: 700;
+            color: var(--sts-navy);
+            margin-bottom: 6px;
+        }
+
+        .sts-phone-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            margin-bottom: 6px;
+        }
+
+        .sts-phone-tile {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 7px 4px;
+            text-align: center;
+            font-size: 6.5px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .sts-phone-tile i {
+            display: block;
+            font-size: 10px;
+            color: var(--sts-blue);
+            margin-bottom: 2px;
+        }
+
+        .sts-phone-nav {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 4px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 8px;
+            color: #64748b;
+        }
+
+        /* =========================================================
+           RIGHT SECTION – LOGIN PANEL
+           ========================================================= */
+        .sts-auth-panel {
+            flex: 0 0 50%;
+            max-width: 50%;
+            background: radial-gradient(circle at 25% 20%, #ffffff 0%, var(--sts-bg-light) 55%, #eef2f7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 28px;
+        }
+
+        .sts-auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--sts-surface);
+            border: 1px solid var(--sts-border);
+            border-radius: 16px;
+            padding: 38px 36px 32px 36px;
+            box-shadow: 0 12px 38px rgba(42, 63, 109, 0.09), 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .sts-logo-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .sts-login-logo {
+            max-height: 82px;
+            width: auto;
+            height: auto;
+            display: block;
+            mix-blend-mode: multiply;
+            filter: brightness(1.04) contrast(1.04);
+        }
+
+        .sts-auth-header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .sts-auth-title {
+            font-family: 'Poppins-Bold', 'Poppins-Regular', Arial, sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            color: var(--sts-text-dark);
+            margin: 0 0 6px 0;
+        }
+
+        .sts-auth-subtitle {
+            font-size: 13.5px;
+            color: var(--sts-text-muted);
+            margin: 0;
+        }
+
+        .sts-alert-error {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 18px;
+        }
+
+        .sts-field-group {
+            margin-bottom: 18px;
+        }
+
+        .sts-field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 7px;
+        }
+
+        .sts-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .sts-input-icon {
+            position: absolute;
+            left: 14px;
+            color: #94a3b8;
+            font-size: 15px;
+            pointer-events: none;
+            transition: color 0.15s ease;
+        }
+
+        .sts-input {
+            width: 100%;
+            height: 44px;
+            padding: 10px 42px 10px 40px;
+            font-size: 14px;
+            color: var(--sts-text-dark);
+            background-color: #ffffff;
+            border: 1px solid var(--sts-border-input);
+            border-radius: 9px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .sts-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .sts-input:focus {
+            border-color: var(--sts-blue);
+            box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.14);
+        }
+
+        .sts-input-wrap:focus-within .sts-input-icon {
+            color: var(--sts-blue);
+        }
+
+        .sts-toggle-pwd {
+            position: absolute;
+            right: 12px;
+            background: transparent;
+            border: none;
+            padding: 4px;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 15px;
+            line-height: 1;
+        }
+
+        .sts-toggle-pwd:hover {
+            color: var(--sts-navy);
+        }
+
+        .sts-validation-msg {
+            display: block;
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .sts-form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+
+        .sts-remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #334155;
+            font-weight: 500;
+            margin: 0;
+            user-select: none;
+        }
+
+        .sts-remember-checkbox {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--sts-navy);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .sts-forgot-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--sts-navy);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .sts-forgot-btn:hover {
+            color: var(--sts-blue);
+            text-decoration: underline;
+        }
+
+        .sts-submit-btn {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--sts-navy) 0%, var(--sts-blue) 100%);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 48, 123, 0.25);
+            transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+
+        .sts-submit-btn:hover {
+            background: linear-gradient(135deg, var(--sts-navy-dark) 0%, var(--sts-blue-hover) 100%);
+            box-shadow: 0 8px 22px rgba(0, 48, 123, 0.34);
+        }
+
+        .sts-submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        .sts-submit-btn:disabled {
+            opacity: 0.78;
+            cursor: not-allowed;
+        }
+
+        .sts-auth-footer {
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 13px;
+            color: var(--sts-text-muted);
+        }
+
+        .sts-support-link {
+            color: var(--sts-navy);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .sts-support-link:hover {
+            color: var(--sts-blue);
+            text-decoration: underline;
+        }
+
+        /* =========================================================
+           BELOW-FOLD – SMART TIME SHEET OVERVIEW SECTION
+           ========================================================= */
+        .sts-about-section {
+            position: relative;
+            width: 100%;
+            background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f4f7fb 65%, #edf2f7 100%);
+            border-top: 1px solid var(--sts-border);
+            padding: 64px 32px;
+            overflow: hidden;
+        }
+
+        .sts-about-dots {
+            position: absolute;
+            top: 24px;
+            left: 52%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 100%;
+            background-image: radial-gradient(#cbd5e1 1.3px, transparent 1.3px);
+            background-size: 16px 16px;
+            opacity: 0.55;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .sts-about-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1220px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.08fr 1fr 1.05fr;
+            gap: 44px;
+            align-items: center;
+        }
+
+        /* Column 1: Overview Copy */
+        .sts-core-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            box-shadow: 0 3px 12px rgba(42, 63, 109, 0.06);
+            margin-bottom: 18px;
+        }
+
+        .sts-core-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--sts-orange);
+        }
+
+        .sts-core-pill img {
+            height: 16px;
+            width: auto;
+            display: block;
+        }
+
+        .sts-core-pill-text {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--sts-navy);
+            text-transform: uppercase;
+        }
+
+        .sts-core-dash {
+            width: 18px;
+            height: 2px;
+            background-color: var(--sts-orange);
+            border-radius: 2px;
+        }
+
+        .sts-about-heading {
+            font-family: 'Poppins-Bold', 'Poppins-Regular', Arial, sans-serif;
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            color: var(--sts-navy);
+            margin: 0;
+        }
+
+        .sts-about-heading span {
+            display: block;
+            color: var(--sts-orange);
+        }
+
+        .sts-about-accent-bar {
+            width: 44px;
+            height: 3.5px;
+            background-color: var(--sts-orange);
+            border-radius: 999px;
+            margin: 16px 0 18px 0;
+        }
+
+        .sts-about-text {
+            font-size: 13.5px;
+            line-height: 1.72;
+            color: #475569;
+            margin: 0;
+        }
+
+        /* Column 2: Calendar & Clock Illustration */
+        .sts-illustration-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            height: 320px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sts-orbit-ring {
+            position: absolute;
+            width: 290px;
+            height: 290px;
+            border-radius: 50%;
+            border: 1.5px dashed #cbd5e1;
+            z-index: 0;
+        }
+
+        .sts-orbit-blob {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(219, 234, 254, 0.75) 0%, rgba(241, 245, 249, 0.35) 70%, transparent 100%);
+            z-index: 0;
+        }
+
+        .sts-cal-card {
+            position: relative;
+            z-index: 2;
+            width: 196px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 18px 40px rgba(42, 63, 109, 0.14);
+            transform: translate(-26px, -14px);
+            overflow: visible;
+        }
+
+        .sts-cal-rings {
+            position: absolute;
+            top: -8px;
+            left: 22px;
+            right: 22px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 4;
+        }
+
+        .sts-cal-ring {
+            width: 9px;
+            height: 18px;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+        }
+
+        .sts-cal-header {
+            height: 46px;
+            background: var(--sts-navy);
+            border-radius: 15px 15px 0 0;
+            border-bottom: 4px solid var(--sts-orange);
+        }
+
+        .sts-cal-grid {
+            padding: 16px 14px 18px 14px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .sts-cal-cell {
+            height: 24px;
+            border-radius: 6px;
+            background: #eef2f6;
+        }
+
+        .sts-cal-cell--active {
+            background: #10b981;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+        }
+
+        /* Overlapping Clock */
+        .sts-clock-outer {
+            position: absolute;
+            right: 28px;
+            bottom: 34px;
+            z-index: 3;
+            width: 148px;
+            height: 148px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #fb923c 0%, var(--sts-orange) 100%);
+            padding: 7px;
+            box-shadow: 0 16px 34px rgba(42, 63, 109, 0.22);
+        }
+
+        .sts-clock-navy {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--sts-navy);
+            padding: 7px;
+        }
+
+        .sts-clock-face {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sts-clock-hand-hour {
+            position: absolute;
+            width: 28px;
+            height: 3.5px;
+            background: var(--sts-orange);
+            border-radius: 4px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-100%, -50%);
+        }
+
+        .sts-clock-hand-min {
+            position: absolute;
+            width: 3.5px;
+            height: 38px;
+            background: var(--sts-navy);
+            border-radius: 4px;
+            left: 50%;
+            top: 50%;
+            transform-origin: bottom center;
+            transform: translate(-50%, -100%) rotate(28deg);
+        }
+
+        .sts-clock-center {
+            position: relative;
+            z-index: 2;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--sts-navy);
+            border: 2px solid #ffffff;
+        }
+
+        /* Floating Badges */
+        .sts-float-pill {
+            position: absolute;
+            z-index: 5;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--sts-navy);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 8px 20px rgba(42, 63, 109, 0.12);
+            white-space: nowrap;
+        }
+
+        .sts-float-pill--top {
+            top: 46px;
+            left: 16px;
+        }
+
+        .sts-float-pill--bottom {
+            bottom: 18px;
+            right: 16px;
+        }
+
+        .sts-float-team {
+            position: absolute;
+            top: 88px;
+            right: 26px;
+            z-index: 5;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 7px 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 8px 20px rgba(42, 63, 109, 0.12);
+        }
+
+        .sts-orbit-node {
+            position: absolute;
+            z-index: 4;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+            font-size: 12px;
+        }
+
+        .sts-orbit-node--check {
+            left: 34px;
+            top: 175px;
+            background: #10b981;
+            border-color: #10b981;
+            color: #ffffff;
+            width: 24px;
+            height: 24px;
+        }
+
+        .sts-orbit-node--users {
+            right: 22px;
+            top: 60px;
+            color: var(--sts-navy);
+        }
+
+        .sts-orbit-node--timer {
+            left: 88px;
+            bottom: 32px;
+            color: var(--sts-navy);
+        }
+
+        /* Column 3: Numbered Steps */
+        .sts-steps-list {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .sts-steps-curve {
+            position: absolute;
+            left: 14px;
+            top: 28px;
+            bottom: 28px;
+            width: 36px;
+            border-left: 1.5px dashed #cbd5e1;
+            border-radius: 50% 0 0 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .sts-step-item {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+        }
+
+        .sts-step-item:nth-child(2) {
+            margin-left: 24px;
+        }
+
+        .sts-step-item:nth-child(3) {
+            margin-left: 0;
+        }
+
+        .sts-step-item:nth-child(4) {
+            margin-left: 24px;
+        }
+
+        .sts-step-ring {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: var(--sts-navy);
+            padding: 3.5px;
+            flex-shrink: 0;
+            box-shadow: 0 8px 20px rgba(42, 60, 108, 0.14);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sts-step-item:hover .sts-step-ring {
+            transform: scale(1.07);
+            box-shadow: 0 12px 26px rgba(42, 60, 108, 0.24);
+        }
+
+        .sts-step-ring-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--sts-orange);
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sts-navy);
+        }
+
+        .sts-step-title {
+            font-family: 'Poppins-Bold', 'Poppins-Regular', Arial, sans-serif;
+            font-size: 16.5px;
+            font-weight: 700;
+            color: var(--sts-navy);
+            margin: 2px 0 4px 0;
+            line-height: 1.3;
+        }
+
+        .sts-step-num {
+            color: var(--sts-orange);
+            margin-right: 4px;
+        }
+
+        .sts-step-desc {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .sts-steps-bottom-bar {
+            width: 36px;
+            height: 3px;
+            background: var(--sts-orange);
+            border-radius: 999px;
+            margin: 14px 0 0 104px;
+        }
+
+        /* =========================================================
+           BOTTOM SECTION – SCALABLE ARCHITECTURE / ERP SYSTEM
+           ========================================================= */
+        .sts-erp-section {
+            position: relative;
+            width: 100%;
+            background: linear-gradient(90deg, #ffffff 0%, #f8fafc 45%, #f3f6fb 100%);
+            border-top: 1px solid var(--sts-border);
+            padding: 68px 32px;
+            overflow: hidden;
+        }
+
+        .sts-erp-grid-bg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 54%;
+            background-image: linear-gradient(to right, rgba(203, 213, 225, 0.25) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(203, 213, 225, 0.25) 1px, transparent 1px);
+            background-size: 38px 38px;
+            mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.85) 35%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.85) 35%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .sts-erp-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1240px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 0.95fr 1fr 0.42fr 1.05fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .sts-erp-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            box-shadow: 0 3px 10px rgba(42, 63, 109, 0.06);
+            margin-bottom: 18px;
+        }
+
+        .sts-erp-pill-dash {
+            width: 14px;
+            height: 2.5px;
+            background-color: var(--sts-orange);
+            border-radius: 2px;
+        }
+
+        .sts-erp-pill-text {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--sts-navy);
+            text-transform: uppercase;
+        }
+
+        .sts-erp-heading {
+            font-family: 'Poppins-Bold', 'Poppins-Regular', Arial, sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: var(--sts-navy);
+            margin: 0 0 22px 0;
+        }
+
+        .sts-erp-heading span {
+            display: block;
+            color: var(--sts-orange);
+        }
+
+        .sts-erp-chart-wrap {
+            position: relative;
+            max-width: 280px;
+        }
+
+        .sts-erp-col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .sts-erp-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 10px 28px rgba(42, 63, 109, 0.07);
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .sts-erp-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(42, 63, 109, 0.11);
+        }
+
+        .sts-erp-card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sts-navy);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .sts-erp-card-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--sts-orange);
+            margin-bottom: 3px;
+        }
+
+        .sts-erp-card-title {
+            font-family: 'Poppins-Bold', 'Poppins-Regular', Arial, sans-serif;
+            font-size: 15.5px;
+            font-weight: 700;
+            color: var(--sts-navy);
+            margin: 0 0 6px 0;
+            line-height: 1.3;
+        }
+
+        .sts-erp-card-desc {
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .sts-erp-card-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(249, 135, 21, 0.12);
+            color: var(--sts-orange);
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        /* Center Hub: ERP System */
+        .sts-erp-hub-col {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 180px;
+        }
+
+        .sts-erp-hub-lines {
+            position: absolute;
+            top: 50%;
+            left: -42px;
+            right: -42px;
+            height: 240px;
+            transform: translateY(-50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .sts-erp-hub-outer {
+            position: relative;
+            z-index: 2;
+            width: 114px;
+            height: 114px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid var(--sts-navy);
+            padding: 5px;
+            box-shadow: 0 12px 32px rgba(42, 63, 109, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sts-erp-hub-ring {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--sts-orange);
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sts-erp-hub-core {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(145deg, var(--sts-navy) 0%, #00245F 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.15;
+        }
+
+        .sts-erp-hub-core strong {
+            font-size: 15px;
+            font-weight: 700;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .sts-erp-hub-core span {
+            font-size: 11.5px;
+            color: #cbd5e1;
+        }
+
+        /* =========================================================
+           BOTTOM SECTION – WORKFORCE INTELLIGENCE & ANALYTICS
+           ========================================================= */
+        .sts-intel-section {
+            position: relative;
+            width: 100%;
+            background-color: #ffffff;
+            background-image: linear-gradient(to right, rgba(203, 213, 225, 0.22) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(203, 213, 225, 0.22) 1px, transparent 1px);
+            background-size: 36px 36px;
+            border-top: 1px solid var(--sts-border);
+            padding: 64px 32px;
+            overflow: hidden;
+        }
+
+        .sts-intel-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+
+        .sts-intel-pills {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .sts-intel-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: var(--sts-navy);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .sts-intel-pill--amber {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: #d97706;
+        }
+
+        .sts-intel-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 36px;
+            align-items: start;
+        }
+
+        .sts-intel-col {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .sts-intel-header {
+            margin-bottom: 2px;
+        }
+
+        .sts-intel-title {
+            font-family: 'Poppins-Bold', 'Poppins-Regular', Arial, sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--sts-navy);
+            margin: 0 0 8px 0;
+            line-height: 1.2;
+        }
+
+        .sts-intel-title span {
+            color: #f59e0b;
+        }
+
+        .sts-intel-bar {
+            width: 36px;
+            height: 3px;
+            background: #f59e0b;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .sts-intel-sub {
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #475569;
+            margin: 0;
+        }
+
+        .sts-intel-card {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 10px 28px rgba(42, 60, 108, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .sts-intel-card:hover {
+            transform: translateY(-3px);
+            border-color: #cbd5e1;
+            box-shadow: 0 16px 36px rgba(42, 60, 108, 0.11);
+        }
+
+        .sts-intel-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .sts-intel-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--sts-navy);
+            margin: 0;
+        }
+
+        .sts-intel-dl-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ecfdf5;
+            color: #16a34a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .sts-intel-float-badge {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #fde68a;
+            color: #d97706;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            z-index: 2;
+        }
+
+        .sts-intel-float-badge--green {
+            border-color: #bbf7d0;
+            color: #16a34a;
+        }
+
+        /* Leave Overview Inner Grid */
+        .sts-leave-overview-body {
+            display: grid;
+            grid-template-columns: 0.95fr 1.25fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .sts-leave-mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .sts-leave-mini-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-top: 3px solid #16a34a;
+            border-radius: 10px;
+            padding: 10px 10px 6px 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .sts-leave-mini-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(42, 60, 108, 0.1);
+        }
+
+        .sts-leave-mini-card--blue {
+            border-top-color: #00307B;
+        }
+
+        .sts-leave-mini-card--amber {
+            border-top-color: #f59e0b;
+        }
+
+        .sts-leave-mini-lbl {
+            font-size: 10px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+
+        .sts-leave-mini-val {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--sts-navy);
+            line-height: 1.15;
+            margin-bottom: 4px;
+        }
+
+        .sts-inner-chart-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Summary Tables */
+        .sts-intel-table-wrap {
+            overflow-x: auto;
+        }
+
+        .sts-intel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .sts-intel-table thead th {
+            background: #e8f5e9;
+            color: #166534;
+            font-weight: 600;
+            padding: 9px 10px;
+            border: 1px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .sts-intel-table tbody td {
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            background: #ffffff;
+        }
+
+        .sts-intel-table tbody td:first-child {
+            font-weight: 700;
+            color: var(--sts-navy);
+        }
+
+        .sts-intel-table tbody td:last-child {
+            font-weight: 700;
+            color: #d97706;
+        }
+
+        /* Mini KPI Chips */
+        .sts-intel-kpi-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .sts-intel-kpi-chip {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 5px 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sts-intel-kpi-chip small {
+            display: block;
+            font-size: 9.5px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .sts-intel-kpi-chip strong {
+            font-size: 13px;
+            color: var(--sts-navy);
+        }
+
+        /* Finance Overview Inner */
+        .sts-finance-body {
+            display: grid;
+            grid-template-columns: 0.48fr 1.25fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .sts-finance-kpis {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sts-finance-kpi-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 12px 8px 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .sts-finance-kpi-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(42, 60, 108, 0.1);
+        }
+
+        .sts-finance-kpi-tag {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #d97706;
+            background: #fff7ed;
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            width: fit-content;
+        }
+
+        .sts-finance-kpi-tag--blue {
+            color: #00245F;
+            background: #EDF3FC;
+        }
+
+        .sts-finance-kpi-num {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--sts-navy);
+        }
+
+        .sts-chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #475569;
+        }
+
+        .sts-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sts-legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        .sts-intel-caption {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sts-navy);
+            margin-top: 10px;
+        }
+
+        .sts-intel-caption span {
+            color: #f59e0b;
+            margin: 0 6px;
+        }
+
+        /* =========================================================
+           FOOTER SECTION – COMPANIES THAT TRUST US
+           ========================================================= */
+        .sts-trust-footer {
+            position: relative;
+            width: 100%;
+            min-height: 440px;
+            background: radial-gradient(circle at 15% 20%, rgba(0, 48, 123, 0.06) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 45%),
+                        linear-gradient(180deg, #F5F7FC 0%, #FFFFFF 55%, #F8FAFC 100%);
+            border-top: 2px solid #00307B;
+            padding: 72px 24px 56px 24px;
+            color: #0F172A;
+            overflow: hidden;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sts-trust-dots {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(0, 48, 123, 0.09) 1px, transparent 1px);
+            background-size: 22px 22px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .sts-trust-circuits {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.95;
+        }
+
+        @@keyframes stsCircuitFlow {
+            0% { stroke-dashoffset: 56; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        @@keyframes stsNodePulse {
+            0%, 100% { opacity: 0.55; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.45); }
+        }
+
+        @@keyframes stsRingSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .sts-trust-circuits path {
+            stroke-width: 1.6;
+            stroke-dasharray: 10 6;
+            animation: stsCircuitFlow 4.5s linear infinite;
+            opacity: 0.85;
+        }
+
+        .sts-trust-circuits circle[fill] {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: stsNodePulse 2.4s ease-in-out infinite;
+        }
+
+        .sts-trust-circuits circle[stroke-dasharray] {
+            stroke-width: 1.5;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: stsRingSpin 16s linear infinite;
+            opacity: 0.85;
+        }
+
+        .sts-trust-circuits circle[stroke]:not([stroke-dasharray]) {
+            stroke-width: 1.4;
+            opacity: 0.75;
+        }
+
+        .sts-trust-inner {
+            position: relative;
+            z-index: 2;
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .sts-trust-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #EDF3FC;
+            border: 1px solid #C7D8F4;
+            color: #00307B;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .sts-trust-eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+        }
+
+        .sts-trust-heading {
+            font-family: 'Poppins-Bold', 'Poppins-Regular', Arial, sans-serif;
+            font-size: 34px;
+            font-weight: 700;
+            color: #00307B;
+            margin: 0 0 8px 0;
+            letter-spacing: -0.01em;
+        }
+
+        .sts-trust-sub {
+            font-size: 14px;
+            color: #64748B;
+            margin: 0 0 34px 0;
+        }
+
+        .sts-trust-marquee {
+            width: 100%;
+            overflow: hidden;
+            padding: 14px 0;
+            margin-bottom: 34px;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+        }
+
+        @@keyframes stsTrustLeftToRight {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0%); }
+        }
+
+        .sts-trust-track {
+            display: flex;
+            flex-wrap: nowrap;
+            width: max-content;
+            animation: stsTrustLeftToRight 20s linear infinite;
+        }
+
+        .sts-trust-marquee:hover .sts-trust-track {
+            animation-play-state: paused;
+        }
+
+        .sts-trust-logos {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 22px;
+            padding-right: 22px;
+        }
+
+        .sts-trust-card {
+            width: 210px;
+            flex: 0 0 210px;
+            height: 98px;
+            border-radius: 14px;
+            background: #FFFFFF;
+            border: none;
+            box-shadow: 0 6px 20px rgba(0, 48, 123, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 20px;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .sts-trust-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: #FFFFFF;
+            box-shadow: 0 14px 28px rgba(0, 48, 123, 0.12);
+        }
+
+        .sts-trust-card img {
+            max-width: 100%;
+            max-height: 52px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .sts-trust-social {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .sts-trust-social a {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0, 48, 123, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.18s ease;
+        }
+
+        .sts-trust-social a[aria-label="Facebook"] { background: #1877F2; }
+        .sts-trust-social a[aria-label="YouTube"] { background: #FF0000; }
+        .sts-trust-social a[aria-label="Instagram"] { background: linear-gradient(135deg, #F58529 0%, #DD2A7B 55%, #8134AF 100%); }
+        .sts-trust-social a[aria-label="X Twitter"] { background: #1DA1F2; }
+        .sts-trust-social a[aria-label="LinkedIn"] { background: #0A66C2; }
+
+        .sts-trust-social a:hover {
+            color: #FFFFFF;
+            transform: translateY(-3px) scale(1.06);
+            box-shadow: 0 8px 18px rgba(0, 48, 123, 0.22);
+        }
+
+        .sts-trust-copy {
+            font-size: 12px;
+            color: #64748B;
+            margin: 0 0 18px 0;
+        }
+
+        .sts-trust-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 12px;
+            color: #64748B;
+        }
+
+        .sts-trust-link-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            color: #475569;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.15s ease;
+        }
+
+        .sts-trust-link-btn:hover {
+            color: #00307B;
+            text-decoration: underline;
+        }
+
+        .sts-top-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            color: #00307B;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .sts-top-btn:hover {
+            background: #EDF3FC;
+            border-color: #00307B;
+            color: #00307B;
+        }
+
+        /* Legal Modal */
+        .sts-legal-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(15, 23, 42, 0.65);
+            padding: 24px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sts-legal-modal.open {
+            display: flex;
+        }
+
+        .sts-legal-dialog {
+            background: #ffffff;
+            color: #334155;
+            width: 100%;
+            max-width: 640px;
+            max-height: 80vh;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .sts-legal-head {
+            background: var(--sts-navy);
+            color: #ffffff;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sts-legal-head h4 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .sts-legal-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .sts-legal-body {
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.65;
+            text-align: left;
+        }
+
+        /* =========================================================
+           RESPONSIVE LAYOUTS (Tablet & Mobile)
+           ========================================================= */
+        @@media (max-width: 1080px) {
+            .sts-brand-panel {
+                padding: 32px 28px 0 28px;
+            }
+            .sts-brand-title {
+                font-size: 32px;
+            }
+            .sts-feature-grid {
+                gap: 8px;
+            }
+            .sts-about-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                text-align: center;
+            }
+            .sts-about-accent-bar {
+                margin: 16px auto 18px auto;
+            }
+            .sts-about-text {
+                max-width: 680px;
+                margin: 0 auto;
+            }
+            .sts-steps-list {
+                max-width: 520px;
+                margin: 0 auto;
+                text-align: left;
+            }
+            .sts-steps-curve {
+                display: none;
+            }
+            .sts-step-item:nth-child(2),
+            .sts-step-item:nth-child(4) {
+                margin-left: 0;
+            }
+            .sts-steps-bottom-bar {
+                margin: 14px auto 0 auto;
+            }
+            .sts-erp-container {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+            .sts-erp-hub-col {
+                min-height: 130px;
+            }
+            .sts-erp-hub-lines {
+                display: none;
+            }
+            .sts-erp-left {
+                text-align: center;
+            }
+            .sts-erp-chart-wrap {
+                margin: 0 auto;
+            }
+            .sts-intel-grid {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+        }
+
+        @@media (max-width: 900px) {
+            .sts-login-shell {
+                flex-direction: column;
+            }
+            .sts-brand-panel,
+            .sts-auth-panel {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+            .sts-brand-panel {
+                padding: 28px 24px 28px 24px;
+            }
+            .sts-showcase-wrap {
+                display: none;
+            }
+            .sts-auth-panel {
+                padding: 32px 18px;
+            }
+        }
+
+        @@media (max-width: 560px) {
+            .sts-feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .sts-auth-card {
+                padding: 28px 22px 24px 22px;
+            }
+            .sts-brand-title {
+                font-size: 28px;
+            }
+            .sts-leave-overview-body,
+            .sts-finance-body {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sts-login-shell">
+        <!-- LEFT SECTION – BRANDING PANEL -->
+        <section class="sts-brand-panel" aria-label="HR Connect Overview">
+            <div class="sts-brand-dots"></div>
+            <div class="sts-brand-glow-top"></div>
+            <div class="sts-brand-glow-bottom"></div>
+
+            <!-- Subtle futuristic circuit & circular network SVG background -->
+            <svg class="sts-brand-bg-svg" viewBox="0 0 720 800" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                <circle cx="590" cy="150" r="170" stroke="rgba(111,157,205,0.14)" stroke-width="1" />
+                <circle cx="590" cy="150" r="120" stroke="rgba(63,189,241,0.16)" stroke-width="1" stroke-dasharray="6 6" />
+                <circle cx="590" cy="150" r="70" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                <path d="M290 55 H430 L465 90 H590" stroke="rgba(111,157,205,0.18)" stroke-width="1" />
+                <path d="M350 110 H455 L485 140 H545" stroke="rgba(63,189,241,0.16)" stroke-width="1" />
+                <circle cx="95" cy="700" r="165" stroke="rgba(111,157,205,0.14)" stroke-width="1" />
+                <circle cx="95" cy="700" r="110" stroke="rgba(63,189,241,0.16)" stroke-width="1" stroke-dasharray="5 5" />
+            </svg>
+
+            <div class="sts-brand-content">
+                <div class="sts-brand-topbar">
+                    <div class="sts-os-badge">
+                        <span class="sts-os-dot"></span>
+                        <span>Enterprise Workforce</span>
+                    </div>
+                </div>
+
+                <h1 class="sts-brand-title">
+                    HR <span class="sts-highlight">Connect</span>
+                </h1>
+                <div class="sts-brand-tagline-hero">Track &bull; Manage &bull; Grow</div>
+                <p class="sts-brand-sub">
+                    Automate monthly timesheets, streamline manager approvals, and empower enterprise workforce intelligence with real-time precision.
+                </p>
+
+                <!-- 4 Feature Cards Horizontally -->
+                <div class="sts-feature-grid">
+                    <a href="#section-smart-timesheet" class="sts-feature-card sts-scroll-link">
+                        <div class="sts-feature-icon sts-feature-icon--amber">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 7v5l3 2"></path>
+                            </svg>
+                        </div>
+                        <span class="sts-feature-label"><strong>HR</strong>Connect</span>
+                    </a>
+
+                    <a href="#section-business-growth" class="sts-feature-card sts-scroll-link">
+                        <div class="sts-feature-icon sts-feature-icon--blue">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                        </div>
+                        <span class="sts-feature-label"><strong>Business</strong>Growth</span>
+                    </a>
+
+                    <a href="#section-workforce-intelligence" class="sts-feature-card sts-scroll-link">
+                        <div class="sts-feature-icon sts-feature-icon--amber">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 17v-5"></path>
+                                <path d="M12 17V7"></path>
+                                <path d="M16 17v-3"></path>
+                            </svg>
+                        </div>
+                        <span class="sts-feature-label"><strong>Workforce</strong>Intelligence</span>
+                    </a>
+
+                    <a href="#section-trusted-partners" class="sts-feature-card sts-scroll-link">
+                        <div class="sts-feature-icon sts-feature-icon--green">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <polyline points="9 12 11 14 15 10"></polyline>
+                            </svg>
+                        </div>
+                        <span class="sts-feature-label"><strong>Trusted</strong>Partners</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Laptop & Mobile Device Dashboard Showcase -->
+            <div class="sts-showcase-wrap" aria-hidden="true">
+                <div class="sts-laptop-frame">
+                    <div class="sts-laptop-cam"></div>
+                    <div class="sts-laptop-screen">
+                        <div class="sts-mini-sidebar">
+                            <div class="sts-mini-brand">
+                                <i class="fa fa-clock-o" style="color: #3FBDF1; font-size: 12px;"></i>
+                            </div>
+                            <div class="sts-mini-nav-item active"></div>
+                            <div class="sts-mini-nav-item"></div>
+                            <div class="sts-mini-nav-item"></div>
+                            <div class="sts-mini-nav-item"></div>
+                            <div class="sts-mini-nav-item"></div>
+                        </div>
+                        <div class="sts-mini-main">
+                            <div class="sts-mini-topbar">
+                                <span>Good Morning, Team!</span>
+                                <span class="sts-mini-live">&#9679; Live</span>
+                            </div>
+                            <div class="sts-mini-kpis">
+                                <div class="sts-mini-kpi">
+                                    <div class="sts-mini-kpi-val">248</div>
+                                    <div class="sts-mini-kpi-lbl">Total Staff</div>
+                                </div>
+                                <div class="sts-mini-kpi">
+                                    <div class="sts-mini-kpi-val">212</div>
+                                    <div class="sts-mini-kpi-lbl">Present Today</div>
+                                </div>
+                                <div class="sts-mini-kpi">
+                                    <div class="sts-mini-kpi-val">18</div>
+                                    <div class="sts-mini-kpi-lbl">On Leave</div>
+                                </div>
+                            </div>
+                            <div class="sts-mini-bottom">
+                                <div class="sts-mini-card" style="text-align: center;">
+                                    <div class="sts-donut">
+                                        <div class="sts-donut-inner">72%</div>
+                                    </div>
+                                    <div class="sts-mini-kpi-lbl">Attendance Rate</div>
+                                </div>
+                                <div class="sts-mini-card">
+                                    <div class="sts-mini-activity-title">Live Activity</div>
+                                    <div class="sts-mini-user">
+                                        <div class="sts-mini-avatar">PS</div>
+                                        <div>
+                                            <div class="sts-mini-user-name">Priya S</div>
+                                            <div class="sts-mini-user-sub">Checked in &bull; On Time</div>
+                                        </div>
+                                    </div>
+                                    <div class="sts-mini-user" style="margin-bottom: 0;">
+                                        <div class="sts-mini-avatar alt">RT</div>
+                                        <div>
+                                            <div class="sts-mini-user-name">Ramesh T</div>
+                                            <div class="sts-mini-user-sub">Timesheet Approved</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sts-laptop-base">
+                    <div class="sts-laptop-notch"></div>
+                </div>
+
+                <!-- Overlapping Mobile Device Mockup -->
+                <div class="sts-phone-frame">
+                    <div class="sts-phone-notch"></div>
+                    <div class="sts-phone-screen">
+                        <div class="sts-phone-greet">Good Morning,</div>
+                        <div class="sts-phone-name">Priya!</div>
+                        <div class="sts-phone-grid">
+                            <div class="sts-phone-tile">
+                                <i class="fa fa-map-marker"></i>
+                                Check-In
+                            </div>
+                            <div class="sts-phone-tile">
+                                <i class="fa fa-calendar-check-o"></i>
+                                Leave
+                            </div>
+                            <div class="sts-phone-tile">
+                                <i class="fa fa-clock-o"></i>
+                                Timesheet
+                            </div>
+                            <div class="sts-phone-tile">
+                                <i class="fa fa-user-o"></i>
+                                Profile
+                            </div>
+                        </div>
+                        <div class="sts-phone-nav">
+                            <i class="fa fa-home" style="color: #00307B;"></i>
+                            <i class="fa fa-clock-o"></i>
+                            <i class="fa fa-bell-o"></i>
+                            <i class="fa fa-user-o"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT SECTION – LOGIN PANEL -->
+        <main class="sts-auth-panel">
+            <div class="sts-auth-card">
+                <!-- Exact Existing STS Logo -->
+                <div class="sts-logo-wrap">
+                    <img src="~/Scripts/LoginPage/images/sts-logo.png" alt="HR Connect Logo" class="sts-login-logo" />
+                </div>
+
+                <div class="sts-auth-header">
+                    <h2 class="sts-auth-title">Welcome Back!</h2>
+                    <p class="sts-auth-subtitle">Sign in to your account to continue.</p>
+                </div>
+
+                @if (Model != null && (Model.StatusFlag == 1 || Model.StatusFlag == 2))
+                {
+                    <div class="sts-alert-error" role="alert">
+                        <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                        <span>
+                            @(Model.StatusFlag == 1 ? "Invalid Credentials. Please verify your username and password." : "Your account is currently inactive. Please contact your administrator.")
+                        </span>
+                    </div>
+                }
+
+                @using (Html.BeginForm("Index", "Login", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { role = "form", id = "loginForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "sts-validation-msg" })
+
+                    <div class="sts-field-group">
+                        <label for="UserName" class="sts-field-label">Email Address / Username</label>
+                        <div class="sts-input-wrap">
+                            <i class="fa fa-user-o sts-input-icon" aria-hidden="true"></i>
+                            @Html.TextBoxFor(m => m.UserName, new { @class = "sts-input", placeholder = "Enter email, username or Employee ID", autocomplete = "username", required = "required" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "sts-validation-msg" })
+                    </div>
+
+                    <div class="sts-field-group">
+                        <label for="password" class="sts-field-label">Password</label>
+                        <div class="sts-input-wrap">
+                            <i class="fa fa-lock sts-input-icon" aria-hidden="true"></i>
+                            @Html.PasswordFor(m => m.Password, new { @class = "sts-input", id = "password", placeholder = "Enter your password", autocomplete = "current-password", required = "required" })
+                            <button type="button" class="sts-toggle-pwd toggle-password" toggle="#password" aria-label="Show or hide password" title="Show/Hide Password">
+                                <i class="fa fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "sts-validation-msg" })
+                    </div>
+
+                    <div class="sts-form-options">
+                        <label class="sts-remember-label" for="RememberMe">
+                            @Html.CheckBoxFor(m => m.RememberMe, new { @class = "sts-remember-checkbox", id = "RememberMe" })
+                            <span>Remember me</span>
+                        </label>
+                        <button type="button" id="btnForgotPassword" class="sts-forgot-btn">Forgot password?</button>
+                    </div>
+
+                    <button type="submit" id="btnLoginSubmit" class="sts-submit-btn">
+                        <span id="btnLoginText">Login</span>
+                        <i id="btnLoginArrow" class="fa fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                }
+
+                <div class="sts-auth-footer">
+                    Need help? <a href="mailto:techsupport@cybervault.in" class="sts-support-link">Contact Support</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- BELOW-FOLD – SMART TIME SHEET OVERVIEW SECTION -->
+    <section id="section-smart-timesheet" class="sts-about-section" aria-label="About HR Connect">
+        <div class="sts-about-dots"></div>
+        <div class="sts-about-container">
+            <!-- Column 1: Description -->
+            <div>
+                <div class="sts-core-pill">
+                    <span class="sts-core-dot"></span>
+                    <img src="~/Scripts/LoginPage/images/sts-logo.png" alt="HR Connect" />
+                    <span class="sts-core-pill-text">Enterprise Core System</span>
+                    <span class="sts-core-dash"></span>
+                </div>
+
+                <h2 class="sts-about-heading">
+                    HR
+                    <span>Connect</span>
+                </h2>
+                <div class="sts-about-accent-bar"></div>
+                <p class="sts-about-text">
+                    HR Connect is used for Employee to enter actual hours worked on allocated job and leave taken on a monthly basis. Each employee is to record their own time from the individual user id given to the employee. The approval and rejection access of the timesheet and leave application of the employee will be handled by the respective Manager of the employee. The CEO of the organization will have the complete control over HR Connect where, they can view and edit Time tracker entries that includes time-logs, leave settings, projects, jobs, and clients. In this manual we will discuss about the steps to follow to operate HR Connect for employee module.
+                </p>
+            </div>
+
+            <!-- Column 2: Calendar & Clock Illustration -->
+            <div class="sts-illustration-wrap" aria-hidden="true">
+                <div class="sts-orbit-blob"></div>
+                <div class="sts-orbit-ring"></div>
+
+                <div class="sts-float-pill sts-float-pill--top">
+                    <i class="fa fa-check-circle" style="color: #10b981; font-size: 14px;"></i>
+                    <span>Approved &amp; Synced</span>
+                </div>
+
+                <div class="sts-float-team">
+                    <i class="fa fa-user" style="color: #2a3f6d; font-size: 13px;"></i>
+                    <i class="fa fa-user" style="color: #f98715; font-size: 15px;"></i>
+                    <i class="fa fa-user" style="color: #2a3f6d; font-size: 13px;"></i>
+                </div>
+
+                <div class="sts-orbit-node sts-orbit-node--check"><i class="fa fa-check"></i></div>
+                <div class="sts-orbit-node sts-orbit-node--users"><i class="fa fa-users"></i></div>
+                <div class="sts-orbit-node sts-orbit-node--timer"><i class="fa fa-clock-o"></i></div>
+
+                <div class="sts-cal-card">
+                    <div class="sts-cal-rings">
+                        <span class="sts-cal-ring"></span>
+                        <span class="sts-cal-ring"></span>
+                        <span class="sts-cal-ring"></span>
+                        <span class="sts-cal-ring"></span>
+                    </div>
+                    <div class="sts-cal-header"></div>
+                    <div class="sts-cal-grid">
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell sts-cal-cell--active"><i class="fa fa-check"></i></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                        <div class="sts-cal-cell"></div>
+                    </div>
+                </div>
+
+                <div class="sts-clock-outer">
+                    <div class="sts-clock-navy">
+                        <div class="sts-clock-face">
+                            <div class="sts-clock-hand-hour"></div>
+                            <div class="sts-clock-hand-min"></div>
+                            <div class="sts-clock-center"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sts-float-pill sts-float-pill--bottom">
+                    <i class="fa fa-clock-o" style="color: #64748b; font-size: 13px;"></i>
+                    <span><strong>8.5 hrs</strong> recorded</span>
+                </div>
+            </div>
+
+            <!-- Column 3: Numbered Feature Steps -->
+            <div>
+                <div class="sts-steps-list">
+                    <div class="sts-steps-curve"></div>
+
+                    <div class="sts-step-item">
+                        <div class="sts-step-ring">
+                            <div class="sts-step-ring-inner">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 17l6-6 4 4 8-8"></path>
+                                    <path d="M17 7h4v4"></path>
+                                    <path d="M7 20v-4"></path>
+                                    <path d="M12 20v-6"></path>
+                                    <path d="M17 20v-8"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="sts-step-title"><span class="sts-step-num">01.</span> Increase Productivity</h3>
+                            <p class="sts-step-desc">HR Connect will bring more productivity and reduce the paperwork effort.</p>
+                        </div>
+                    </div>
+
+                    <div class="sts-step-item">
+                        <div class="sts-step-ring">
+                            <div class="sts-step-ring-inner">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                    <polyline points="9 12 11 14 15 10"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="sts-step-title"><span class="sts-step-num">02.</span> Improve Quality &amp; Safety</h3>
+                            <p class="sts-step-desc">Track work hours accurately and ensure compliance with ease.</p>
+                        </div>
+                    </div>
+
+                    <div class="sts-step-item">
+                        <div class="sts-step-ring">
+                            <div class="sts-step-ring-inner">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="6" y="4" width="12" height="16" rx="2"></rect>
+                                    <path d="M9 4V2h6v2"></path>
+                                    <path d="M9 12l2 2 4-4"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="sts-step-title"><span class="sts-step-num">03.</span> Ensure Compliance</h3>
+                            <p class="sts-step-desc">Maintain precise records for better decisions and audit readiness.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="sts-steps-bottom-bar"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOTTOM SECTION – SCALABLE ARCHITECTURE / ERP SYSTEM -->
+    <section id="section-business-growth" class="sts-erp-section" aria-label="Scalable ERP Architecture">
+        <div class="sts-erp-grid-bg"></div>
+        <div class="sts-erp-container">
+            <!-- Left Column: Title & Rising Growth Bar Chart -->
+            <div class="sts-erp-left">
+                <div class="sts-erp-pill">
+                    <span class="sts-erp-pill-dash"></span>
+                    <span class="sts-erp-pill-text">Scalable Architecture</span>
+                </div>
+
+                <h2 class="sts-erp-heading">
+                    Engineered to<br />
+                    Unlock Business
+                    <span>Growth</span>
+                </h2>
+
+                <div class="sts-erp-chart-wrap" aria-hidden="true">
+                    <svg viewBox="0 0 280 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block;">
+                        <!-- Subtle wavy background lines -->
+                        <path d="M5 72 Q 70 42, 140 68 T 275 56" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3" />
+                        <path d="M5 92 Q 75 64, 150 86 T 275 74" stroke="#e2e8f0" stroke-width="1.2" />
+                        <path d="M5 108 Q 80 82, 160 100 T 275 90" stroke="#fed7aa" stroke-width="1.2" />
+
+                        <!-- Rising blue gradient bars -->
+                        <defs>
+                            <linearGradient id="stsBarGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#00307B" />
+                                <stop offset="100%" stop-color="#2a3f6d" />
+                            </linearGradient>
+                        </defs>
+                        <rect x="18" y="106" width="14" height="24" rx="2" fill="url(#stsBarGrad)" />
+                        <rect x="38" y="98" width="14" height="32" rx="2" fill="url(#stsBarGrad)" />
+                        <rect x="58" y="88" width="14" height="42" rx="2" fill="url(#stsBarGrad)" />
+                        <rect x="78" y="76" width="14" height="54" rx="2" fill="url(#stsBarGrad)" />
+                        <rect x="98" y="62" width="14" height="68" rx="2" fill="url(#stsBarGrad)" />
+                        <rect x="118" y="46" width="14" height="84" rx="2" fill="url(#stsBarGrad)" />
+                        <rect x="138" y="28" width="14" height="102" rx="2" fill="url(#stsBarGrad)" />
+
+                        <!-- Orange upward trend arrow -->
+                        <path d="M14 108 Q 85 95, 162 22" stroke="#f98715" stroke-width="4" stroke-linecap="round" />
+                        <path d="M150 22 L164 20 L163 34" stroke="#f98715" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Middle-Left Stack: 01 & 03 Cards -->
+            <div class="sts-erp-col-stack">
+                <div class="sts-erp-card">
+                    <div class="sts-erp-card-icon">
+                        <i class="fa fa-users" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="sts-erp-card-kicker">1. HR &amp; Personnel</div>
+                        <h3 class="sts-erp-card-title">Employment Onboarding</h3>
+                        <p class="sts-erp-card-desc">
+                            Centralize employee records, personal details, qualifications, skills, and performance reviews.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="sts-erp-card">
+                    <div class="sts-erp-card-icon">
+                        <i class="fa fa-cube" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="sts-erp-card-kicker">03. Catalog Master</div>
+                        <h3 class="sts-erp-card-title">Product Management</h3>
+                        <p class="sts-erp-card-desc">
+                            Organize product details, pricing, categories, specifications, and images efficiently.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Hub: ERP System -->
+            <div class="sts-erp-hub-col">
+                <svg class="sts-erp-hub-lines" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <line x1="100" y1="120" x2="10" y2="45" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+                    <line x1="100" y1="120" x2="10" y2="195" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+                    <line x1="100" y1="120" x2="190" y2="35" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+                    <line x1="100" y1="120" x2="190" y2="120" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+                    <line x1="100" y1="120" x2="190" y2="205" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+                </svg>
+
+                <div class="sts-erp-hub-outer">
+                    <div class="sts-erp-hub-ring">
+                        <div class="sts-erp-hub-core">
+                            <i class="fa fa-line-chart" style="color: #f98715; font-size: 16px;" aria-hidden="true"></i>
+                            <strong>ERP</strong>
+                            <span>System</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Stack: 02, 04 & Product Management Cards -->
+            <div class="sts-erp-col-stack">
+                <div class="sts-erp-card">
+                    <div class="sts-erp-card-icon">
+                        <i class="fa fa-handshake-o" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="sts-erp-card-kicker">02. Client CRM</div>
+                        <h3 class="sts-erp-card-title">Client Management</h3>
+                        <p class="sts-erp-card-desc">
+                            Manage client profiles, contact details, purchase history, and communication in one place.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="sts-erp-card">
+                    <div class="sts-erp-card-icon">
+                        <i class="fa fa-credit-card" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="sts-erp-card-kicker">04. Finance &amp; Payroll</div>
+                        <h3 class="sts-erp-card-title">Employee Compensation</h3>
+                        <p class="sts-erp-card-desc">
+                            Manage employee salaries, tax details, bank information, benefits, and payroll records.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="sts-erp-card">
+                    <div class="sts-erp-card-icon">
+                        <i class="fa fa-bar-chart" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="sts-erp-card-title">Product Management</h3>
+                        <p class="sts-erp-card-desc">
+                            Manage product catalogs, pricing and images.
+                        </p>
+                        <span class="sts-erp-card-arrow"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOTTOM SECTION – WORKFORCE INTELLIGENCE & ANALYTICS -->
+    <section id="section-workforce-intelligence" class="sts-intel-section" aria-label="Workforce Intelligence and Analytics">
+        <div class="sts-intel-container">
+            <!-- Top Module Pills -->
+            <div class="sts-intel-pills">
+                <span class="sts-intel-pill">Employee Self-Service Reports</span>
+                <span class="sts-intel-pill sts-intel-pill--amber">Reports Module</span>
+                <span class="sts-intel-pill sts-intel-pill--amber">Finance Module</span>
+            </div>
+
+            <div class="sts-intel-grid">
+                <!-- LEFT COLUMN: Workforce Intelligence + Leave Management Analytics -->
+                <div class="sts-intel-col">
+                    <div class="sts-intel-header">
+                        <h2 class="sts-intel-title">Workforce <span>Intelligence</span></h2>
+                        <div class="sts-intel-bar"></div>
+                        <p class="sts-intel-sub">Efficiently track time-off and financial performance.</p>
+                    </div>
+
+                    <!-- Card 1: Leave Report Overview -->
+                    <div>
+                        <div class="sts-intel-card">
+                            <span class="sts-intel-float-badge sts-intel-float-badge--green" style="left: -14px; top: 48%;" title="Leave Calendar">
+                                <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
+                            </span>
+                            <span class="sts-intel-float-badge sts-intel-float-badge--green" style="left: -14px; bottom: 26%;" title="Leave Types">
+                                <i class="fa fa-leaf" aria-hidden="true"></i>
+                            </span>
+
+                            <div class="sts-intel-card-head">
+                                <h3 class="sts-intel-card-title">Leave Report Overview</h3>
+                            </div>
+
+                            <div class="sts-leave-overview-body">
+                                <div class="sts-leave-mini-grid">
+                                    <div class="sts-leave-mini-card">
+                                        <div class="sts-leave-mini-lbl">Medical Leave</div>
+                                        <div class="sts-leave-mini-val">23</div>
+                                        <svg viewBox="0 0 80 22" style="width:100%;height:20px;" aria-hidden="true">
+                                            <path d="M2 18 L24 14 L46 16 L78 6" fill="none" stroke="#16a34a" stroke-width="2" />
+                                        </svg>
+                                    </div>
+                                    <div class="sts-leave-mini-card sts-leave-mini-card--blue">
+                                        <div class="sts-leave-mini-lbl">Annual Leave</div>
+                                        <div class="sts-leave-mini-val">68</div>
+                                        <svg viewBox="0 0 80 22" style="width:100%;height:20px;" aria-hidden="true">
+                                            <path d="M2 18 L28 11 L52 13 L78 5" fill="none" stroke="#00307B" stroke-width="2" />
+                                        </svg>
+                                    </div>
+                                    <div class="sts-leave-mini-card">
+                                        <div class="sts-leave-mini-lbl">Flexi Leave</div>
+                                        <div class="sts-leave-mini-val">5</div>
+                                        <svg viewBox="0 0 80 22" style="width:100%;height:20px;" aria-hidden="true">
+                                            <path d="M2 18 L26 14 L50 13 L78 7" fill="none" stroke="#16a34a" stroke-width="2" />
+                                        </svg>
+                                    </div>
+                                    <div class="sts-leave-mini-card sts-leave-mini-card--amber">
+                                        <div class="sts-leave-mini-lbl">Casual Leave</div>
+                                        <div class="sts-leave-mini-val">12</div>
+                                        <svg viewBox="0 0 80 22" style="width:100%;height:20px;" aria-hidden="true">
+                                            <path d="M2 18 L26 13 L50 14 L78 6" fill="none" stroke="#f59e0b" stroke-width="2" />
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <div class="sts-inner-chart-box">
+                                    <div class="sts-intel-card-head" style="margin-bottom: 6px;">
+                                        <span class="sts-intel-card-title" style="font-size: 12.5px;">Leave Chart</span>
+                                        <span class="sts-intel-dl-btn"><i class="fa fa-download" aria-hidden="true"></i></span>
+                                    </div>
+                                    <svg viewBox="0 0 260 120" style="width:100%;height:115px;" aria-hidden="true">
+                                        <line x1="25" y1="20" x2="250" y2="20" stroke="#f1f5f9" stroke-width="1" />
+                                        <line x1="25" y1="45" x2="250" y2="45" stroke="#f1f5f9" stroke-width="1" />
+                                        <line x1="25" y1="70" x2="250" y2="70" stroke="#f1f5f9" stroke-width="1" />
+                                        <line x1="25" y1="95" x2="250" y2="95" stroke="#cbd5e1" stroke-width="1" />
+                                        <text x="6" y="23" font-size="8" fill="#64748b">200</text>
+                                        <text x="6" y="48" font-size="8" fill="#64748b">150</text>
+                                        <text x="6" y="73" font-size="8" fill="#64748b">100</text>
+                                        <text x="10" y="98" font-size="8" fill="#64748b">0</text>
+                                        <rect x="38" y="25" width="12" height="70" rx="3" fill="#f59e0b" />
+                                        <rect x="68" y="54" width="12" height="41" rx="3" fill="#f59e0b" />
+                                        <rect x="98" y="42" width="12" height="53" rx="3" fill="#f59e0b" />
+                                        <rect x="128" y="53" width="12" height="42" rx="3" fill="#f59e0b" />
+                                        <rect x="158" y="56" width="12" height="39" rx="3" fill="#f59e0b" />
+                                        <rect x="188" y="60" width="12" height="35" rx="3" fill="#f59e0b" />
+                                        <rect x="218" y="61" width="12" height="34" rx="3" fill="#f59e0b" />
+                                    </svg>
+                                    <div class="sts-chart-legend" style="margin-top: 2px; font-size: 10px;">
+                                        <span class="sts-legend-item"><span class="sts-legend-dot" style="background:#f59e0b;"></span>Medical Leave</span>
+                                        <span class="sts-legend-item"><span class="sts-legend-dot" style="background:#00307B;"></span>Annual Leave</span>
+                                        <span class="sts-legend-item"><span class="sts-legend-dot" style="background:#16a34a;"></span>Flexi Leave</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sts-intel-caption"><span>&#8592;</span> Comprehensive Leave Overview <span>&#8594;</span></div>
+                    </div>
+
+                    <!-- Subheader: Leave Management Analytics -->
+                    <div class="sts-intel-header" style="margin-top: 6px;">
+                        <h3 class="sts-intel-title" style="font-size: 24px;">Leave Management Analytics</h3>
+                        <div class="sts-intel-bar"></div>
+                        <p class="sts-intel-sub">Combines and presents comprehensive information about employee leave across a specified period, including name, employee ID, and department.</p>
+                    </div>
+
+                    <!-- Card 2: Yearly Report Summary (Leave Table) -->
+                    <div class="sts-intel-card">
+                        <div class="sts-intel-card-head">
+                            <h3 class="sts-intel-card-title">Yearly Report Summary</h3>
+                        </div>
+                        <div class="sts-intel-table-wrap">
+                            <table class="sts-intel-table">
+                                <thead>
+                                    <tr>
+                                        <th>Quarter Total</th>
+                                        <th>Leave Type 1</th>
+                                        <th>Leave Type 2</th>
+                                        <th>Leave Type 3</th>
+                                        <th>Total Leave Taken</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Q1</td><td>20</td><td>19</td><td>14</td><td>78</td></tr>
+                                    <tr><td>Q2</td><td>20</td><td>18</td><td>14</td><td>80</td></tr>
+                                    <tr><td>Q3</td><td>22</td><td>11</td><td>12</td><td>73</td></tr>
+                                    <tr><td>Q4</td><td>46</td><td>33</td><td>9</td><td>121</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Yearly Leave Type Performance -->
+                    <div>
+                        <div class="sts-intel-card">
+                            <div class="sts-intel-card-head">
+                                <h3 class="sts-intel-card-title">Yearly Leave Type Performance</h3>
+                                <div class="sts-intel-kpi-row">
+                                    <div class="sts-intel-kpi-chip">
+                                        <div><small>Total Leave Taken</small><strong>2.13</strong></div>
+                                        <svg width="36" height="16" viewBox="0 0 36 16" aria-hidden="true"><path d="M1 14 L12 10 L24 12 L35 3" fill="none" stroke="#00307B" stroke-width="1.8" /></svg>
+                                    </div>
+                                    <div class="sts-intel-kpi-chip">
+                                        <div><small>Remaining Leaves</small><strong>228</strong></div>
+                                        <svg width="36" height="16" viewBox="0 0 36 16" aria-hidden="true"><path d="M1 13 L12 12 L24 8 L35 4" fill="none" stroke="#16a34a" stroke-width="1.8" /></svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <svg viewBox="0 0 460 155" style="width:100%;height:auto;display:block;" aria-hidden="true">
+                                <line x1="32" y1="20" x2="445" y2="20" stroke="#f1f5f9" stroke-width="1" />
+                                <line x1="32" y1="45" x2="445" y2="45" stroke="#f1f5f9" stroke-width="1" />
+                                <line x1="32" y1="70" x2="445" y2="70" stroke="#f1f5f9" stroke-width="1" />
+                                <line x1="32" y1="95" x2="445" y2="95" stroke="#f1f5f9" stroke-width="1" />
+                                <line x1="32" y1="120" x2="445" y2="120" stroke="#cbd5e1" stroke-width="1" />
+                                <text x="10" y="23" font-size="9" fill="#64748b">25</text>
+                                <text x="10" y="48" font-size="9" fill="#64748b">20</text>
+                                <text x="10" y="73" font-size="9" fill="#64748b">15</text>
+                                <text x="10" y="98" font-size="9" fill="#64748b">10</text>
+                                <text x="14" y="123" font-size="9" fill="#64748b">0</text>
+
+                                <!-- Area fills -->
+                                <polygon points="45,45 80,45 115,75 150,90 185,115 220,90 255,70 290,65 325,90 360,120 395,90 430,45 430,120 45,120" fill="rgba(0,48,123,0.12)" />
+                                <polygon points="45,80 80,90 115,96 150,48 185,84 220,92 255,48 290,32 325,68 360,112 395,84 430,72 430,120 45,120" fill="rgba(22,163,74,0.1)" />
+
+                                <!-- Blue: Annual Leave -->
+                                <polyline points="45,45 80,45 115,75 150,90 185,115 220,90 255,70 290,65 325,90 360,120 395,90 430,45" fill="none" stroke="#00307B" stroke-width="2" />
+                                <!-- Green: Casual Leave -->
+                                <polyline points="45,80 80,90 115,96 150,48 185,84 220,92 255,48 290,32 325,68 360,112 395,84 430,72" fill="none" stroke="#16a34a" stroke-width="2" />
+                                <!-- Amber: Medical Leave -->
+                                <polyline points="45,112 80,95 115,114 150,90 185,100 220,114 255,86 290,86 325,118 360,120 395,120 430,112" fill="none" stroke="#f59e0b" stroke-width="1.8" />
+
+                                <g font-size="8.5" fill="#64748b" text-anchor="middle">
+                                    <text x="45" y="136">Jan</text><text x="80" y="136">Feb</text><text x="115" y="136">Mar</text><text x="150" y="136">Apr</text>
+                                    <text x="185" y="136">May</text><text x="220" y="136">Jun</text><text x="255" y="136">Jul</text><text x="290" y="136">Aug</text>
+                                    <text x="325" y="136">Sep</text><text x="360" y="136">Oct</text><text x="395" y="136">Nov</text><text x="430" y="136">Dec</text>
+                                </g>
+                            </svg>
+
+                            <div class="sts-chart-legend">
+                                <span class="sts-legend-item"><span class="sts-legend-dot" style="background:#16a34a;"></span>Casual Leave</span>
+                                <span class="sts-legend-item"><span class="sts-legend-dot" style="background:#f59e0b;"></span>Medical Leave</span>
+                                <span class="sts-legend-item"><span class="sts-legend-dot" style="background:#00307B;"></span>Annual Leave</span>
+                            </div>
+                        </div>
+                        <div class="sts-intel-caption"><span>&#8592;</span> Consolidated Leave Overview <span>&#8594;</span></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Annual Performance Review + Compensation & Payroll Analytics -->
+                <div class="sts-intel-col">
+                    <div class="sts-intel-header">
+                        <h2 class="sts-intel-title">Annual Performance Review</h2>
+                        <div class="sts-intel-bar"></div>
+                        <p class="sts-intel-sub">Yearly Business and Financial Performance</p>
+                    </div>
+
+                    <!-- Card 1: Yearly Report Summary (Finance Table) -->
+                    <div class="sts-intel-card">
+                        <span class="sts-intel-float-badge" style="left: -14px; top: 34%;" title="Currency">&#8377;</span>
+                        <span class="sts-intel-float-badge sts-intel-float-badge--green" style="right: -14px; top: 18%;" title="Report Summary">
+                            <i class="fa fa-file-text-o" aria-hidden="true"></i>
+                        </span>
+                        <div class="sts-intel-card-head">
+                            <h3 class="sts-intel-card-title">Yearly Report Summary</h3>
+                        </div>
+                        <div class="sts-intel-table-wrap">
+                            <table class="sts-intel-table">
+                                <thead>
+                                    <tr>
+                                        <th>Yearly Total</th>
+                                        <th>Total Earning Amount</th>
+                                        <th>Total Deduction</th>
+                                        <th>Total Reimbursement</th>
+                                        <th>Net Yearly Salary</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Q1</td><td>&#8377; 3,66,744</td><td>&#8377; 58,534</td><td>&#8377; 21,568</td><td>&#8377; 3,29,778</td></tr>
+                                    <tr><td>Q2</td><td>&#8377; 5,66,744</td><td>&#8377; 46,583</td><td>&#8377; 22,140</td><td>&#8377; 5,42,301</td></tr>
+                                    <tr><td>Q4</td><td>&#8377; 4,28,464</td><td>&#8377; 33,721</td><td>&#8377; 18,950</td><td>&#8377; 4,13,693</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Yearly Performance Chart -->
+                    <div>
+                        <div class="sts-intel-card">
+                            <span class="sts-intel-float-badge sts-intel-float-badge--green" style="right: -14px; bottom: 20%;" title="Performance Report">
+                                <i class="fa fa-file-text-o" aria-hidden="true"></i>
+                            </span>
+                            <div class="sts-intel-card-head">
+                                <h3 class="sts-intel-card-title">Yearly Performance</h3>
+                            </div>
+                            <svg viewBox="0 0 460 165" style="width:100%;height:auto;display:block;" aria-hidden="true">
+                                <line x1="55" y1="20" x2="435" y2="20" stroke="#f1f5f9" stroke-width="1" />
+                                <line x1="55" y1="45" x2="435" y2="45" stroke="#f1f5f9" stroke-width="1" />
+                                <line x1="55" y1="70" x2="435" y2="70" stroke="#f1f5f9" stroke-width="1" />
+                                <line x1="55" y1="95" x2="435" y2="95" stroke="#f1f5f9" stroke-width="1" />
+                                <line x1="55" y1="120" x2="435" y2="120" stroke="#cbd5e1" stroke-width="1" />
+                                <g font-size="8.5" fill="#64748b" text-anchor="end">
+                                    <text x="48" y="23">500,000</text>
+                                    <text x="48" y="48">400,000</text>
+                                    <text x="48" y="73">300,000</text>
+                                    <text x="48" y="98">200,000</text>
+                                    <text x="48" y="123">0</text>
+                                </g>
+                                <polygon points="95,58 195,28 295,40 395,55 395,120 95,120" fill="rgba(22,163,74,0.12)" />
+                                <polyline points="95,58 195,28 295,40 395,55" fill="none" stroke="#16a34a" stroke-width="2.2" />
+                                <polyline points="95,108 195,112 295,114 395,116" fill="none" stroke="#f59e0b" stroke-width="2" />
+                                <polyline points="95,117 195,117 295,118 395,118" fill="none" stroke="#00307B" stroke-width="2" />
+                                <g fill="#16a34a" font-size="8.5" font-weight="700" text-anchor="middle">
+                                    <text x="95" y="48">&#8377; 366,744</text>
+                                    <text x="195" y="18">&#8377; 566,744</text>
+                                    <text x="295" y="30">&#8377; 511,064</text>
+                                    <text x="395" y="45">&#8377; 428,464</text>
+                                </g>
+                                <g font-size="9" font-weight="600" fill="#2a3f6d" text-anchor="middle">
+                                    <text x="95" y="138">Q1</text><text x="195" y="138">Q2</text><text x="295" y="138">Q3</text><text x="395" y="138">Q4</text>
+                                </g>
+                            </svg>
+                            <div class="sts-chart-legend">
+                                <span class="sts-legend-item"><span class="sts-legend-dot" style="background:#16a34a;"></span>Total Earning Amount</span>
+                                <span class="sts-legend-item"><span class="sts-legend-dot" style="background:#f59e0b;"></span>Deduction Amount</span>
+                                <span class="sts-legend-item"><span class="sts-legend-dot" style="background:#00307B;"></span>Reimbursement Amount</span>
+                            </div>
+                        </div>
+                        <div class="sts-intel-caption"><span>&#8592;</span> Annual Performance Review <span>&#8594;</span></div>
+                    </div>
+
+                    <!-- Subheader: Compensation & Payroll Analytics -->
+                    <div class="sts-intel-header" style="margin-top: 6px;">
+                        <h3 class="sts-intel-title" style="font-size: 24px;">Compensation &amp; Payroll <span>Analytics</span></h3>
+                        <div class="sts-intel-bar"></div>
+                        <p class="sts-intel-sub">Provides comprehensive information about employee compensation, payroll expenses, and related financial data.</p>
+                    </div>
+
+                    <!-- Card 3: Finance Overview -->
+                    <div>
+                        <div class="sts-intel-card">
+                            <span class="sts-intel-float-badge" style="left: -14px; top: 38%;" title="Finance">&#8377;</span>
+                            <span class="sts-intel-float-badge sts-intel-float-badge--green" style="right: -14px; top: 52%;" title="Export Report">
+                                <i class="fa fa-download" aria-hidden="true"></i>
+                            </span>
+                            <div class="sts-intel-card-head">
+                                <h3 class="sts-intel-card-title">Finance Overview</h3>
+                            </div>
+
+                            <div class="sts-finance-body">
+                                <div class="sts-finance-kpis">
+                                    <div class="sts-finance-kpi-box">
+                                        <div>
+                                            <span class="sts-finance-kpi-tag">YTD Salary</span>
+                                            <div class="sts-finance-kpi-num">3.4M</div>
+                                        </div>
+                                        <svg viewBox="0 0 90 22" style="width:100%;height:20px;" aria-hidden="true">
+                                            <path d="M2 19 L30 15 L60 16 L88 5" fill="none" stroke="#f59e0b" stroke-width="2" />
+                                        </svg>
+                                    </div>
+                                    <div class="sts-finance-kpi-box">
+                                        <div>
+                                            <span class="sts-finance-kpi-tag sts-finance-kpi-tag--blue">Total Payroll</span>
+                                            <div class="sts-finance-kpi-num">4.8M</div>
+                                        </div>
+                                        <svg viewBox="0 0 90 22" style="width:100%;height:20px;" aria-hidden="true">
+                                            <path d="M2 19 L30 16 L60 14 L88 4" fill="none" stroke="#00307B" stroke-width="2" />
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <div class="sts-inner-chart-box">
+                                    <div class="sts-intel-card-head" style="margin-bottom: 6px;">
+                                        <span class="sts-intel-card-title" style="font-size: 12.5px;">Monthly Net Salary</span>
+                                        <span class="sts-intel-dl-btn"><i class="fa fa-download" aria-hidden="true"></i></span>
+                                    </div>
+                                    <svg viewBox="0 0 320 145" style="width:100%;height:auto;display:block;" aria-hidden="true">
+                                        <line x1="48" y1="22" x2="305" y2="22" stroke="#f1f5f9" stroke-width="1" />
+                                        <line x1="48" y1="52" x2="305" y2="52" stroke="#f1f5f9" stroke-width="1" />
+                                        <line x1="48" y1="82" x2="305" y2="82" stroke="#f1f5f9" stroke-width="1" />
+                                        <line x1="48" y1="112" x2="305" y2="112" stroke="#cbd5e1" stroke-width="1" />
+                                        <g font-size="7.5" fill="#64748b" text-anchor="end">
+                                            <text x="43" y="25">600,000.00</text>
+                                            <text x="43" y="55">400,000.00</text>
+                                            <text x="43" y="85">200,000.00</text>
+                                            <text x="43" y="115">0</text>
+                                        </g>
+                                        <polygon points="60,84 82,86 104,90 126,82 148,92 170,102 192,92 214,104 236,92 258,100 280,103 300,26 300,112 60,112" fill="rgba(22,163,74,0.14)" />
+                                        <polyline points="60,84 82,86 104,90 126,82 148,92 170,102 192,92 214,104 236,92 258,100 280,103 300,26" fill="none" stroke="#16a34a" stroke-width="2" />
+                                        <circle cx="300" cy="26" r="3.5" fill="#16a34a" />
+                                        <text x="292" y="18" font-size="8" font-weight="700" fill="#166534" text-anchor="middle">541,724</text>
+                                        <g font-size="7.5" fill="#64748b" text-anchor="middle">
+                                            <text x="60" y="128">Jan</text><text x="82" y="128">Feb</text><text x="104" y="128">Mar</text><text x="126" y="128">Apr</text>
+                                            <text x="148" y="128">May</text><text x="170" y="128">Jun</text><text x="192" y="128">Jul</text><text x="214" y="128">Aug</text>
+                                            <text x="236" y="128">Sep</text><text x="258" y="128">Oct</text><text x="280" y="128">Nov</text><text x="300" y="128">Dec</text>
+                                        </g>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sts-intel-caption"><span>&#8592;</span> Detailed Salary Analysis <span>&#8594;</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER SECTION – COMPANIES THAT TRUST US -->
+    <footer id="section-trusted-partners" class="sts-trust-footer" aria-label="Companies that trust us">
+        <div class="sts-trust-dots"></div>
+        <svg class="sts-trust-circuits" viewBox="0 0 1200 360" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <!-- Left circuit lines -->
+            <path d="M0 90 H90 L130 130 H220" stroke="rgba(245,158,11,0.3)" stroke-width="1" />
+            <path d="M0 140 H70 L105 175 H190" stroke="rgba(0,48,123,0.3)" stroke-width="1" />
+            <path d="M0 220 H85 L125 185 H200" stroke="rgba(0,48,123,0.28)" stroke-width="1" />
+            <path d="M0 265 H110 L145 230" stroke="rgba(245,158,11,0.28)" stroke-width="1" />
+            <circle cx="130" cy="130" r="2.5" fill="#f59e0b" fill-opacity="0.7" />
+            <circle cx="145" cy="230" r="2.5" fill="#f59e0b" fill-opacity="0.7" />
+            <!-- Right circuit lines -->
+            <path d="M1200 90 H1110 L1070 130 H980" stroke="rgba(245,158,11,0.3)" stroke-width="1" />
+            <path d="M1200 140 H1130 L1095 175 H1010" stroke="rgba(0,48,123,0.3)" stroke-width="1" />
+            <path d="M1200 220 H1115 L1075 185 H1000" stroke="rgba(0,48,123,0.28)" stroke-width="1" />
+            <path d="M1200 265 H1090 L1055 230" stroke="rgba(245,158,11,0.28)" stroke-width="1" />
+            <circle cx="1070" cy="130" r="2.5" fill="#f59e0b" fill-opacity="0.7" />
+            <circle cx="1055" cy="230" r="2.5" fill="#f59e0b" fill-opacity="0.7" />
+            <!-- Bottom corner dashed rings -->
+            <circle cx="70" cy="305" r="42" stroke="rgba(0,48,123,0.25)" stroke-width="1" stroke-dasharray="4 4" />
+            <circle cx="70" cy="305" r="26" stroke="rgba(245,158,11,0.25)" stroke-width="1" />
+            <circle cx="1130" cy="305" r="42" stroke="rgba(0,48,123,0.25)" stroke-width="1" stroke-dasharray="4 4" />
+            <circle cx="1130" cy="305" r="26" stroke="rgba(245,158,11,0.25)" stroke-width="1" />
+        </svg>
+
+        <div class="sts-trust-inner">
+            <span class="sts-trust-eyebrow"><span class="sts-trust-eyebrow-dot"></span> Trusted by Industry Leaders</span>
+            <h2 class="sts-trust-heading">Companies that trust us</h2>
+            <p class="sts-trust-sub">Powering workforce operations, attendance, and payroll for growing enterprises.</p>
+
+            <div class="sts-trust-marquee">
+                <div class="sts-trust-track">
+                    <div class="sts-trust-logos">
+                        <div class="sts-trust-card">
+                            <img src="~/Scripts/Login-1/assets/img/mkv.png" alt="MKV" />
+                        </div>
+                        <div class="sts-trust-card sts-trust-card--emerald">
+                            <img src="~/Scripts/Login-1/assets/img/innovative.png" alt="Innovave" />
+                        </div>
+                        <div class="sts-trust-card sts-trust-card--violet">
+                            <img src="~/Scripts/Login-1/assets/img/v.png" alt="Partner" />
+                        </div>
+                        <div class="sts-trust-card sts-trust-card--amber">
+                            <img src="~/Scripts/Login-1/assets/img/hec.png" alt="HEC Electrical & Construction Pte Ltd" />
+                        </div>
+                        <div class="sts-trust-card sts-trust-card--cyan">
+                            <img src="~/Scripts/Login-1/assets/img/propell.png" alt="Propell" />
+                        </div>
+                    </div>
+                    <div class="sts-trust-logos" aria-hidden="true">
+                        <div class="sts-trust-card">
+                            <img src="~/Scripts/Login-1/assets/img/mkv.png" alt="MKV" />
+                        </div>
+                        <div class="sts-trust-card sts-trust-card--emerald">
+                            <img src="~/Scripts/Login-1/assets/img/innovative.png" alt="Innovave" />
+                        </div>
+                        <div class="sts-trust-card sts-trust-card--violet">
+                            <img src="~/Scripts/Login-1/assets/img/v.png" alt="Partner" />
+                        </div>
+                        <div class="sts-trust-card sts-trust-card--amber">
+                            <img src="~/Scripts/Login-1/assets/img/hec.png" alt="HEC Electrical & Construction Pte Ltd" />
+                        </div>
+                        <div class="sts-trust-card sts-trust-card--cyan">
+                            <img src="~/Scripts/Login-1/assets/img/propell.png" alt="Propell" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sts-trust-social">
+                <a href="https://www.facebook.com/CyberVaultInnovations" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa fa-facebook"></i></a>
+                <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa fa-youtube-play"></i></a>
+                <a href="https://www.instagram.com/Cybervaultltd/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa fa-instagram"></i></a>
+                <a href="https://twitter.com/CybervaultLtd" target="_blank" rel="noopener" aria-label="X Twitter"><i class="fa fa-twitter"></i></a>
+                <a href="https://www.linkedin.com/company/cybervault-innovations-technologies/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa fa-linkedin"></i></a>
+            </div>
+
+            <p class="sts-trust-copy">
+                Cybervault Innovations and Technologies Pte Ltd (C) All Rights Reserved 2026
+            </p>
+
+            <div class="sts-trust-links">
+                <button type="button" class="sts-trust-link-btn" data-legal="terms">Terms &amp; Conditions</button>
+                <span>&middot;</span>
+                <button type="button" class="sts-trust-link-btn" data-legal="privacy">Privacy Policy</button>
+                <button type="button" id="btnScrollTop" class="sts-top-btn">
+                    <i class="fa fa-angle-up" aria-hidden="true"></i> Top
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Terms & Privacy Modals -->
+    <div id="stsLegalModal" class="sts-legal-modal" role="dialog" aria-modal="true" aria-labelledby="stsLegalTitle">
+        <div class="sts-legal-dialog">
+            <div class="sts-legal-head">
+                <h4 id="stsLegalTitle">Terms &amp; Conditions</h4>
+                <button type="button" id="stsLegalClose" class="sts-legal-close" aria-label="Close">&times;</button>
+            </div>
+            <div id="stsLegalBody" class="sts-legal-body"></div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".toggle-password").on("click", function () {
+                var icon = $(this).find("i");
+                var input = $($(this).attr("toggle"));
+                if (input.attr("type") === "password") {
+                    input.attr("type", "text");
+                    icon.removeClass("fa-eye").addClass("fa-eye-slash");
+                } else {
+                    input.attr("type", "password");
+                    icon.removeClass("fa-eye-slash").addClass("fa-eye");
+                }
+            });
+
+            $("#btnForgotPassword").on("click", function () {
+                window.location.href = '@Url.Content("~/Login/ForgotPassword/")';
+            });
+
+            $("#loginForm").on("submit", function () {
+                if (this.checkValidity && !this.checkValidity()) {
+                    return;
+                }
+                var btn = $("#btnLoginSubmit");
+                btn.prop("disabled", true);
+                $("#btnLoginText").text("Signing in...");
+                $("#btnLoginArrow").removeClass("fa-arrow-right").addClass("fa-spinner fa-spin");
+            });
+
+            $("#btnScrollTop").on("click", function () {
+                $("html, body").animate({ scrollTop: 0 }, 450);
+            });
+
+            $(".sts-scroll-link").on("click", function (e) {
+                var target = $(this).attr("href");
+                if (target && $(target).length) {
+                    e.preventDefault();
+                    $("html, body").animate({ scrollTop: $(target).offset().top }, 550);
+                }
+            });
+
+            var legalCopy = {
+                terms: {
+                    title: "Terms & Conditions",
+                    html: "<p><strong>1. Acceptance of Terms:</strong> Welcome to Cybervault Innovations and Technologies Pte Ltd.'s HR Connect service. By using the service, you signify your acceptance of these Terms.</p><p><strong>2. Authorized Use:</strong> Access is restricted to authorized enterprise personnel for recording timesheets, leaves, and operational records.</p><p><strong>3. Compliance:</strong> Users agree to comply with applicable local laws and organizational policies.</p>"
+                },
+                privacy: {
+                    title: "Privacy Policy",
+                    html: "<p><strong>Confidentiality &amp; Security:</strong> Account information is password-protected and encrypted using industry-standard safeguards. Data is retained as required for payroll, HR compliance, and audit readiness.</p><p>For privacy inquiries or support, contact <a href='mailto:techsupport@cybervault.in'>techsupport@cybervault.in</a>.</p>"
+                }
+            };
+
+            $(".sts-trust-link-btn").on("click", function () {
+                var key = $(this).data("legal");
+                var info = legalCopy[key] || legalCopy.terms;
+                $("#stsLegalTitle").text(info.title);
+                $("#stsLegalBody").html(info.html);
+                $("#stsLegalModal").addClass("open");
+            });
+
+            $("#stsLegalClose").on("click", function () {
+                $("#stsLegalModal").removeClass("open");
+            });
+
+            $("#stsLegalModal").on("click", function (e) {
+                if (e.target === this) {
+                    $(this).removeClass("open");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

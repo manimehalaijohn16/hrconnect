@@ -1,0 +1,956 @@
+@model Eng360Web.Models.ViewModel.FilterViewModel
+@{
+    Layout = null;
+    var projects = Model != null && Model.eng_project != null
+        ? Model.eng_project.Where(p => p.ProjectId != 1).ToList()
+        : new List<Eng360Web.Models.ViewModel.ProjectNewViewModel>();
+
+    var dateFormat = Eng360Web.Models.Utility.AppSettings.GetDateFormat();
+
+    var totalProjects = projects.Count;
+    var distinctClients = projects
+        .Where(p => p.eng_client_master != null && !string.IsNullOrWhiteSpace(p.eng_client_master.Company_Name))
+        .Select(p => p.eng_client_master.Company_Name.Trim().ToLowerInvariant())
+        .Distinct()
+        .Count();
+    var distinctLeaders = projects
+        .Where(p => p.eng_employee_profile != null && !string.IsNullOrWhiteSpace(p.eng_employee_profile.FirstName))
+        .Select(p => p.eng_employee_profile.FirstName.Trim().ToLowerInvariant())
+        .Distinct()
+        .Count();
+    var projectsWithDates = projects.Count(p =>
+    {
+        DateTime d1;
+        DateTime d2;
+        var hasStart = !string.IsNullOrWhiteSpace(Convert.ToString(p.StartDate)) && DateTime.TryParse(Convert.ToString(p.StartDate), out d1);
+        var hasEnd = !string.IsNullOrWhiteSpace(Convert.ToString(p.EndDate)) && DateTime.TryParse(Convert.ToString(p.EndDate), out d2);
+        return hasStart || hasEnd;
+    });
+
+    var avatarColors = new[] { "#00307B", "#059669", "#4f46e5", "#0d9488", "#d97706", "#7c3aed" };
+}
+
+<style>
+    .sts-rep-wrap {
+        --sts-navy-deep: #00307B;
+        --sts-navy: #00307B;
+        --sts-blue: #00307B;
+        --sts-blue-hover: #00245F;
+        --sts-surface: #ffffff;
+        --sts-bg: #ffffff;
+        --sts-text: #1e293b;
+        --sts-muted: #64748b;
+        --sts-border: #e2e8f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--sts-text);
+        padding: 20px 24px 32px;
+        background: var(--sts-bg);
+        min-height: calc(100vh - 64px);
+    }
+
+    .sts-rep-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .sts-rep-title-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    .sts-rep-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        background: #EDF3FC;
+        border: 1px solid #C7D8F4;
+        color: #00245F;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .sts-rep-pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #00307B;
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.18);
+    }
+
+    .sts-rep-subtitle {
+        margin: 6px 0 0;
+        font-size: 13.5px;
+        color: var(--sts-muted);
+    }
+
+    .sts-rep-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .sts-rep-btn-outline {
+        background: var(--sts-surface);
+        border-color: var(--sts-border);
+        color: var(--sts-text);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-rep-btn-outline:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-rep-btn-primary {
+        background: linear-gradient(135deg, #00307B 0%, #00245F 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 48, 123, 0.25);
+    }
+
+    .sts-rep-btn-primary:hover {
+        background: linear-gradient(135deg, #00245F 0%, #00245F 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 48, 123, 0.32);
+        color: #ffffff;
+    }
+
+    .sts-rep-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Split Generate Report Button + Dropdown */
+    .sts-rep-split-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: stretch;
+    }
+
+    .sts-rep-split-main {
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        padding-right: 14px;
+    }
+
+    .sts-rep-split-caret {
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.24) !important;
+        padding: 0 12px !important;
+        min-width: 38px;
+    }
+
+    .sts-rep-generate-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 245px;
+        background: #ffffff;
+        border: 1px solid var(--sts-border);
+        border-radius: 12px;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+        padding: 6px;
+        z-index: 1050;
+        display: none;
+    }
+
+    .sts-rep-generate-menu.open {
+        display: block;
+    }
+
+    .sts-rep-generate-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 12px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--sts-text);
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease;
+        white-space: nowrap;
+    }
+
+    .sts-rep-generate-item:hover {
+        background: #EDF3FC;
+        color: var(--sts-blue);
+    }
+
+    .sts-rep-generate-item .fa-file-excel-o {
+        color: #059669;
+        font-size: 14px;
+    }
+
+    .sts-rep-generate-item .fa-file-text-o {
+        color: #00307B;
+        font-size: 14px;
+    }
+
+    .sts-rep-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .sts-rep-kpi-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        border-radius: 14px;
+        border: 1px solid var(--sts-border);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sts-rep-kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .sts-rep-kpi-card.kpi-blue {
+        background: linear-gradient(135deg, #EDF3FC 0%, #E1ECFA 100%);
+        border-color: #C7D8F4;
+        border-top: 3px solid #00307B;
+    }
+
+    .sts-rep-kpi-card.kpi-teal {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border-color: #a7f3d0;
+        border-top: 3px solid #059669;
+    }
+
+    .sts-rep-kpi-card.kpi-indigo {
+        background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+        border-color: #c7d2fe;
+        border-top: 3px solid #4f46e5;
+    }
+
+    .sts-rep-kpi-card.kpi-amber {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border-color: #fde68a;
+        border-top: 3px solid #d97706;
+    }
+
+    .sts-rep-kpi-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
+    }
+
+    .kpi-blue .sts-rep-kpi-label { color: #00307B; }
+    .kpi-teal .sts-rep-kpi-label { color: #065f46; }
+    .kpi-indigo .sts-rep-kpi-label { color: #3730a3; }
+    .kpi-amber .sts-rep-kpi-label { color: #92400e; }
+
+    .sts-rep-kpi-value {
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .kpi-blue .sts-rep-kpi-value { color: #00307B; }
+    .kpi-teal .sts-rep-kpi-value { color: #059669; }
+    .kpi-indigo .sts-rep-kpi-value { color: #4f46e5; }
+    .kpi-amber .sts-rep-kpi-value { color: #d97706; }
+
+    .sts-rep-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .kpi-blue .sts-rep-kpi-icon { color: #00307B; box-shadow: 0 2px 6px rgba(0, 48, 123, 0.14); }
+    .kpi-teal .sts-rep-kpi-icon { color: #059669; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14); }
+    .kpi-indigo .sts-rep-kpi-icon { color: #4f46e5; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.14); }
+    .kpi-amber .sts-rep-kpi-icon { color: #d97706; box-shadow: 0 2px 6px rgba(217, 119, 6, 0.14); }
+
+    .sts-rep-filter-card {
+        position: relative;
+        overflow: visible;
+        background: var(--sts-surface);
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-rep-filter-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-filter-fields {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        flex: 1 1 320px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-field {
+        flex: 1 1 260px;
+        max-width: 380px;
+    }
+
+    .sts-rep-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #475569;
+        margin-bottom: 6px;
+    }
+
+    .sts-rep-select {
+        height: 40px !important;
+        border-radius: 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        background-color: #f8fafc !important;
+        color: #1e293b !important;
+        font-size: 13.5px !important;
+        font-weight: 500;
+        box-shadow: none !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .sts-rep-select:focus {
+        background-color: #ffffff !important;
+        border-color: #00307B !important;
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12) !important;
+    }
+
+    .sts-rep-filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sts-rep-results-card {
+        background: var(--sts-surface);
+        border: 1px solid var(--sts-border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .sts-rep-results-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--sts-border);
+        background: #ffffff;
+    }
+
+    .sts-rep-results-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sts-rep-results-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-rep-results-count {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 9px;
+        border-radius: 9999px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .sts-rep-search-box {
+        position: relative;
+        width: 280px;
+        max-width: 100%;
+    }
+
+    .sts-rep-search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 13.5px;
+        pointer-events: none;
+    }
+
+    .sts-rep-search-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 32px 0 34px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 13px;
+        color: var(--sts-text);
+        background: #f8fafc;
+        outline: none;
+        transition: all 0.16s ease;
+    }
+
+    .sts-rep-search-input:focus {
+        background: #ffffff;
+        border-color: var(--sts-blue);
+        box-shadow: 0 0 0 3px rgba(0, 48, 123, 0.12);
+    }
+
+    .sts-rep-table-wrap {
+        padding: 0;
+        overflow-x: auto;
+    }
+
+    #supplierTable.sts-rep-table {
+        width: 100% !important;
+        margin: 0 !important;
+        border-collapse: collapse !important;
+        border: none !important;
+    }
+
+    #supplierTable.sts-rep-table thead th {
+        background: var(--sts-navy-deep) !important;
+        color: #ffffff !important;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 13px 14px !important;
+        white-space: nowrap;
+        border-bottom: 1px solid #162241 !important;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+    }
+
+    #supplierTable.sts-rep-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.14s ease;
+    }
+
+    #supplierTable.sts-rep-table tbody tr:hover {
+        background: #f8fafc !important;
+    }
+
+    #supplierTable.sts-rep-table tbody td {
+        padding: 12px 14px !important;
+        font-size: 13px;
+        color: var(--sts-text);
+        vertical-align: middle;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+        white-space: nowrap;
+    }
+
+    .sts-rep-code-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .sts-rep-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sts-rep-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .sts-rep-name-strong {
+        font-weight: 700;
+        color: var(--sts-navy-deep);
+    }
+
+    .sts-rep-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: 9999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .sts-rep-badge-teal {
+        background: #f0fdfa;
+        color: #0f766e;
+        border: 1px solid #99f6e4;
+    }
+
+    .sts-rep-results-card .dt-buttons,
+    .sts-rep-results-card .dataTables_filter {
+        display: none !important;
+    }
+
+    .sts-rep-results-card .dataTables_wrapper .dataTables_info,
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate {
+        padding: 12px 16px;
+        font-size: 12.5px;
+        color: var(--sts-muted);
+    }
+
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate .paginate_button {
+        border-radius: 8px !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #ffffff !important;
+        color: #334155 !important;
+        padding: 4px 10px !important;
+        margin-left: 4px !important;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+        background: var(--sts-navy-deep) !important;
+        border-color: var(--sts-navy-deep) !important;
+        color: #ffffff !important;
+    }
+
+    .sts-rep-results-card .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.disabled):not(.current) {
+        background: #f1f5f9 !important;
+        border-color: #cbd5e1 !important;
+        color: var(--sts-navy-deep) !important;
+    }
+
+    .sts-rep-empty {
+        padding: 40px 20px;
+        text-align: center;
+        color: var(--sts-muted);
+    }
+
+    .sts-rep-toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 9999;
+        background: #00307B;
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+        display: none;
+    }
+
+    @@media (max-width: 1100px) {
+        .sts-rep-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 640px) {
+        .sts-rep-wrap { padding: 14px; }
+        .sts-rep-kpi-grid { grid-template-columns: 1fr; }
+        .sts-rep-search-box { width: 100%; }
+        .sts-rep-generate-menu { right: auto; left: 0; }
+    }
+</style>
+
+<div class="sts-rep-wrap" id="stsProjectReportPage">
+    <!-- Page Header -->
+    <div class="sts-rep-header">
+        <div>
+            <div class="sts-rep-title-row">
+                <h1 class="sts-rep-title">Project Reports</h1>
+                <span class="sts-rep-pill">
+                    <span class="sts-rep-pill-dot"></span>
+                    Live Records (<span id="stsProjReportCount">@totalProjects</span>)
+                </span>
+            </div>
+            <p class="sts-rep-subtitle">Review project information, client relationships and project timelines.</p>
+        </div>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <div class="sts-rep-kpi-grid">
+        <div class="sts-rep-kpi-card kpi-blue">
+            <div>
+                <div class="sts-rep-kpi-label">Total Projects</div>
+                <div class="sts-rep-kpi-value">@totalProjects</div>
+            </div>
+            <div class="sts-rep-kpi-icon">
+                <i class="fa fa-folder-open-o"></i>
+            </div>
+        </div>
+
+        <div class="sts-rep-kpi-card kpi-teal">
+            <div>
+                <div class="sts-rep-kpi-label">Distinct Clients</div>
+                <div class="sts-rep-kpi-value">@distinctClients</div>
+            </div>
+            <div class="sts-rep-kpi-icon">
+                <i class="fa fa-building-o"></i>
+            </div>
+        </div>
+
+        <div class="sts-rep-kpi-card kpi-indigo">
+            <div>
+                <div class="sts-rep-kpi-label">Project Leaders</div>
+                <div class="sts-rep-kpi-value">@distinctLeaders</div>
+            </div>
+            <div class="sts-rep-kpi-icon">
+                <i class="fa fa-user"></i>
+            </div>
+        </div>
+
+        <div class="sts-rep-kpi-card kpi-amber">
+            <div>
+                <div class="sts-rep-kpi-label">With Schedule Dates</div>
+                <div class="sts-rep-kpi-value">@projectsWithDates</div>
+            </div>
+            <div class="sts-rep-kpi-icon">
+                <i class="fa fa-calendar"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Workspace -->
+    <div class="sts-rep-filter-card">
+        @using (Html.BeginForm(null, null, FormMethod.Post, new { role = "form", id = "projectnewReportForm" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="sts-rep-filter-row">
+                <div class="sts-rep-filter-fields">
+                    <div class="sts-rep-field">
+                        @Html.Label("Project Name", htmlAttributes: new { @class = "control-label", @for = "ProjectName" })
+                        @Html.DropDownList("ProjectName", null, htmlAttributes: new { @class = "form-control sts-rep-select" })
+                    </div>
+                </div>
+
+                <div class="sts-rep-filter-actions">
+                    <button type="button" id="stsProjResetBtn" class="sts-rep-btn sts-rep-btn-outline">
+                        <i class="fa fa-refresh"></i>
+                        <span>Reset Filters</span>
+                    </button>
+
+                    <div class="sts-rep-split-wrap" id="stsProjGenerateWrap">
+                        <button type="button" id="report-projectnewIndex-search" class="sts-rep-btn sts-rep-btn-primary sts-rep-split-main">
+                            <i class="fa fa-bar-chart"></i>
+                            <span>Generate Report</span>
+                        </button>
+                        <button type="button" id="stsProjGenerateToggle" class="sts-rep-btn sts-rep-btn-primary sts-rep-split-caret" aria-haspopup="true" aria-expanded="false" title="Generate & Download Options">
+                            <i class="fa fa-caret-down"></i>
+                        </button>
+                        <div class="sts-rep-generate-menu" id="stsProjGenerateMenu" role="menu">
+                            <button type="button" class="sts-rep-generate-item" data-export="excel" role="menuitem">
+                                <i class="fa fa-file-excel-o"></i>
+                                <span>Generate &amp; Download Excel</span>
+                            </button>
+                            <button type="button" class="sts-rep-generate-item" data-export="csv" role="menuitem">
+                                <i class="fa fa-file-text-o"></i>
+                                <span>Generate &amp; Download CSV</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Results Workspace -->
+    <div class="sts-rep-results-card">
+        <div class="sts-rep-results-bar">
+            <div class="sts-rep-results-title-wrap">
+                <h2 class="sts-rep-results-title">Projects Directory Report</h2>
+                <span class="sts-rep-results-count" id="stsProjFilteredBadge">@totalProjects records</span>
+            </div>
+
+            <div class="sts-rep-search-box">
+                <i class="fa fa-search sts-rep-search-icon"></i>
+                <input type="text" id="stsProjTableSearch" class="sts-rep-search-input" placeholder="Search in results..." autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="sts-rep-table-wrap">
+            @if (projects.Any())
+            {
+                <table class="table sts-rep-table" id="supplierTable">
+                    <thead>
+                        <tr>
+                            <th>Project ID</th>
+                            <th>Project Code</th>
+                            <th>Project Name</th>
+                            <th>Client Name</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Project Leader</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var rowIndex = 0;
+                        }
+                        @foreach (var item in projects)
+                        {
+                            var rawStart = Convert.ToString(item.StartDate);
+                            var rawEnd = Convert.ToString(item.EndDate);
+                            DateTime parsedStart;
+                            DateTime parsedEnd;
+                            var startFormatted = (!string.IsNullOrWhiteSpace(rawStart) && DateTime.TryParse(rawStart, out parsedStart))
+                                ? parsedStart.ToString(dateFormat)
+                                : "";
+                            var endFormatted = (!string.IsNullOrWhiteSpace(rawEnd) && DateTime.TryParse(rawEnd, out parsedEnd))
+                                ? parsedEnd.ToString(dateFormat)
+                                : "";
+
+                            var projName = item.ProjectName ?? "";
+                            var initials = projName.Length >= 2 ? projName.Substring(0, 2).ToUpper() : (projName.Length == 1 ? projName.ToUpper() : "PR");
+                            var avatarBg = avatarColors[rowIndex % avatarColors.Length];
+                            rowIndex++;
+
+                            var clientName = item.eng_client_master != null ? item.eng_client_master.Company_Name : "";
+                            var leaderName = item.eng_employee_profile != null ? item.eng_employee_profile.FirstName : "";
+
+                            <tr>
+                                <td>@item.ProjectId</td>
+                                <td><span class="sts-rep-code-pill">@item.ProjectCode</span></td>
+                                <td>
+                                    <div class="sts-rep-name-cell">
+                                        <span class="sts-rep-avatar" style="background:@avatarBg;">@initials</span>
+                                        <span class="sts-rep-name-strong">@projName</span>
+                                    </div>
+                                </td>
+                                <td>@clientName</td>
+                                <td>@startFormatted</td>
+                                <td>@endFormatted</td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(leaderName))
+                                    {
+                                        <span class="sts-rep-badge sts-rep-badge-teal">@leaderName</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="sts-rep-empty">
+                    <i class="fa fa-folder-open-o" style="font-size:28px; margin-bottom:10px; display:block; color:#94a3b8;"></i>
+                    <strong style="color:#00307B;">No projects found</strong>
+                    <div style="font-size:13px; margin-top:4px;">Try selecting a different project or reset filters to view all active projects.</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="sts-rep-toast" id="stsProjToast"></div>
+</div>
+
+<script>
+    (function () {
+        if (typeof window.stsUpdateHeaderBreadcrumb === 'function') {
+            window.stsUpdateHeaderBreadcrumb('ERP Reports', 'Project Reports');
+        }
+
+        function showToast(msg) {
+            var $t = $('#stsProjToast');
+            $t.text(msg).stop(true, true).fadeIn(180);
+            setTimeout(function () { $t.fadeOut(240); }, 2400);
+        }
+
+        var initialProjectName = $('#ProjectName').val() || 'Select';
+
+        function exportFormatter(data, row, column, node) {
+            if (!node) return data;
+            var $node = $(node);
+            var $strong = $node.find('.sts-rep-name-strong');
+            if ($strong.length) {
+                return $.trim($strong.text());
+            }
+            return $.trim($node.text());
+        }
+
+        var supplierTable = null;
+        if ($('#supplierTable').length) {
+            if ($.fn.DataTable.isDataTable('#supplierTable')) {
+                $('#supplierTable').DataTable().destroy();
+            }
+
+            supplierTable = $('#supplierTable').DataTable({
+                autoWidth: false,
+                scrollX: true,
+                pageLength: 10,
+                dom: 'Brtip',
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: 'Excel',
+                        title: 'Project Details-',
+                        exportOptions: {
+                            columns: [0, 1, 2, 3, 4, 5, 6],
+                            modifier: { search: 'applied' },
+                            format: { body: exportFormatter }
+                        }
+                    },
+                    {
+                        extend: 'csvHtml5',
+                        text: 'CSV',
+                        title: 'Project Details-',
+                        exportOptions: {
+                            columns: [0, 1, 2, 3, 4, 5, 6],
+                            modifier: { search: 'applied' },
+                            format: { body: exportFormatter }
+                        }
+                    }
+                ],
+                drawCallback: function () {
+                    if (!supplierTable) return;
+                    var info = supplierTable.page.info();
+                    $('#stsProjFilteredBadge').text(info.recordsDisplay + (info.recordsDisplay === 1 ? ' record' : ' records'));
+                }
+            });
+        }
+
+        function triggerExport(type) {
+            if (!supplierTable) {
+                showToast('No project records available to export');
+                return;
+            }
+            var idx = type === 'excel' ? 0 : (type === 'csv' ? 1 : -1);
+            if (idx >= 0) {
+                supplierTable.button(idx).trigger();
+                showToast('Downloaded Project Report (' + type.toUpperCase() + ')');
+            }
+        }
+
+        if (window.stsProjPendingExport) {
+            var pendingType = window.stsProjPendingExport;
+            window.stsProjPendingExport = null;
+            setTimeout(function () {
+                triggerExport(pendingType);
+            }, 80);
+        }
+
+        $('#stsProjTableSearch').on('input', function () {
+            if (supplierTable) {
+                supplierTable.search($(this).val()).draw();
+            }
+        });
+
+        $('#stsProjGenerateToggle').on('click', function (e) {
+            e.stopPropagation();
+            var $menu = $('#stsProjGenerateMenu');
+            var willOpen = !$menu.hasClass('open');
+            $menu.toggleClass('open', willOpen);
+            $(this).attr('aria-expanded', willOpen ? 'true' : 'false');
+        });
+
+        $(document).off('click.stsProjGenerate').on('click.stsProjGenerate', function () {
+            $('#stsProjGenerateMenu').removeClass('open');
+            $('#stsProjGenerateToggle').attr('aria-expanded', 'false');
+        });
+
+        $('#stsProjGenerateMenu').on('click', '.sts-rep-generate-item', function (e) {
+            e.stopPropagation();
+            var type = $(this).data('export');
+            $('#stsProjGenerateMenu').removeClass('open');
+            $('#stsProjGenerateToggle').attr('aria-expanded', 'false');
+
+            var selectedProjectName = $('#ProjectName').val() || 'Select';
+            if (selectedProjectName !== initialProjectName) {
+                window.stsProjPendingExport = type;
+                $('#report-projectnewIndex-search').trigger('click');
+            } else {
+                triggerExport(type);
+            }
+        });
+
+        $('#stsProjResetBtn').on('click', function () {
+            window.stsProjPendingExport = null;
+            var $select = $('#ProjectName');
+            if ($select.length) {
+                $select.val('Select');
+            }
+            $('#stsProjTableSearch').val('');
+            $('#report-projectnewIndex-search').trigger('click');
+        });
+    })();
+</script>
