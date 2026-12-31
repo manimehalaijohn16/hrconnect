@@ -336,6 +336,10 @@
         });
 
         $('.dt-button').removeClass('dt-button');
+
+        $('#AssetCode_filter, #SelectedYear').on('change', function () {
+            $('#report-assethistoryreport-search').trigger('click');
+        });
     });
 
     function triggerAssetHistoryExport(type) {

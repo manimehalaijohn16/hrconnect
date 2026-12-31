@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eng360Web.Models.Domain;
 using Eng360Web.Models.Utility;
 using Eng360Web.Models.ViewModel;
@@ -160,63 +160,55 @@ namespace Eng360Web.Models.Repository.Imp
             var dFirstDayOfCurrentMonth = DateTime.Today.AddDays(-(DateTime.Today.Day - 1)).ToString("yyyy-MM-dd");
 
             var sql = "select * from eng_po_master ";
-            var where = "";
-            if (filter.PoRefNum != "Select")
-                where = "PoRefNum = '" + filter.PoRefNum + "'";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
+
+            if (!string.IsNullOrEmpty(filter.PoRefNum) && filter.PoRefNum != "Select")
+            {
+                conditions.Add("PoRefNum = @poRefNum");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@poRefNum", filter.PoRefNum));
+            }
 
             if (filter.SupplierID > 0)
-                if (where == "")
-                    where += " SupplierID =" + filter.SupplierID;
-                else
-                    where += " and SupplierID =" + filter.SupplierID;
+            {
+                conditions.Add("SupplierID = @supplierId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@supplierId", filter.SupplierID));
+            }
 
             if (filter.Month == 0)
             {
                 if (filter.dateFrom != null)
                 {
                     filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " PoDate >='" + filter.dateFrom + "'";
-                    else
-                        where += " and PoDate >='" + filter.dateFrom + "'";
+                    conditions.Add("PoDate >= @dateFrom");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
                 }
                 if (filter.dateTo != null)
                 {
                     filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " PoDate <='" + filter.dateTo + "'";
-                    else
-                        where += " and PoDate <='" + filter.dateTo + "'";
+                    conditions.Add("PoDate <= @dateTo");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
                 }
             }
 
             if (filter.Month == 1)
             {
-
-                if (where == "")
-                    where += " PoDate >= '" + dFirstDayOfCurrentMonth + "' and PoDate <= '" + dCurrentDayofThisMonth + "'";
-                else
-                    where += " and PoDate >='" + dFirstDayOfCurrentMonth + "' and PoDate <='" + dCurrentDayofThisMonth + "'";
-
+                conditions.Add("PoDate >= @m1From and PoDate <= @m1To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1From", dFirstDayOfCurrentMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1To", dCurrentDayofThisMonth));
             }
 
             if (filter.Month == 2)
             {
-
-                if (where == "")
-                    where += " PoDate >='" + dFirstDayOfLastMonth + "' and PoDate <='" + dLastDayOfLastMonth + "'";
-                else
-                    where += " and PoDate >='" + dFirstDayOfLastMonth + "' and PoDate <='" + dLastDayOfLastMonth + "'";
-
+                conditions.Add("PoDate >= @m2From and PoDate <= @m2To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2From", dFirstDayOfLastMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2To", dLastDayOfLastMonth));
             }
 
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-            if (where != "")
-                sql = sql + "Where " + where;
-
-
-            // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-            var data = Eng360DB.eng_po_master.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_po_master.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstPoView = Mapper.Map<List<PoViewModel>>(data);
             return lstPoView;

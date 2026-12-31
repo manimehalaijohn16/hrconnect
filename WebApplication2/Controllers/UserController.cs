@@ -1,4 +1,4 @@
-﻿using Eng360Web.Models.Domain;
+using Eng360Web.Models.Domain;
 using Eng360Web.Models.Security;
 using Eng360Web.Models.Service.Imp;
 using Eng360Web.Models.Utility;
@@ -71,6 +71,7 @@ namespace Eng360Web.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult CreateMenu(int groupid, List<int> moduleList)
         {
             var result = userService.CreateMenu(groupid, moduleList);
@@ -215,9 +216,7 @@ namespace Eng360Web.Controllers
 
             if (userService.chkUser(eng_users.UserName) == false)
             {
-                var sKey = ConfigurationManager.AppSettings["PtStK"];
-                SecurityController Scon = new SecurityController();
-                var encWord = Scon.Encrypt(sKey, eng_users.Password);
+                var encWord = PasswordSecurityHelper.HashPassword(eng_users.Password);
                 eng_users.CreatedBy = userService.getAllUsers().Where(a => a.UserID == AppSession.GetCurrentUserId()).Select(a => a.EmpID).FirstOrDefault();
                 eng_users.CreatedDate = DateTime.Now;
                 eng_users.IsActive = 1;

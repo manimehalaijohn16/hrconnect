@@ -1,12 +1,14 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Web.Mvc;
 using Eng360Web.Models;
 using Eng360Web.Models.Domain;
+using Eng360Web.Models.Security;
 using NLog;   // adjust namespace
 
 namespace Eng360Web.Controllers
 {
+    [AccessDeniedAuthorize]
     public class CalendarController : Controller
     {
         

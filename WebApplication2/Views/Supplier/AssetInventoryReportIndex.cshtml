@@ -253,17 +253,7 @@
                     }, "-Select-", htmlAttributes: new { @class = "sts-rep-select" })
                 </div>
 
-                <div>
-                    <div class="sts-rep-check-box">
-                        @Html.CheckBoxFor(model => model.Instock)
-                        <label for="Instock">In-Stock Only</label>
-                    </div>
-                </div>
-
                 <div class="sts-rep-filter-btns">
-                    <button type="button" id="report-assetreport-search" class="sts-rep-btn sts-rep-btn--primary">
-                        <i class="fa fa-filter"></i> Generate Report
-                    </button>
                     <div class="dropdown" style="position: relative; display: inline-block;">
                         <button type="button" class="sts-rep-btn sts-rep-btn--outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Export Report">
                             <i class="fa fa-download"></i> Export <i class="fa fa-chevron-down" style="font-size: 11px; margin-left: 2px;"></i>
@@ -311,9 +301,12 @@
                             <td>@(string.IsNullOrWhiteSpace(item.Country) ? "-" : item.Country)</td>
                             <td><span class="sts-rep-code">@item.AssetCode</span></td>
                             <td>
-                                @if (item.DateOfPurchase != null)
+                                @{
+                                    DateTime dopDt;
+                                }
+                                @if (item.DateOfPurchase != null && DateTime.TryParse(item.DateOfPurchase.ToString(), out dopDt))
                                 {
-                                    @DateTime.Parse(item.DateOfPurchase.ToString()).ToString("dd/MM/yyyy")
+                                    @dopDt.ToString("dd/MM/yyyy")
                                 }
                             </td>
                             <td>@(string.IsNullOrWhiteSpace(item.CurrencySymbol) ? "-" : item.CurrencySymbol)</td>
@@ -387,6 +380,15 @@
         });
 
         $('.dt-button').removeClass('dt-button');
+
+        $('#AssetType, #Asset_filter').on('change', function () {
+            if (typeof showLoading === 'function') showLoading();
+            $.post("/Supplier/AssetInventoryReportIndex", $('#assetreport').serialize(), function (data) {
+                $('#page-wrapper').html(data);
+            }).fail(function (xhr) {
+                if (typeof alertDialog === 'function') { alertDialog("Failed to filter Asset Report (HTTP " + xhr.status + ")."); }
+            }).always(function () { if (typeof hideLoading === 'function') hideLoading(); });
+        });
     });
 
     function triggerAssetReportExport(type) {
@@ -397,7 +399,6 @@
     function resetAssetReportFilters() {
         $('#AssetType').val('');
         $('#Asset_filter').val('');
-        $('#Instock').prop('checked', false);
         $.get("/Supplier/AssetInventoryReportIndex", function (data) {
             $('#page-wrapper').html(data);
         }).fail(function (xhr) {

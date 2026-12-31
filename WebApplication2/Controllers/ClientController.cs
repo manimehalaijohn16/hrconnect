@@ -1,4 +1,4 @@
-﻿using Eng360Web.Models.Domain;
+using Eng360Web.Models.Domain;
 using Eng360Web.Models.Security;
 using Eng360Web.Models.Service.Imp;
 using Eng360Web.Models.Service.Interface;
@@ -74,10 +74,11 @@ namespace Eng360Web.Controllers
                 var clientname = clientService.getAllClients().Where(a => a.IsActive == 1).Select(a => a.Company_Name).Distinct().ToList();
                 clientname.Insert(0, "Select");
 
-                if (filter.Company_Name != "Select")
+                if (!string.IsNullOrWhiteSpace(filter.Company_Name) && filter.Company_Name != "Select")
                 {
                     var client = clientService.getAllClients().Where(a => a.IsActive == 1 && a.Company_Name == filter.Company_Name).ToList();
                     fil.eng_client_master = client;
+                    fil.Company_Name = filter.Company_Name;
                     ViewBag.Company_Name = new SelectList(clientname, filter.Company_Name);
                 }
                 else

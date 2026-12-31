@@ -23,6 +23,8 @@ namespace Eng360Web
         Logger logger = LogManager.GetCurrentClassLogger();
         protected void Application_Start()
         {
+            MvcHandler.DisableMvcResponseHeader = true;
+            System.Web.Helpers.AntiForgeryConfig.SuppressXFrameOptionsHeader = true;
             AreaRegistration.RegisterAllAreas();
             System.Web.Http.GlobalConfiguration.Configure(WebApiConfig.Register);
             //WebApiConfig.Register(GlobalConfiguration.Configuration);

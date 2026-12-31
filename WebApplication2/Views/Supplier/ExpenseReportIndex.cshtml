@@ -16,9 +16,15 @@
     int approvedCount = 0;
     int rejectedCount = 0;
 
+    Func<string, decimal> parseAmount = s =>
+    {
+        decimal val;
+        return decimal.TryParse(s, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out val) ? val : 0m;
+    };
+
     foreach (var e in expenses)
     {
-        var amt = e.Expense_amount ?? 0m;
+        var amt = parseAmount(e.Expense_amount);
         totalAmount += amt;
         if (e.Expense_status == 2)
         {
@@ -43,8 +49,8 @@
         {
             Category = g.Key,
             Count = g.Count(),
-            TotalAmount = g.Sum(x => x.Expense_amount ?? 0m),
-            ApprovedAmount = g.Where(x => x.Expense_status == 2).Sum(x => x.Expense_amount ?? 0m)
+            TotalAmount = g.Sum(x => parseAmount(x.Expense_amount)),
+            ApprovedAmount = g.Where(x => x.Expense_status == 2).Sum(x => parseAmount(x.Expense_amount))
         })
         .OrderByDescending(g => g.TotalAmount)
         .ToList();
@@ -806,19 +812,6 @@
             <p class="sts-rep-subtitle">Analyze claim totals, status distribution, expense category breakdowns, and export reports.</p>
         </div>
 
-        <div class="sts-rep-header-actions">
-            <div class="sts-rep-export-wrap" id="stsExpExportWrap">
-                <button type="button" class="sts-rep-btn sts-rep-btn-outline" id="stsExpExportBtn">
-                    <i class="fa fa-download"></i>
-                    <span>Export</span>
-                    <i class="fa fa-caret-down"></i>
-                </button>
-                <div class="sts-rep-export-menu" id="stsExpExportMenu">
-                    <button type="button" class="sts-rep-export-item" data-export="excel"><i class="fa fa-file-excel-o"></i> Excel</button>
-                    <button type="button" class="sts-rep-export-item" data-export="csv"><i class="fa fa-file-text-o"></i> CSV</button>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- KPI Summary Cards (Admin Employee & Client Standard) -->
@@ -874,85 +867,6 @@
         </div>
     </div>
 
-    <!-- Reporting Analytics Summaries -->
-    <div class="sts-rep-analytics-grid">
-        <div class="sts-rep-analytics-card">
-            <div class="sts-rep-analytics-head">
-                <h2 class="sts-rep-analytics-title">Claim Status Distribution</h2>
-                <span class="sts-rep-analytics-sub">@periodLabel</span>
-            </div>
-            @{
-                var pctApproved = totalRecords > 0 ? Math.Round((double)approvedCount * 100 / totalRecords, 1) : 0;
-                var pctPending = totalRecords > 0 ? Math.Round((double)pendingCount * 100 / totalRecords, 1) : 0;
-                var pctRejected = totalRecords > 0 ? Math.Round((double)rejectedCount * 100 / totalRecords, 1) : 0;
-            }
-            <div class="sts-rep-dist-list">
-                <div>
-                    <div class="sts-rep-dist-row-head">
-                        <span><strong>Approved</strong> (@approvedCount claims · @pctApproved%)</span>
-                        <span style="font-weight:700;color:#0d9488;">@string.Format("{0:N2}", approvedAmount)</span>
-                    </div>
-                    <div class="sts-rep-dist-bar">
-                        <div class="sts-rep-dist-fill" style="width:@pctApproved%;background:#0d9488;"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="sts-rep-dist-row-head">
-                        <span><strong>Pending</strong> (@pendingCount claims · @pctPending%)</span>
-                        <span style="font-weight:700;color:#d97706;">@string.Format("{0:N2}", pendingAmount)</span>
-                    </div>
-                    <div class="sts-rep-dist-bar">
-                        <div class="sts-rep-dist-fill" style="width:@pctPending%;background:#d97706;"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="sts-rep-dist-row-head">
-                        <span><strong>Rejected</strong> (@rejectedCount claims · @pctRejected%)</span>
-                        <span style="font-weight:700;color:#e11d48;">@string.Format("{0:N2}", rejectedAmount)</span>
-                    </div>
-                    <div class="sts-rep-dist-bar">
-                        <div class="sts-rep-dist-fill" style="width:@pctRejected%;background:#e11d48;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="sts-rep-analytics-card">
-            <div class="sts-rep-analytics-head">
-                <h2 class="sts-rep-analytics-title">Claims by Expense Category</h2>
-                <span class="sts-rep-analytics-sub">@categoryGroups.Count Categories</span>
-            </div>
-            @if (categoryGroups.Any())
-            {
-                <table class="sts-rep-cat-table">
-                    <thead>
-                        <tr>
-                            <th>Category</th>
-                            <th>Claims</th>
-                            <th>Claimed</th>
-                            <th>Approved</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var grp in categoryGroups)
-                        {
-                            <tr>
-                                <td><strong>@grp.Category</strong></td>
-                                <td>@grp.Count</td>
-                                <td>@string.Format("{0:N2}", grp.TotalAmount)</td>
-                                <td style="color:#0d9488;font-weight:600;">@string.Format("{0:N2}", grp.ApprovedAmount)</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
-            else
-            {
-                <div style="color:#64748b;font-size:13px;padding:14px 0;">No category breakdown available for this period.</div>
-            }
-        </div>
-    </div>
-
     <!-- Filter Workspace -->
     <div class="sts-rep-filter-card">
         @using (Html.BeginForm(null, null, FormMethod.Post, new { role = "form", id = "expensereport" }))
@@ -981,7 +895,7 @@
 
                     <div class="sts-rep-field">
                         @Html.LabelFor(model => model.expYear, htmlAttributes: new { @class = "control-label", @for = "expYear" })
-                        @Html.DropDownListFor(model => model.expYear, Enumerable.Range(DateTime.Now.Year - 1, 2).Reverse().Select(i => new SelectListItem { Text = i.ToString(), Value = i.ToString() }),
+                        @Html.DropDownListFor(model => model.expYear, Enumerable.Range(2022, Math.Max(1, DateTime.Now.Year - 2022 + 1)).Reverse().Select(i => new SelectListItem { Text = i.ToString(), Value = i.ToString() }),
                             "-Select-", htmlAttributes: new { @class = "form-control sts-rep-select" })
                     </div>
                 </div>
@@ -991,10 +905,18 @@
                         <i class="fa fa-refresh"></i>
                         <span>Reset Filters</span>
                     </button>
-                    <button type="button" id="report-expensereport-search" class="sts-rep-btn sts-rep-btn-primary">
-                        <i class="fa fa-bar-chart"></i>
-                        <span>Generate Report</span>
-                    </button>
+                    <button type="button" id="report-expensereport-search" style="display:none;"></button>
+                    <div class="sts-rep-export-wrap" id="stsExpExportWrap">
+                        <button type="button" class="sts-rep-btn sts-rep-btn-primary" id="stsExpExportBtn">
+                            <i class="fa fa-download"></i>
+                            <span>Generate Report</span>
+                            <i class="fa fa-caret-down"></i>
+                        </button>
+                        <div class="sts-rep-export-menu" id="stsExpExportMenu">
+                            <button type="button" class="sts-rep-export-item" data-export="excel"><i class="fa fa-file-excel-o"></i> Excel</button>
+                            <button type="button" class="sts-rep-export-item" data-export="csv"><i class="fa fa-file-text-o"></i> CSV</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         }
@@ -1060,7 +982,8 @@
                             var avatarBg = avatarColors[rowIndex % avatarColors.Length];
                             rowIndex++;
 
-                            var amountFormatted = item.Expense_amount.HasValue ? string.Format("{0:N2}", item.Expense_amount.Value) : "";
+                            decimal parsedAmt;
+                            var amountFormatted = decimal.TryParse(item.Expense_amount, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out parsedAmt) ? string.Format("{0:N2}", parsedAmt) : (item.Expense_amount ?? "");
                             var statusText = item.Expense_status == 2 ? "Approved" : (item.Expense_status == 3 ? "Rejected" : "Pending");
                             var statusClass = item.Expense_status == 2 ? "sts-rep-status-approved" : (item.Expense_status == 3 ? "sts-rep-status-rejected" : "sts-rep-status-pending");
 
@@ -1190,6 +1113,10 @@
                 assetTable.button(idx).trigger();
                 showToast('Exported Expense Report (' + type.toUpperCase() + ')');
             }
+        });
+
+        $('#expMonth, #expYear').on('change', function () {
+            $('#report-expensereport-search').trigger('click');
         });
 
         $('#stsExpResetBtn').on('click', function () {

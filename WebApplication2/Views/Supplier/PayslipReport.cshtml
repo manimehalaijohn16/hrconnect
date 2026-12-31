@@ -291,9 +291,6 @@
                 </div>
 
                 <div class="sts-payrep-filter-btns">
-                    <button type="button" id="report-payslip-search" class="sts-payrep-btn sts-payrep-btn--primary">
-                        <i class="fa fa-filter"></i> Generate Report
-                    </button>
                     <div class="dropdown" style="position: relative; display: inline-block;">
                         <button type="button" class="sts-payrep-btn sts-payrep-btn--outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Export Payslip Report">
                             <i class="fa fa-download"></i> Export <i class="fa fa-chevron-down" style="font-size: 11px; margin-left: 2px;"></i>
@@ -428,6 +425,15 @@
         });
 
         $('.dt-button').removeClass('dt-button');
+
+        $('#EmpID, #Yearpayslip, #Monthpayslip').on('change', function () {
+            if (typeof showLoading === 'function') showLoading();
+            $.post("/Supplier/PayslipReport", $('#payslipreport').serialize(), function (data) {
+                $('#page-wrapper').html(data);
+            }).fail(function (xhr) {
+                if (typeof alertDialog === 'function') { alertDialog("Failed to filter Payslip Report (HTTP " + xhr.status + ")."); }
+            }).always(function () { if (typeof hideLoading === 'function') hideLoading(); });
+        });
     });
 
     function triggerPayslipReportExport(type) {

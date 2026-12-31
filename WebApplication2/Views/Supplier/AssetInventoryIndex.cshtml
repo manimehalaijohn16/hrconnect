@@ -220,6 +220,7 @@
     }
     .sts-asset-filter-select {
         width: 180px !important;
+        max-width: 180px !important;
         flex: 0 0 180px !important;
         display: inline-block !important;
         height: 36px;
@@ -432,7 +433,7 @@
                     <i class="fa fa-search"></i>
                     <input type="text" id="stsAssetSearch" class="sts-asset-search-input" placeholder="Search code, type, serial, employee..." />
                 </div>
-                <select id="stsAssetStatusFilter" class="sts-asset-filter-select" onchange="filterAssetStatus(this.value);">
+                <select id="stsAssetStatusFilter" class="sts-asset-filter-select" style="width: 180px !important; max-width: 180px !important; flex: 0 0 180px !important;" onchange="filterAssetStatus(this.value);">
                     <option value="">All Status</option>
                     <option value="assigned">Assigned</option>
                     <option value="In-Stock">In-Stock</option>
@@ -483,12 +484,14 @@
                                 }
                             </td>
                             <td>
-                                <a class="sts-asset-act sts-asset-act--edit" title="Edit Asset" onclick="EditAsset(@item.AssetID)">
-                                    <i class="fa fa-pencil"></i>
-                                </a>
-                                <a class="sts-asset-act sts-asset-act--view" title="View Asset Details" onclick="ViewAsset(@item.AssetID)">
-                                    <i class="fa fa-eye"></i>
-                                </a>
+                                <div class="sts-act-row">
+                                    <a class="sts-asset-act sts-asset-act--view" title="View" onclick="ViewAsset(@item.AssetID)">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                    <a class="sts-asset-act sts-asset-act--edit" title="Edit" onclick="EditAsset(@item.AssetID)">
+                                        <i class="fa fa-pencil"></i>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     }
@@ -501,6 +504,9 @@
 <script>
     var stsAssetTable;
     $(document).ready(function () {
+        if ($.fn.DataTable.isDataTable('#assetTable')) {
+            $('#assetTable').DataTable().destroy();
+        }
         stsAssetTable = $('#assetTable').DataTable({
             "autoWidth": false,
             "order": [],

@@ -123,8 +123,7 @@
             </div>
         </div>
         <div class="sts-lri-actions">
-            <button type="button" class="sts-lri-btn" id="stsLriExcelBtn"><i class="fa fa-file-excel-o"></i> Excel</button>
-            <button type="button" class="sts-lri-btn" id="stsLriCsvBtn"><i class="fa fa-file-text-o"></i> CSV</button>
+            <button type="button" class="sts-lri-btn" id="stsLriExportBtn"><i class="fa fa-download"></i> Export</button>
             <a href="javascript:void(0)" class="sts-lri-btn LeaveReport"><i class="fa fa-arrow-left"></i> Back to Leave Report</a>
         </div>
     </div>
@@ -161,6 +160,9 @@
                         "-Select-", htmlAttributes: new { @class = "form-control" })
                 </div>
                 <div style="display:flex; gap:10px;">
+                    <button type="button" id="stsLriResetBtn" class="sts-lri-btn">
+                        <i class="fa fa-refresh"></i> Reset
+                    </button>
                     <button type="button" id="report-leavereportIndividual-search" class="sts-lri-btn sts-lri-btn-primary">
                         <i class="fa fa-search"></i> Filter by Year
                     </button>
@@ -247,7 +249,11 @@
         $('#stsLriTableSearch').on('input', function () {
             lriTable.search($(this).val()).draw();
         });
-        $('#stsLriExcelBtn').on('click', function () { lriTable.button(0).trigger(); });
-        $('#stsLriCsvBtn').on('click', function () { lriTable.button(1).trigger(); });
+        $('#stsLriResetBtn').on('click', function () {
+            $('#SelectedYear').val('');
+            $('#stsLriTableSearch').val('');
+            $('#report-leavereportIndividual-search').trigger('click');
+        });
+        $('#stsLriExportBtn').on('click', function () { lriTable.button(0).trigger(); });
     })();
 </script>

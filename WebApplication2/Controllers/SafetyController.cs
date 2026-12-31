@@ -1,4 +1,4 @@
-﻿using Eng360Web.Models.Domain;
+using Eng360Web.Models.Domain;
 using Eng360Web.Models.Security;
 using Eng360Web.Models.Service.Imp;
 using Eng360Web.Models.Utility;
@@ -318,6 +318,7 @@ namespace Eng360Web.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult SICreate(SafetyInspectionMasterViewModel si)
         {
             int result = 0;

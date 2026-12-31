@@ -1,4 +1,4 @@
-﻿
+
 using System;
 
 using System.Collections.Generic;
@@ -23,11 +23,12 @@ namespace Eng360Web.Models.ViewModel
 
         public string Expense_type { get; set; }
 
-        [RegularExpression(@"^-?\d+$",  ErrorMessage = "Only Numeric Value allowed")]
-        [Display(Name = "Amount"), Required]
+        [RegularExpression(@"^\d+(\.\d{1,2})?$", ErrorMessage = "Please enter a valid non-negative amount (up to 2 decimal places).")]
+        [Display(Name = "Amount"), Required(ErrorMessage = "Amount is required.")]
 
         public string Expense_amount { get; set; }
 
+        [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters.")]
         public string Description { get; set; }
 
         [Required]

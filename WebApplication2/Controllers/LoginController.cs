@@ -42,25 +42,14 @@ namespace Eng360Web.Controllers
 
         [HttpPost]
         [AllowAnonymous]
+        [ValidateAntiForgeryToken]
         public ActionResult Index(LoginViewModel model, string returnUrl)
         {
             // Log entry point for debugging
             logger.Info("trace0:");
 
-            // Retrieve security key from configuration
-            var sKey = ConfigurationManager.AppSettings["PtStK"];
-            logger.Info("trace1s:");
-
-            // Instantiate the SecurityController to handle encryption
-            SecurityController Scon = new SecurityController();
-            logger.Info("trace2s:");
-
-            // Encrypt the user-entered password with the security key
-            var encWord = Scon.Encrypt(sKey, model.Password);
-            logger.Info("trace3s:");
-
-            // Validate the user's credentials with encrypted password
-            var returnUser = userService.ValidateUserLogin(model.UserName, encWord);
+            // Validate the user's credentials (supports PBKDF2-SHA256 and transparent legacy AES migration)
+            var returnUser = userService.ValidateUserLogin(model.UserName, model.Password);
             logger.Info("trace4s:");
 
             // Retrieve company details
@@ -106,26 +95,17 @@ namespace Eng360Web.Controllers
 
         public static string GetRandomPassword(int length)
         {
-            // Define the set of characters allowed in the password
             const string chars = "0123456789";
-
-            // StringBuilder is used to construct the password efficiently
-            StringBuilder sb = new StringBuilder();
-
-            // Instantiate the random number generator
-            Random rnd = new Random();
-
-            // Generate a password of the specified length
+            byte[] data = new byte[length];
+            using (var rng = new System.Security.Cryptography.RNGCryptoServiceProvider())
+            {
+                rng.GetBytes(data);
+            }
+            StringBuilder sb = new StringBuilder(length);
             for (int i = 0; i < length; i++)
             {
-                // Get a random index within the character set
-                int index = rnd.Next(chars.Length);
-
-                // Append the selected character to the password
-                sb.Append(chars[index]);
+                sb.Append(chars[data[i] % chars.Length]);
             }
-
-            // Return the final password as a string
             return sb.ToString();
         }
 
@@ -143,7 +123,7 @@ namespace Eng360Web.Controllers
             var returnUser = userService.getAllUsers().Where(a => a.UserName == model.Email).SingleOrDefault();
 
             // Set the length of the OTP to be generated
-            var length = 4;
+            var length = 6;
 
             if (returnUser != null)
             {
@@ -153,13 +133,17 @@ namespace Eng360Web.Controllers
                     // Set flag to indicate valid user
                     model.flag = 1;
 
-                    // Generate a random numeric OTP
+                    // Generate a cryptographically random numeric OTP
                     string otp = GetRandomPassword(length);
 
                     // Update user entity with OTP and generation time
                     returnUser.Otp = otp;
                     returnUser.UserName = model.Email;
                     returnUser.Otp_generate_time = DateTime.Now;
+                    Session["ResetPasswordEmail"] = returnUser.UserName;
+                    Session["OtpAttempts"] = 0;
+                    Session.Remove("OtpVerifiedUser");
+                    Session.Remove("OtpVerifiedAt");
 
                     // Prepare email content
                     var sub = "";
@@ -218,45 +202,49 @@ namespace Eng360Web.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult OTP(ForgotPasswordViewModel model)
         {
-            // Retrieve the user whose OTP matches the one entered
-            var returnUser = userService.getAllUsers().Where(a => a.Otp == model.Otp).SingleOrDefault();
-
-            if (returnUser != null)
+            int attempts = Session["OtpAttempts"] != null ? Convert.ToInt32(Session["OtpAttempts"]) : 0;
+            if (attempts >= 5)
             {
-                // Capture current time to compare with OTP generation time
+                model.PasswordFlag = 2;
+                return View(model);
+            }
+
+            string sessionEmail = Session["ResetPasswordEmail"] as string;
+            if (string.IsNullOrWhiteSpace(model.Otp))
+            {
+                model.PasswordFlag = 1;
+                return View(model);
+            }
+
+            // Bind OTP lookup to the initiating user session when available
+            var returnUser = !string.IsNullOrWhiteSpace(sessionEmail)
+                ? userService.getAllUsers().SingleOrDefault(a => a.UserName == sessionEmail && a.Otp == model.Otp)
+                : userService.getAllUsers().SingleOrDefault(a => a.Otp == model.Otp);
+
+            if (returnUser != null && returnUser.Otp_generate_time.HasValue)
+            {
                 DateTime otptime = DateTime.Now;
+                var diff = otptime - returnUser.Otp_generate_time.Value;
 
-                // Calculate the time difference between now and OTP generation
-                var diff = otptime - returnUser.Otp_generate_time ?? default(TimeSpan);
-
-                // Proceed if OTP is within the 10-minute valid window
-                if (diff.Minutes < 10)
+                // Proceed only if OTP is within the strict 10-minute total window
+                if (diff.TotalMinutes >= 0 && diff.TotalMinutes < 10)
                 {
-                    // Double check if OTP still matches (redundant, but adds extra safety)
-                    if (returnUser.Otp == model.Otp)
-                    {
-                        // Redirect to ResetPassword page if OTP is valid
-                        return RedirectToAction("ResetPassword", "Login");
-                    }
-                    else
-                    {
-                        // Set flag for incorrect OTP
-                        model.PasswordFlag = 1;
-                    }
+                    Session["OtpVerifiedUser"] = returnUser.UserName;
+                    Session["OtpVerifiedAt"] = DateTime.UtcNow;
+                    Session.Remove("OtpAttempts");
+                    return RedirectToAction("ResetPassword", "Login");
                 }
                 else
                 {
-                    // Set flag indicating OTP has expired
                     model.PasswordFlag = 2;
                 }
             }
             else
             {
-                // Set flag for invalid OTP or user not found
+                Session["OtpAttempts"] = attempts + 1;
                 model.PasswordFlag = 1;
             }
 
-            // Return the OTP view with updated model state
             return View(model);
         }
 
@@ -264,42 +252,59 @@ namespace Eng360Web.Controllers
 
         public ActionResult ResetPassword()
         {
-            return View();
+            var verifiedUser = Session["OtpVerifiedUser"] as string;
+            if (string.IsNullOrWhiteSpace(verifiedUser))
+            {
+                return RedirectToAction("ForgotPassword", "Login");
+            }
+            return View(new ForgotPasswordViewModel { Email = verifiedUser });
         }
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public ActionResult ResetPassword(ForgotPasswordViewModel model)
         {
-            // Fetch the user based on the email provided
-            var returnUser = userService.getAllUsers().Where(a => a.UserName == model.Email).SingleOrDefault();
+            var verifiedUser = Session["OtpVerifiedUser"] as string;
+            DateTime? verifiedAt = Session["OtpVerifiedAt"] as DateTime?;
+            if (string.IsNullOrWhiteSpace(verifiedUser) || !verifiedAt.HasValue || (DateTime.UtcNow - verifiedAt.Value).TotalMinutes > 10)
+            {
+                return RedirectToAction("ForgotPassword", "Login");
+            }
 
-            // Retrieve the secret key for encryption from config
-            var sKey = ConfigurationManager.AppSettings["PtStK"];
+            if (string.IsNullOrWhiteSpace(model.Password))
+            {
+                model.PasswordFlag = 1;
+                return View(model);
+            }
 
-            // Create instance of SecurityController to handle encryption
-            SecurityController Scon = new SecurityController();
+            // Always use the OTP-verified username from session to prevent arbitrary account takeover
+            var returnUser = userService.getAllUsers().SingleOrDefault(a => a.UserName == verifiedUser);
+            if (returnUser == null)
+            {
+                return RedirectToAction("ForgotPassword", "Login");
+            }
 
-            // Encrypt the new password with the security key
-            var encWord = Scon.Encrypt(sKey, model.Password);
+            // Hash the new password with PBKDF2-SHA256
+            var encWord = PasswordSecurityHelper.HashPassword(model.Password);
 
-            // Update user's password and reset OTP
+            // Update user's password and invalidate OTP
             returnUser.Password = encWord;
             returnUser.Otp = null;
+            returnUser.Otp_generate_time = null;
 
             // Save the updated user record
             var result = userService.SaveUser(returnUser);
 
-            // Prepare password reset confirmation email
-            var sub = "";
-            var to = "";
-            // var cc = ""; // Optional CC field
-            var body = "";
+            Session.Remove("OtpVerifiedUser");
+            Session.Remove("OtpVerifiedAt");
+            Session.Remove("ResetPasswordEmail");
+            Session.Remove("OtpAttempts");
 
-            // Set email subject and recipient
-            sub = sub + "Reset Password Confirmation";
-            var cpy = "Smart Timesheet System Admin";
-            to = model.Email;
+            // Prepare password reset confirmation email
+            var sub = "Reset Password Confirmation";
+            var cpy = "HR Connect System Admin";
+            var to = returnUser.UserName;
+            var body = "";
 
             // Construct email body with confirmation message and login link
             body = body + "<div>Your Password has been Reset Successfully.</div><br>";

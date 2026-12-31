@@ -8,7 +8,7 @@ using System.Web.Mvc;
 
 namespace Eng360Web.Controllers
 {
-    [AccessDeniedAuthorize]
+    [AccessDeniedAuthorize(SecurityRoles.SuperAdmin, SecurityRoles.Admin)]
     public class ShiftController : SuperBaseController
     {
         private readonly IShiftServices shiftService;

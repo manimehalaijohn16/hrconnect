@@ -1,0 +1,11 @@
+# 02 – Role-Based Workflow Testing
+
+| Test Case ID | Module | User Role | Preconditions | Test Steps | Expected Result | Actual Result | Status | Defect ID | Evidence Reference |
+|---|---|---|---|---|---|---|---|---|---|
+| E2E-ROLE-001 | Authentication | Unauthenticated | App running on IIS Express | Request `/Login/Index`, `/Login/ForgotPassword`, `/Login/OTP` | Login & reset entry pages load (`200 OK`) | Verified live `200 OK` on `/Login/Index`, `/Login/ForgotPassword`, `/Login/OTP` | **PASS** | — | IIS Express live check |
+| E2E-ROLE-002 | Admin Module | Admin (`GroupID=5`) | Approved Admin account | Login, verify dashboard, Employee, Client, Setup (`OfficeLocation`, `Shift`, `AttendanceRules`), User Groups | Admin workflows succeed; restricted paths enforced | Approved Admin credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-ROLE-003 | HR Module | HR (`GroupID=1030`) | Approved HR account | Login, verify HR dashboard, Payroll, Payslip Report, Asset Inventory, Offboarding, Letters | HR workflows succeed; Admin Setup blocked (`403`) | Approved HR credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-ROLE-004 | Manager Module | Reporting Manager (`GroupID=2`) | Approved Manager account | Login, verify Manager dashboard, direct-report Leave & Timesheet approvals, My Payslips | Direct-report approvals succeed; unrelated employees blocked | Approved Manager credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-ROLE-005 | Employee Module | Employee (`GroupID=10`) | Approved Employee account | Login, verify Employee dashboard, Leave, Timesheet, Claims, Payslips, Profile, Exit Feedback | Self-service succeeds; HR/Admin/Manager actions blocked | Approved Employee credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-ROLE-006 | Director Module | Director/CEO (`GroupID=1023`) | Approved Director account | Login, verify Director dashboard, organization reports & letters | Executive views succeed; restricted Setup blocked | Approved Director credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-ROLE-007 | SuperAdmin | SuperAdmin (`GroupID=1`) | Active SuperAdmin account | Login and verify full system access | Full access | No active SuperAdmin account exists | **BLOCKED** | — | No active account |

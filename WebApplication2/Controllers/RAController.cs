@@ -1,4 +1,4 @@
-﻿using Eng360Web.Models.Domain;
+using Eng360Web.Models.Domain;
 using Eng360Web.Models.Security;
 using Eng360Web.Models.Service.Imp;
 using Eng360Web.Models.Utility;
@@ -191,6 +191,7 @@ namespace Eng360Web.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult CreateRA(RATransMasterViewModel ra)
         {
             int result = 0;
@@ -256,6 +257,7 @@ namespace Eng360Web.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult EditRA(RATransMasterViewModel ra)
         {
             int result = 0;
@@ -304,6 +306,7 @@ namespace Eng360Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult AddRADetailsOne(RATransMasterViewModel ra, List<RATransDetail1ViewModel> raDetails)
         {
             int result = 0;
@@ -355,6 +358,7 @@ namespace Eng360Web.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult AddRACM(RATransMasterViewModel ra, List<RATransRACMViewModel> raDetails)
         {
             int result = 0;

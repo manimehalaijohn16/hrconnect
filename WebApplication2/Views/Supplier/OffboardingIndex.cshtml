@@ -304,21 +304,23 @@
                             <td>@(string.IsNullOrWhiteSpace(item.ResignationDate) ? "-" : item.ResignationDate)</td>
                             <td>@(string.IsNullOrWhiteSpace(item.NoticePeriod) ? "-" : item.NoticePeriod)</td>
                             <td>
-                                @if (item.Status == "In Progress" || item.Status == "Done")
-                                {
-                                    <a class="sts-ob-act sts-ob-act--edit" title="Edit Offboarding" onclick="EditOffboarding(@item.OffboardingID)">
-                                        <i class="fa fa-pencil"></i>
-                                    </a>
-                                    <a class="sts-ob-act sts-ob-act--view" title="View Offboarding Details" onclick="ViewOffboarding(@item.OffboardingID)">
-                                        <i class="fa fa-eye"></i>
-                                    </a>
-                                }
-                                @if (item.Status == "Rejected" || item.Status == "Approved")
-                                {
-                                    <a class="sts-ob-act sts-ob-act--view" title="View Offboarding Details" onclick="ViewOffboarding(@item.OffboardingID)">
-                                        <i class="fa fa-eye"></i>
-                                    </a>
-                                }
+                                <div class="sts-act-row">
+                                    @if (item.Status == "In Progress" || item.Status == "Done")
+                                    {
+                                        <a class="sts-ob-act sts-ob-act--view" title="View" onclick="ViewOffboarding(@item.OffboardingID)">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                        <a class="sts-ob-act sts-ob-act--edit" title="Edit" onclick="EditOffboarding(@item.OffboardingID)">
+                                            <i class="fa fa-pencil"></i>
+                                        </a>
+                                    }
+                                    @if (item.Status == "Rejected" || item.Status == "Approved")
+                                    {
+                                        <a class="sts-ob-act sts-ob-act--view" title="View" onclick="ViewOffboarding(@item.OffboardingID)">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                    }
+                                </div>
                             </td>
                             <td>
                                 <span class="sts-ob-badge @badgeClass">@st</span>

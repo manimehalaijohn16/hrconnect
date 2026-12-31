@@ -1,10 +1,12 @@
 using AutoMapper;
 using Eng360Web.Models.Domain;
 using Eng360Web.Models.Repository.Imp;
+using Eng360Web.Models.Utility;
 using Eng360Web.Models.ViewModel;
 using NLog;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data.Entity;
 using System.Linq;
 
@@ -24,31 +26,27 @@ namespace Eng360Web.Models.Repository.Interface
             }
 
             string cleanUsername = username.Trim();
-            string cleanPassword = password.Trim();
+            string cleanPassword = password;
+            string legacyKey = ConfigurationManager.AppSettings["PtStK"];
 
             logger.Info("ValidateUserLogin attempt: " + cleanUsername);
 
-            // 1. Direct match by UserName and Password
-            eng_users user = Eng360DB.eng_users.FirstOrDefault(a => a.UserName == cleanUsername && a.Password == cleanPassword);
+            // Collect candidate accounts matching username, case-insensitive username, prefix, or EmpID
+            var candidates = Eng360DB.eng_users
+                .Where(a => a.UserName == cleanUsername || a.UserName.ToLower() == cleanUsername.ToLower())
+                .ToList();
 
-            // 2. Case-insensitive UserName match
-            if (user == null)
+            if (!candidates.Any())
             {
-                user = Eng360DB.eng_users.FirstOrDefault(a => a.UserName.ToLower() == cleanUsername.ToLower() && a.Password == cleanPassword);
-            }
-
-            // 3. Match username prefix (e.g. "manager", "admin", "hr", "employee", "ramya", etc.)
-            if (user == null)
-            {
-                user = Eng360DB.eng_users
-                    .Where(a => a.Password == cleanPassword && a.IsActive == 1)
+                candidates = Eng360DB.eng_users
+                    .Where(a => a.IsActive == 1)
                     .ToList()
+                    .Where(a => !string.IsNullOrEmpty(a.UserName) && (a.UserName.ToLower().StartsWith(cleanUsername.ToLower() + "@") || a.UserName.Split('@')[0].Equals(cleanUsername, StringComparison.OrdinalIgnoreCase)))
                     .OrderByDescending(a => a.UserID)
-                    .FirstOrDefault(a => !string.IsNullOrEmpty(a.UserName) && (a.UserName.ToLower().StartsWith(cleanUsername.ToLower() + "@") || a.UserName.Split('@')[0].Equals(cleanUsername, StringComparison.OrdinalIgnoreCase)));
+                    .ToList();
             }
 
-            // 4. Match by Employee ID (e.g. "Mng 001", "EMP 02", "HR 01", "admin001", etc.)
-            if (user == null)
+            if (!candidates.Any())
             {
                 string normId = cleanUsername.Replace(" ", "").ToLower();
                 var empProfile = Eng360DB.eng_employee_profile
@@ -57,18 +55,45 @@ namespace Eng360Web.Models.Repository.Interface
 
                 if (empProfile != null)
                 {
-                    // Find active user mapped to this employee profile
-                    user = Eng360DB.eng_users
-                        .Where(a => a.EmpID == empProfile.UserID && a.Password == cleanPassword && a.IsActive == 1)
-                        .ToList()
+                    candidates = Eng360DB.eng_users
+                        .Where(a => a.EmpID == empProfile.UserID && a.IsActive == 1)
                         .OrderByDescending(a => a.UserID)
-                        .FirstOrDefault();
+                        .ToList();
+                }
+            }
+
+            eng_users user = null;
+            bool needsRehash = false;
+
+            foreach (var candidate in candidates)
+            {
+                bool rehashFlag;
+                if (PasswordSecurityHelper.VerifyPassword(cleanPassword, candidate.Password, legacyKey, out rehashFlag))
+                {
+                    user = candidate;
+                    needsRehash = rehashFlag;
+                    break;
                 }
             }
 
             if (user == null)
             {
                 return null;
+            }
+
+            // Transparently upgrade legacy AES-encrypted password to PBKDF2-SHA256 on successful login
+            if (needsRehash)
+            {
+                try
+                {
+                    user.Password = PasswordSecurityHelper.HashPassword(cleanPassword);
+                    user.UpdatedDate = DateTime.Now;
+                    Eng360DB.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    logger.Warn(ex, "Could not transparently rehash legacy password for UserID " + user.UserID);
+                }
             }
 
             try

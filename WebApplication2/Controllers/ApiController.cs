@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Web.Http;
 
+[Authorize]
 [RoutePrefix("api/employees")]
 public class EmployeeController : ApiController
 {

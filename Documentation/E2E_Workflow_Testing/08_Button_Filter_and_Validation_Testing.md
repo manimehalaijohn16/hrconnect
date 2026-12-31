@@ -1,0 +1,9 @@
+# 08 – Button, Filter, and Validation Testing
+
+| Test Case ID | Module | User Role | Preconditions | Test Steps | Expected Result | Actual Result | Status | Defect ID | Evidence Reference |
+|---|---|---|---|---|---|---|---|---|---|
+| E2E-UI-001 | Authentication Views | Unauthenticated | IIS Express running | Load `/Login/Index`, `/Login/ForgotPassword`, `/Login/OTP`; submit `/Login/ResetPassword` without OTP session | Entry forms load (`200`); unverified reset redirects (`302`) | Verified live on IIS Express (`200`, `200`, `200`, `302`) | **PASS** | — | `task-5666`, `task-5650` |
+| E2E-UI-002 | Build & Compilation | Developer / CI | `Eng360.sln` | Run MSBuild `/t:Clean,Build /p:Configuration=Debug` | Solution compiles with 0 errors | Exited with code `0` (`Eng360Web.dll`) | **PASS** | — | `task-5632` |
+| E2E-UI-003 | Asset Inventory, Report & History Filters + Add Asset | HR | Authenticated HR | Click Add Asset, filter Status/Search, filter Country/Asset Type, filter Asset Code/Year, test Export & Reset | Modal opens; all filters & exports refresh cleanly | Approved HR credentials not provided (defects fixed in source & compiled) | **BLOCKED** | — | Credentials required |
+| E2E-UI-004 | Payslip Report Filters | HR | Authenticated HR | Filter by Employee Name, Year, Month; verify KPIs, table & Reset | Auto-filters on change; Year/Month match DB timestamps | Approved HR credentials not provided (fixed in source & compiled) | **BLOCKED** | — | Credentials required |
+| E2E-UI-005 | Remaining Module Buttons, Forms & Exports | Admin, HR, Manager, Employee, Director | Authenticated sessions | Test Add, Save, Update, Edit, View, Delete, Submit, Approve, Reject, Reset, Search, Export across all screens | All buttons, validations & exports succeed with no JS errors | Approved credentials not provided | **BLOCKED** | — | Credentials required |

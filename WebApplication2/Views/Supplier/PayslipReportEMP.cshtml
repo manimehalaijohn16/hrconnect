@@ -19,6 +19,8 @@
         background: linear-gradient(180deg, #00307B 0%, #06B6D4 55%, #289868 100%);
     }
     .sts-pay-title { margin: 0; font-size: 22px; font-weight: 700; color: #00307B; line-height: 1.2; }
+    .sts-pay-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-pay-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
     .sts-pay-sub { margin: 3px 0 0; font-size: 13px; color: #64748B; }
     .sts-pay-filter-card {
         background: #FFFFFF;
@@ -107,7 +109,10 @@
             <div class="sts-pay-title-box">
                 <div class="sts-pay-accent"></div>
                 <div>
-                    <h2 class="sts-pay-title">My Payslips</h2>
+                    <div class="sts-pay-title-row">
+                        <h2 class="sts-pay-title">My Payslips</h2>
+                        <span class="sts-pay-pill">Self-Service</span>
+                    </div>
                     <p class="sts-pay-sub">Select a payroll period to view and download your monthly salary statement.</p>
                 </div>
             </div>

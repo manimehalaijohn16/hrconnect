@@ -1,0 +1,10 @@
+# 03 – Employee and Leave Workflow Testing
+
+| Test Case ID | Module | User Role | Preconditions | Test Steps | Expected Result | Actual Result | Status | Defect ID | Evidence Reference |
+|---|---|---|---|---|---|---|---|---|---|
+| E2E-EMP-001 | Employee Management | Admin / HR | Authenticated Admin/HR | Open Employee Directory, create test employee (Personal, Emergency, Bank, Login), save, edit, deactivate, verify reports | Employee created, persisted, visible in directory & reports | Approved Admin/HR credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-EMP-002 | Employee Profile | Employee | Authenticated Employee | Open Profile, Edit Profile, Emergency Details, upload Profile Image, Change Password | Profile updates & image upload persist | Approved Employee credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-LV-001 | Leave Application | Employee | Authenticated Employee with leave balance | Open Leave Application, check balances, submit multi-day & half-day leave | Leave saved as Pending, visible in Leave History & Manager queue | Approved Employee credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-LV-002 | Leave Approval | Reporting Manager | Pending leave from direct report | Open Leave Requests, approve request | Status updates to Approved; balance deducted; removed from pending | Approved Manager credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-LV-003 | Leave Rejection | Reporting Manager | Pending leave from direct report | Reject request with mandatory remarks | Status updates to Rejected with remarks; no balance deduction | Approved Manager credentials not provided | **BLOCKED** | — | Credentials required |
+| E2E-LV-004 | Leave Reports & Policies | HR | Approved/rejected leave records | Open Leave Report, test filters, verify balances & Maternity/Medical rules | Accurate counts, balances, and exports | Approved HR credentials not provided | **BLOCKED** | — | Credentials required |

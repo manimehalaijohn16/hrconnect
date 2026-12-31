@@ -1083,14 +1083,14 @@
             var inputid = $("input[id^='" + mid + "']");
 
             inputid.addClass("full-day");
-            alert("Total hour shoud be 12");
+            if (typeof alertDialog === 'function') { alertDialog("Total hour should be 12"); }
             return false;
         }
         else if (totHr < 3) {
             var inputid = $("input[id^='" + mid + "']");
 
             inputid.addClass("full-day");
-            alert("Total hour shoud be minimum of 4");
+            if (typeof alertDialog === 'function') { alertDialog("Total hour should be minimum of 4"); }
             return false;
         }
         else {
@@ -1106,7 +1106,7 @@
     function fnAllowNumeric() {
         if ((event.keyCode < 48 || event.keyCode > 57) && event.keyCode != 8) {
             event.keyCode = 0;
-            alert("Accept only Integer..!");
+            if (typeof alertDialog === 'function') { alertDialog("Accept only Integer..!"); }
             return false;
         }
 

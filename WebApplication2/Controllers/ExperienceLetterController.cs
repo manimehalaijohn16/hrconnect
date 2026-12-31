@@ -1,4 +1,5 @@
-﻿using Eng360Web.Models.Domain;
+using Eng360Web.Models.Domain;
+using Eng360Web.Models.Security;
 using Eng360Web.Models.Service.Interface;
 using Eng360Web.Models.Utility;
 using NLog;
@@ -14,6 +15,7 @@ using System.Web.Mvc;
 
 namespace Eng360Web.Controllers
 {
+    [AccessDeniedAuthorize(SecurityRoles.SuperAdmin, SecurityRoles.Admin, SecurityRoles.HR, SecurityRoles.Director)]
     public class ExperienceLetterController : Controller
     {
         private Eng360DemoEntities db = new Eng360DemoEntities();
@@ -93,6 +95,7 @@ namespace Eng360Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult SendExperienceEmail(int empId, DateTime relievingDate)
         {
             try

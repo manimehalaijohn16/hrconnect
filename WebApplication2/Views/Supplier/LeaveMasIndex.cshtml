@@ -644,9 +644,10 @@
         function applyLmFilters() {
             var q = $('#stsLmSearchInput').val() || '';
             var t = $('#stsLmTypeFilter').val() || '';
-            if (stsLmDtPending) stsLmDtPending.search(q).column(1).search(t).draw();
-            if (stsLmDtApproved) stsLmDtApproved.search(q).column(1).search(t).draw();
-            if (stsLmDtRejected) stsLmDtRejected.search(q).column(1).search(t).draw();
+            var regex = t ? '^' + $.fn.dataTable.util.escapeRegex(t) + '$' : '';
+            if (stsLmDtPending) stsLmDtPending.search(q).column(1).search(regex, true, false).draw();
+            if (stsLmDtApproved) stsLmDtApproved.search(q).column(1).search(regex, true, false).draw();
+            if (stsLmDtRejected) stsLmDtRejected.search(q).column(1).search(regex, true, false).draw();
         }
 
         $('#stsLmSearchInput').on('keyup change', applyLmFilters);

@@ -855,6 +855,7 @@
     <Compile Include="Models\Utility\EmailHelper.cs" />
     <Compile Include="Models\Utility\ExceptionHelper.cs" />
     <Compile Include="Models\Utility\AppSession.cs" />
+    <Compile Include="Models\Utility\ValidationHelper.cs" />
     <Compile Include="Models\Utility\AppSettings.cs" />
     <Compile Include="Models\Utility\Helper.cs" />
     <Compile Include="Models\Utility\HtmlHelperExtensions.cs" />

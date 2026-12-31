@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eng360Web.Models.Domain;
 using Eng360Web.Models.Repository.Interface;
 using Eng360Web.Models.ViewModel;
@@ -158,68 +158,61 @@ namespace Eng360Web.Models.Repository.Imp
             var dFirstDayOfCurrentMonth = DateTime.Today.AddDays(-(DateTime.Today.Day - 1)).ToString("yyyy-MM-dd");
 
             var sql = "select * from eng_invoice_master ";
-            var where = "";
-            if (filter.InvoiceNo != "Select")
-                where = "InvoiceNum = '" + filter.InvoiceNo + "'";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
+
+            if (!string.IsNullOrEmpty(filter.InvoiceNo) && filter.InvoiceNo != "Select")
+            {
+                conditions.Add("InvoiceNum = @invoiceNo");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@invoiceNo", filter.InvoiceNo));
+            }
 
             if (filter.ClientID > 0)
-                if (where == "")
-                    where += " ClientID =" + filter.ClientID;
-                else
-                    where += " and ClientID =" + filter.ClientID;
+            {
+                conditions.Add("ClientID = @clientId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@clientId", filter.ClientID));
+            }
 
             if (filter.Month == 0)
             {
                 if (filter.dateFrom != null)
                 {
                     filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " InvoiceDate >='" + filter.dateFrom + "'";
-                    else
-                        where += " and InvoiceDate >='" + filter.dateFrom + "'";
+                    conditions.Add("InvoiceDate >= @dateFrom");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
                 }
                 if (filter.dateTo != null)
                 {
                     filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " InvoiceDate <='" + filter.dateTo + "'";
-                    else
-                        where += " and InvoiceDate <='" + filter.dateTo + "'";
+                    conditions.Add("InvoiceDate <= @dateTo");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
                 }
             }
 
             if (filter.Month == 1)
             {
-
-                if (where == "")
-                    where += " InvoiceDate >= '" + dFirstDayOfCurrentMonth + "' and InvoiceDate <= '" + dCurrentDayofThisMonth + "'";
-                else
-                    where += " and InvoiceDate >='" + dFirstDayOfCurrentMonth + "' and InvoiceDate <='" + dCurrentDayofThisMonth + "'";
-
+                conditions.Add("InvoiceDate >= @m1From and InvoiceDate <= @m1To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1From", dFirstDayOfCurrentMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1To", dCurrentDayofThisMonth));
             }
 
             if (filter.Month == 2)
             {
-
-                if (where == "")
-                    where += " InvoiceDate >='" + dFirstDayOfLastMonth + "' and InvoiceDate <='" + dLastDayOfLastMonth + "'";
-                else
-                    where += " and InvoiceDate >='" + dFirstDayOfLastMonth + "' and InvoiceDate <='" + dLastDayOfLastMonth + "'";
-
+                conditions.Add("InvoiceDate >= @m2From and InvoiceDate <= @m2To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2From", dFirstDayOfLastMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2To", dLastDayOfLastMonth));
             }
 
             if (filter.QuoteStatusID > 0)
-                if (where == "")
-                    where += " isFullyPaid =" + (filter.QuoteStatusID - 1);
-                else
-                    where += " and isFullyPaid =" + (filter.QuoteStatusID - 1);
+            {
+                conditions.Add("isFullyPaid = @isFullyPaid");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@isFullyPaid", filter.QuoteStatusID - 1));
+            }
 
-            if (where != "")
-                sql = sql + "Where " + where;
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-
-            // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-            var data = Eng360DB.eng_invoice_master.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_invoice_master.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstInvView = Mapper.Map<List<InvoiceMasterViewModel>>(data);
             return lstInvView;

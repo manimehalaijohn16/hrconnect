@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eng360Web.Models.Domain;
 using Eng360Web.Models.Repository.Interface;
 using Eng360Web.Models.Utility;
@@ -485,68 +485,61 @@ namespace Eng360Web.Models.Repository.Imp
             var dFirstDayOfCurrentMonth = DateTime.Today.AddDays(-(DateTime.Today.Day - 1)).ToString("yyyy-MM-dd");
 
             var sql = "select * from eng_quote_master ";
-            var where = "";
-            if (filter.QuoteRefNum != "Select")
-                where = "QuoteRefNum = '" + filter.QuoteRefNum + "'";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
+
+            if (!string.IsNullOrEmpty(filter.QuoteRefNum) && filter.QuoteRefNum != "Select")
+            {
+                conditions.Add("QuoteRefNum = @quoteRefNum");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@quoteRefNum", filter.QuoteRefNum));
+            }
 
             if (filter.ClientID > 0)
-                if (where == "")
-                    where += " ClientID =" + filter.ClientID;
-                else
-                    where += " and ClientID =" + filter.ClientID;
+            {
+                conditions.Add("ClientID = @clientId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@clientId", filter.ClientID));
+            }
 
             if (filter.Month == 0)
             {
                 if (filter.dateFrom != null)
                 {
                     filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " QuoteDate >='" + filter.dateFrom + "'";
-                    else
-                        where += " and QuoteDate >='" + filter.dateFrom + "'";
+                    conditions.Add("QuoteDate >= @dateFrom");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
                 }
                 if (filter.dateTo != null)
                 {
                     filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " QuoteDate <='" + filter.dateTo + "'";
-                    else
-                        where += " and QuoteDate <='" + filter.dateTo + "'";
+                    conditions.Add("QuoteDate <= @dateTo");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
                 }
             }
 
             if (filter.Month == 1)
             {
-
-                if (where == "")
-                    where += " QuoteDate >= '" + dFirstDayOfCurrentMonth + "' and QuoteDate <= '" + dCurrentDayofThisMonth + "'";
-                else
-                    where += " and QuoteDate >='" + dFirstDayOfCurrentMonth + "' and QuoteDate <='" + dCurrentDayofThisMonth + "'";
-
+                conditions.Add("QuoteDate >= @m1From and QuoteDate <= @m1To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1From", dFirstDayOfCurrentMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1To", dCurrentDayofThisMonth));
             }
 
             if (filter.Month == 2)
             {
-
-                if (where == "")
-                    where += " QuoteDate >='" + dFirstDayOfLastMonth + "' and QuoteDate <='" + dLastDayOfLastMonth + "'";
-                else
-                    where += " and QuoteDate >='" + dFirstDayOfLastMonth + "' and QuoteDate <='" + dLastDayOfLastMonth + "'";
-
+                conditions.Add("QuoteDate >= @m2From and QuoteDate <= @m2To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2From", dFirstDayOfLastMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2To", dLastDayOfLastMonth));
             }
 
             if (filter.QuoteStatusID > 0)
-                if (where == "")
-                    where += " QuoteStatusID =" + filter.QuoteStatusID;
-                else
-                    where += " and QuoteStatusID =" + filter.QuoteStatusID;
+            {
+                conditions.Add("QuoteStatusID = @statusId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@statusId", filter.QuoteStatusID));
+            }
 
-            if (where != "")
-                sql = sql + "Where " + where;
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-
-            // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-            var data = Eng360DB.eng_quote_master.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_quote_master.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstQuoteView = Mapper.Map<List<QuoteViewModel>>(data);
             return lstQuoteView;
@@ -561,68 +554,61 @@ namespace Eng360Web.Models.Repository.Imp
             var dFirstDayOfCurrentMonth = DateTime.Today.AddDays(-(DateTime.Today.Day - 1)).ToString("yyyy-MM-dd");
 
             var sql = "select * from eng_quote_master ";
-            var where = "";
-            if (filter.DoNo != "Select")
-                where = "DoNo = '" + filter.DoNo + "'";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
+
+            if (!string.IsNullOrEmpty(filter.DoNo) && filter.DoNo != "Select")
+            {
+                conditions.Add("DoNo = @doNo");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@doNo", filter.DoNo));
+            }
 
             if (filter.ClientID > 0)
-                if (where == "")
-                    where += " ClientID =" + filter.ClientID;
-                else
-                    where += " and ClientID =" + filter.ClientID;
+            {
+                conditions.Add("ClientID = @clientId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@clientId", filter.ClientID));
+            }
 
             if (filter.Month == 0)
             {
                 if (filter.dateFrom != null)
                 {
                     filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " DODate >='" + filter.dateFrom + "'";
-                    else
-                        where += " and DODate >='" + filter.dateFrom + "'";
+                    conditions.Add("DODate >= @dateFrom");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
                 }
                 if (filter.dateTo != null)
                 {
                     filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " DODate <='" + filter.dateTo + "'";
-                    else
-                        where += " and DODate <='" + filter.dateTo + "'";
+                    conditions.Add("DODate <= @dateTo");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
                 }
             }
 
             if (filter.Month == 1)
             {
-
-                if (where == "")
-                    where += " DODate >= '" + dFirstDayOfCurrentMonth + "' and DODate <= '" + dCurrentDayofThisMonth + "'";
-                else
-                    where += " and DODate >='" + dFirstDayOfCurrentMonth + "' and DODate <='" + dCurrentDayofThisMonth + "'";
-
+                conditions.Add("DODate >= @m1From and DODate <= @m1To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1From", dFirstDayOfCurrentMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1To", dCurrentDayofThisMonth));
             }
 
             if (filter.Month == 2)
             {
-
-                if (where == "")
-                    where += " DODate >='" + dFirstDayOfLastMonth + "' and DODate <='" + dLastDayOfLastMonth + "'";
-                else
-                    where += " and DODate >='" + dFirstDayOfLastMonth + "' and DODate <='" + dLastDayOfLastMonth + "'";
-
+                conditions.Add("DODate >= @m2From and DODate <= @m2To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2From", dFirstDayOfLastMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2To", dLastDayOfLastMonth));
             }
 
             if (filter.QuoteStatusID > 0)
-                if (where == "")
-                    where += " QuoteStatusID =" + filter.QuoteStatusID;
-                else
-                    where += " and QuoteStatusID =" + filter.QuoteStatusID;
+            {
+                conditions.Add("QuoteStatusID = @statusId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@statusId", filter.QuoteStatusID));
+            }
 
-            if (where != "")
-                sql = sql + "Where " + where;
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-
-            // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-            var data = Eng360DB.eng_quote_master.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_quote_master.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstQuoteView = Mapper.Map<List<QuoteViewModel>>(data);
             return lstQuoteView;
@@ -653,68 +639,61 @@ namespace Eng360Web.Models.Repository.Imp
             var dFirstDayOfCurrentMonth = DateTime.Today.AddDays(-(DateTime.Today.Day - 1)).ToString("yyyy-MM-dd");
 
             var sql = "select * from eng_quote_master ";
-            var where = "";
-            if (filter.InvoiceNo != "Select")
-                where = "InvoiceNo = '" + filter.InvoiceNo + "'";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
+
+            if (!string.IsNullOrEmpty(filter.InvoiceNo) && filter.InvoiceNo != "Select")
+            {
+                conditions.Add("InvoiceNo = @invoiceNo");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@invoiceNo", filter.InvoiceNo));
+            }
 
             if (filter.ClientID > 0)
-                if (where == "")
-                    where += " ClientID =" + filter.ClientID;
-                else
-                    where += " and ClientID =" + filter.ClientID;
+            {
+                conditions.Add("ClientID = @clientId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@clientId", filter.ClientID));
+            }
 
             if (filter.Month == 0)
             {
                 if (filter.dateFrom != null)
                 {
                     filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " InvoiceDate >='" + filter.dateFrom + "'";
-                    else
-                        where += " and InvoiceDate >='" + filter.dateFrom + "'";
+                    conditions.Add("InvoiceDate >= @dateFrom");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
                 }
                 if (filter.dateTo != null)
                 {
                     filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " InvoiceDate <='" + filter.dateTo + "'";
-                    else
-                        where += " and InvoiceDate <='" + filter.dateTo + "'";
+                    conditions.Add("InvoiceDate <= @dateTo");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
                 }
             }
 
             if (filter.Month == 1)
             {
-
-                if (where == "")
-                    where += " InvoiceDate >= '" + dFirstDayOfCurrentMonth + "' and InvoiceDate <= '" + dCurrentDayofThisMonth + "'";
-                else
-                    where += " and InvoiceDate >='" + dFirstDayOfCurrentMonth + "' and InvoiceDate <='" + dCurrentDayofThisMonth + "'";
-
+                conditions.Add("InvoiceDate >= @m1From and InvoiceDate <= @m1To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1From", dFirstDayOfCurrentMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1To", dCurrentDayofThisMonth));
             }
 
             if (filter.Month == 2)
             {
-
-                if (where == "")
-                    where += " InvoiceDate >='" + dFirstDayOfLastMonth + "' and InvoiceDate <='" + dLastDayOfLastMonth + "'";
-                else
-                    where += " and InvoiceDate >='" + dFirstDayOfLastMonth + "' and InvoiceDate <='" + dLastDayOfLastMonth + "'";
-
+                conditions.Add("InvoiceDate >= @m2From and InvoiceDate <= @m2To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2From", dFirstDayOfLastMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2To", dLastDayOfLastMonth));
             }
 
             if (filter.QuoteStatusID > 0)
-                if (where == "")
-                    where += " QuoteStatusID =" + filter.QuoteStatusID;
-                else
-                    where += " and QuoteStatusID =" + filter.QuoteStatusID;
+            {
+                conditions.Add("QuoteStatusID = @statusId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@statusId", filter.QuoteStatusID));
+            }
 
-            if (where != "")
-                sql = sql + "Where " + where;
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-
-            // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-            var data = Eng360DB.eng_quote_master.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_quote_master.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstQuoteView = Mapper.Map<List<QuoteViewModel>>(data);
             return lstQuoteView;

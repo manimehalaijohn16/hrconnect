@@ -186,8 +186,8 @@ namespace Eng360Web.Controllers
                 // Insert default "--Select--" option at the top
                 empName.Insert(0, new { UserID = 0, FullName = "--Select--" });
 
-                // Bind dropdown to ViewBag
-                ViewBag.EmpID = new SelectList(empName, "UserID", "FullName");
+                // Bind dropdown to ViewBag (preserve selected EmpID)
+                ViewBag.EmpID = new SelectList(empName, "UserID", "FullName", filter.EmpID);
 
                 // Initially show all employees in the table
                 filteredEmployees = allEmployees;
@@ -217,8 +217,8 @@ namespace Eng360Web.Controllers
                 // Insert default "--Select--" option at the top
                 empName.Insert(0, new { UserID = 0, FullName = "--Select--" });
 
-                // Bind dropdown to ViewBag
-                ViewBag.EmpID = new SelectList(empName, "UserID", "FullName");
+                // Bind dropdown to ViewBag (preserve selected EmpID)
+                ViewBag.EmpID = new SelectList(empName, "UserID", "FullName", filter.EmpID);
 
                 // Apply EmpID filter if provided in the request
                 if (filter.EmpID != null && filter.EmpID != 0)
@@ -229,7 +229,8 @@ namespace Eng360Web.Controllers
                 }
             }
 
-            // Step 9: Assign the filtered employees list to the view model
+            // Step 9: Assign the filtered employees list and selected EmpID to the view model
+            fil.EmpID = filter.EmpID;
             fil.eng_employee_profile = filteredEmployees;
 
             // Step 10: Return the view with the populated view model
@@ -534,10 +535,8 @@ namespace Eng360Web.Controllers
                 user.UserName = eng_employee_profile.Email;
                 user.Password = eng_employee_profile.Password;
 
-                // Encrypt password
-                var sKey = ConfigurationManager.AppSettings["PtStK"];
-                SecurityController Scon = new SecurityController();
-                var encWord = Scon.Encrypt(sKey, user.Password);
+                // Encrypt password using adaptive one-way PBKDF2-SHA256 hash
+                var encWord = PasswordSecurityHelper.HashPassword(user.Password);
 
                 // Determine new user’s EmpID
                 var list = employeeService.getAllEmployees().Select(a => a.UserID).ToList();
@@ -557,8 +556,13 @@ namespace Eng360Web.Controllers
                     int i = 0;
                     foreach (var file in eng_employee_profile.files)
                     {
-                        if (file != null)
+                        if (file != null && file.ContentLength > 0)
                         {
+                            string fileErr;
+                            if (!ValidationHelper.IsValidFileUpload(file, ValidationHelper.DocumentExtensions, 10 * 1024 * 1024, out fileErr))
+                            {
+                                return getFailedOperation(fileErr);
+                            }
                             var filename = Path.GetFileName(file.FileName);
                             var rn = empid;
 
@@ -658,9 +662,9 @@ namespace Eng360Web.Controllers
                 employee.UserName = employee.eng_address_master.Email;
             }
 
-            // Decrypt password from user service (null-safe)
+            // Do not decrypt one-way PBKDF2 hashes; only decrypt legacy AES entries if needed
             var userPass = userServices.getAllUsers().FirstOrDefault(a => a.EmpID == id);
-            if (userPass != null && !string.IsNullOrEmpty(userPass.Password))
+            if (userPass != null && !string.IsNullOrEmpty(userPass.Password) && !PasswordSecurityHelper.IsPbkdf2Hash(userPass.Password))
             {
                 var sKey = ConfigurationManager.AppSettings["PtStK"];
                 SecurityController Scon = new SecurityController();
@@ -955,8 +959,13 @@ namespace Eng360Web.Controllers
                     int i = 0;
                     foreach (var file in eng_employee_profile.files)
                     {
-                        if (file != null)
+                        if (file != null && file.ContentLength > 0)
                         {
+                            string fileErr;
+                            if (!ValidationHelper.IsValidFileUpload(file, ValidationHelper.DocumentExtensions, 10 * 1024 * 1024, out fileErr))
+                            {
+                                return getFailedOperation(fileErr);
+                            }
                             var filename = Path.GetFileName(file.FileName);
                             var rn = eng_employee_profile.UserID;
 
@@ -1110,6 +1119,7 @@ namespace Eng360Web.Controllers
 
         [HttpPost, ActionName("EmployeeDocDelete")]
         [ValidateAntiForgeryToken]
+        [AccessDeniedAuthorize(SecurityRoles.SuperAdmin, SecurityRoles.Admin, SecurityRoles.HR)]
         // POST: Called after user confirms the document deletion
         public ActionResult EmployeeDocDeleteConfirmed(int id)
         {
@@ -1543,6 +1553,11 @@ namespace Eng360Web.Controllers
                 {
                     if (file != null && file.ContentLength > 0)
                     {
+                        string fileErr;
+                        if (!ValidationHelper.IsValidFileUpload(file, ValidationHelper.ImageExtensions, 5 * 1024 * 1024, out fileErr))
+                        {
+                            return getFailedOperation(fileErr);
+                        }
                         var extension = Path.GetExtension(file.FileName);
                         var safeFileName = $"{userId}{extension}";
                         var fullPath = Path.Combine(uploadRoot, safeFileName);
@@ -1550,6 +1565,10 @@ namespace Eng360Web.Controllers
                         file.SaveAs(fullPath);
                         uploadedFileName = safeFileName;
                     }
+                }
+                if (string.IsNullOrEmpty(uploadedFileName))
+                {
+                    return getFailedOperation("Please select a valid image file (.jpg, .jpeg, .png, .gif, .webp).");
                 }
 
                 // === Public path to show in browser ===
@@ -1739,8 +1758,10 @@ namespace Eng360Web.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult EditProfileEmergencyDetails(EmployeeViewModel eng_employee_profile)
         {
-            //if (ModelState.IsValid)
-            //{
+            if (eng_employee_profile == null || !ValidationHelper.IsNonEmpty(eng_employee_profile.RelName) || !ValidationHelper.IsNonEmpty(eng_employee_profile.Phone))
+            {
+                return getFailedOperation("Emergency contact name and phone number are required.");
+            }
 
 
             var userid = AppSession.GetCurrentUserId();

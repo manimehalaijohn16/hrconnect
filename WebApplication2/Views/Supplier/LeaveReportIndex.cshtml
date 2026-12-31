@@ -245,37 +245,6 @@
         </div>
     </div>
 
-    <div class="sts-lr-card">
-        @using (Html.BeginForm(null, null, FormMethod.Post, new { role = "form", id = "leavereport" }))
-        {
-            @Html.AntiForgeryToken()
-            <div class="sts-lr-filter-row">
-                <div class="sts-lr-radio-group">
-                    <label class="sts-lr-radio-pill @(activeFilter == "all" ? "is-active" : "")">
-                        @Html.RadioButtonFor(model => model.Leave_filter, "all", new { id = "all" })
-                        <span>All Employees</span>
-                    </label>
-                    <label class="sts-lr-radio-pill @(activeFilter == "internal" ? "is-active" : "")">
-                        @Html.RadioButtonFor(model => model.Leave_filter, "internal", new { id = "in" })
-                        <span>Internal Employees</span>
-                    </label>
-                    <label class="sts-lr-radio-pill @(activeFilter == "external" ? "is-active" : "")">
-                        @Html.RadioButtonFor(model => model.Leave_filter, "external", new { id = "ex" })
-                        <span>External Employees</span>
-                    </label>
-                </div>
-
-                <div style="display:flex; gap:10px;">
-                    <button type="button" id="stsLrResetBtn" class="sts-lr-btn">Reset</button>
-                    <button type="button" id="report-leavereport-search" class="sts-lr-btn sts-lr-btn-primary">
-                        <i class="fa fa-bar-chart"></i>
-                        <span>Generate Report</span>
-                    </button>
-                </div>
-            </div>
-        }
-    </div>
-
     <div class="sts-lr-card" id="testpanel">
         <div class="sts-lr-results-bar">
             <h3 style="margin:0; font-size:15.5px; font-weight:700; color:#00307B;">Employee Leave Balance Summary</h3>
@@ -364,17 +333,6 @@
             var idx = $(this).data('export') === 'excel' ? 0 : 1;
             $('#stsLrExportMenu').removeClass('open');
             lrTable.button(idx).trigger();
-        });
-
-        $('#stsLrResetBtn').on('click', function () {
-            $('#all').prop('checked', true);
-            $('#stsLrTableSearch').val('');
-            $('#report-leavereport-search').trigger('click');
-        });
-
-        $('.sts-lr-radio-pill input[type="radio"]').on('change', function () {
-            $('.sts-lr-radio-pill').removeClass('is-active');
-            $(this).closest('.sts-lr-radio-pill').addClass('is-active');
         });
     })();
 </script>

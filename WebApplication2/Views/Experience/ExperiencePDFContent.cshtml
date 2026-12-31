@@ -1,4 +1,4 @@
-﻿@functions {
+@functions {
     public IHtmlString GetOrdinalHtml(int day)
     {
         string suffix;
@@ -196,7 +196,7 @@ Url.Content("~/images/CompanyLogo/6c84f96e-ac7a-4f5d-9b0f-cd0b1eded353.PNG")
             <p>
                 HR Team,<br />
                 @companyTitle<br />
-                @Html.Raw(companyAddress.Replace("\n", "<br/>"))
+                @Html.Raw(HttpUtility.HtmlEncode(companyAddress).Replace("\n", "<br/>"))
             </p>
 
 
@@ -329,7 +329,7 @@ Url.Content("~/images/CompanyLogo/IndianAchievers2024.jpeg")
 
             <div>
                 <b>@companyTitle</b><br />
-                @Html.Raw(companyAddress.Replace("\n", "<br/>"))
+                @Html.Raw(HttpUtility.HtmlEncode(companyAddress).Replace("\n", "<br/>"))
             </div>
 
             <div>

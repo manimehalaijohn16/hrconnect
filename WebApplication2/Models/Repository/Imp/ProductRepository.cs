@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eng360Web.Models.Domain;
 using Eng360Web.Models.Repository.Imp;
 using Eng360Web.Models.Utility;
@@ -64,31 +64,31 @@ namespace Eng360Web.Models.Repository.Interface
         public List<ProductViewModel> getFilterProducts(FilterViewModel filter)
         {
             var sql = "select * from eng_product_master ";
-            var where = "";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
 
-            if (filter.Product_Name != "Select")
-                if (where == "")
-                    where += " Product_Name ='" + filter.Product_Name + "'";
-                else
-                    where += " and Product_Name ='" + filter.Product_Name + "'";
+            if (!string.IsNullOrEmpty(filter.Product_Name) && filter.Product_Name != "Select")
+            {
+                conditions.Add("Product_Name = @productName");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@productName", filter.Product_Name));
+            }
 
-            if (filter.Product_Company_Name != "Select")
-                if (where == "")
-                    where += " Product_Company_Name ='" + filter.Product_Company_Name + "'";
-                else
-                    where += " and Product_Company_Name ='" + filter.Product_Company_Name + "'";
+            if (!string.IsNullOrEmpty(filter.Product_Company_Name) && filter.Product_Company_Name != "Select")
+            {
+                conditions.Add("Product_Company_Name = @companyName");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@companyName", filter.Product_Company_Name));
+            }
 
-            if (filter.Product_Code != "Select")
-                if (where == "")
-                    where += " Product_Code ='" + filter.Product_Code + "'";
-                else
-                    where += " and Product_Code ='" + filter.Product_Code + "'";
+            if (!string.IsNullOrEmpty(filter.Product_Code) && filter.Product_Code != "Select")
+            {
+                conditions.Add("Product_Code = @productCode");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@productCode", filter.Product_Code));
+            }
 
-            if (where != "")
-                sql = sql + "Where " + where;
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-            // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-            var data = Eng360DB.eng_product_master.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_product_master.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var pdtView = Mapper.Map<List<ProductViewModel>>(data);
             return pdtView;

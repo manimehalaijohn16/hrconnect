@@ -1,4 +1,4 @@
-﻿using Eng360Web.Models.Security;
+using Eng360Web.Models.Security;
 using Eng360Web.Models.Service.Imp;
 using Eng360Web.Models.Service.Interface;
 using Eng360Web.Models.Utility;
@@ -92,6 +92,7 @@ namespace Eng360Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Create(PTWMasterViewModel ptw)
         {
             int result = 0;
@@ -549,6 +550,7 @@ namespace Eng360Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult CreateConspc(PTWConspcMasterViewModel ptw)
         {
             int result = 0;

@@ -113,7 +113,7 @@
                 <div class="sts-emodal-field sts-emodal-full">
                     @Html.LabelFor(model => model.files, htmlAttributes: new { @class = "control-label" })
                     <div>
-                        @Html.TextBoxFor(model => model.files, "", new { @type = "file", @multiple = "multiple", @accept = "image/jpg, image/jpeg, image/png", @class = "form-control", @style = "padding:6px 10px;" })
+                        @Html.TextBoxFor(model => model.files, "", new { @type = "file", @multiple = "multiple", @accept = ".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx", data_sts_ext = ".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx", data_sts_maxmb = "10", @class = "form-control", @style = "padding:6px 10px;" })
                         @Html.ValidationMessageFor(model => model.files, "", new { @class = "text-danger" })
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eng360Web.Models.Domain;
 using Eng360Web.Models.Utility;
 using Eng360Web.Models.ViewModel;
@@ -323,20 +323,19 @@ namespace Eng360Web.Models.Repository.Imp
 
 
             var sql = "select * from eng_project_master ";
-            var where = "";
-
-            var newsql = "(select QuoteID from eng_quote_master inner join eng_client_master on eng_quote_master.ClientID = eng_client_master.ClientID where eng_quote_master.ClientID = " + filter.ClientID + ")";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
 
             if (filter.ProjectID > 0)
-                where = "ProjectID = " + filter.ProjectID;
+            {
+                conditions.Add("ProjectID = @projectId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@projectId", filter.ProjectID));
+            }
 
             if (filter.ClientID > 0)
             {
-
-                if (where == "")
-                    where += " QuotationID in " + newsql;
-                else
-                    where += " and QuotationID in " + newsql;
+                conditions.Add("QuotationID in (select QuoteID from eng_quote_master inner join eng_client_master on eng_quote_master.ClientID = eng_client_master.ClientID where eng_quote_master.ClientID = @clientId)");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@clientId", filter.ClientID));
             }
 
             if (filter.Year == 0)
@@ -344,53 +343,41 @@ namespace Eng360Web.Models.Repository.Imp
                 if (filter.dateFrom != null)
                 {
                     filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " Start_Date >='" + filter.dateFrom + "'";
-                    else
-                        where += " and Start_Date >='" + filter.dateFrom + "'";
+                    conditions.Add("Start_Date >= @dateFrom");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
                 }
                 if (filter.dateTo != null)
                 {
                     filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " Start_Date <='" + filter.dateTo + "'";
-                    else
-                        where += " and Start_Date <='" + filter.dateTo + "'";
+                    conditions.Add("Start_Date <= @dateTo");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
                 }
             }
 
             if (filter.Year == 1)
             {
-
-                if (where == "")
-                    where += " Start_Date >= '" + dFirstDayOfThisYear + "' and Start_Date <= '" + dCurrentDayofThisYear + "'";
-                else
-                    where += " and Start_Date >='" + dFirstDayOfThisYear + "' and Start_Date <='" + dCurrentDayofThisYear + "'";
-
+                conditions.Add("Start_Date >= @y1From and Start_Date <= @y1To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@y1From", dFirstDayOfThisYear));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@y1To", dCurrentDayofThisYear));
             }
 
             if (filter.Year == 2)
             {
-
-                if (where == "")
-                    where += " Start_Date >='" + dFirstDayOfLastYear + "' and Start_Date <='" + dLastDayOfLastYear + "'";
-                else
-                    where += " and Start_Date >='" + dFirstDayOfLastYear + "' and Start_Date <='" + dLastDayOfLastYear + "'";
-
+                conditions.Add("Start_Date >= @y2From and Start_Date <= @y2To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@y2From", dFirstDayOfLastYear));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@y2To", dLastDayOfLastYear));
             }
 
             if (filter.Project_Status_ID > 0)
-                if (where == "")
-                    where += " Project_Status_ID =" + filter.Project_Status_ID;
-                else
-                    where += " and Project_Status_ID =" + filter.Project_Status_ID;
+            {
+                conditions.Add("Project_Status_ID = @statusId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@statusId", filter.Project_Status_ID));
+            }
 
-            if (where != "")
-                sql = sql + "Where " + where;
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-
-            // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-            var data = Eng360DB.eng_project_master.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_project_master.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstProjectView = Mapper.Map<List<ProjectViewModel>>(data);
             return lstProjectView;

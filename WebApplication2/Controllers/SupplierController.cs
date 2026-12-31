@@ -384,6 +384,10 @@ namespace Eng360Web.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult LevEdit(LeaveSettingViewModel eng_leave_setting)
         {
+            if (eng_leave_setting == null || eng_leave_setting.LeaveId <= 0 || !ValidationHelper.IsNonEmpty(eng_leave_setting.LeaveName))
+            {
+                return getFailedOperation("Leave name is required.");
+            }
             // Set metadata for auditing
             eng_leave_setting.UpdatedBy = userServices.getAllUsers()
                 .Where(a => a.UserID == AppSession.GetCurrentUserId())
@@ -566,8 +570,10 @@ namespace Eng360Web.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult GroupEdit(GroupViewModel eng_usergroup)
         {
-            //if (ModelState.IsValid)
-            //{
+            if (eng_usergroup == null || eng_usergroup.GroupID <= 0 || !ValidationHelper.IsNonEmpty(eng_usergroup.GroupName) || !ValidationHelper.IsNonEmpty(eng_usergroup.Remarks))
+            {
+                return getFailedOperation("Group name and remarks are required.");
+            }
             eng_usergroup.UpdatedBy = userServices.getAllUsers().Where(a => a.UserID == AppSession.GetCurrentUserId()).Select(a => a.EmpID).FirstOrDefault(); ;
             eng_usergroup.UpdatedDate = DateTime.Now;
             var grplist = supplierService.getAllGroups().Where(a => a.IsActive == 1 && a.GroupID == eng_usergroup.GroupID).SingleOrDefault();
@@ -1612,6 +1618,7 @@ namespace Eng360Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [AccessDeniedAuthorize(SecurityRoles.SuperAdmin, SecurityRoles.Admin, SecurityRoles.HR, SecurityRoles.Director, SecurityRoles.ReportingManager)]
         public ActionResult LeaveReportIndex(FilterViewModel filter, string empType)
         {
@@ -1911,6 +1918,7 @@ namespace Eng360Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult LeaveReportIndividual(FilterViewModel filter)
         {
             var targetEmp = employeeService.getEmployee(filter.EmpID);
@@ -1918,12 +1926,15 @@ namespace Eng360Web.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.Forbidden, "Access Denied");
             }
-            // Check if a specific year has been selected (not "-Select-")
-            if (Convert.ToString(filter.SelectedYear) != "-Select-")
+            // Check if a specific year has been selected (SelectedYear > 0)
+            if (filter.SelectedYear > 0)
             {
+                DateTime fromDt;
                 // Fetch leave records for the selected year and the given employee
                 var levapply = supplierService.getAllLeaveMaster()
-                    .Where(a => a.EmpID == filter.EmpID && Convert.ToDateTime(a.FromDate).Year == filter.SelectedYear)
+                    .Where(a => a.EmpID == filter.EmpID &&
+                                ValidationHelper.TryParseDate(a.FromDate, out fromDt) &&
+                                fromDt.Year == filter.SelectedYear)
                     .ToList();
 
                 // Assign filtered list to the view model
@@ -2005,6 +2016,15 @@ namespace Eng360Web.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult LeaveMasCreate(LeaveMasViewModel eng_leave_master)
         {
+            if (eng_leave_master == null || !ValidationHelper.IsNonEmpty(eng_leave_master.FromDate) || !ValidationHelper.IsNonEmpty(eng_leave_master.ToDate) || !ValidationHelper.IsNonEmpty(eng_leave_master.LeaveReason))
+            {
+                return getFailedOperation("From Date, To Date, and Leave Reason are required.");
+            }
+            string rangeErr;
+            if (!ValidationHelper.IsValidDateRange(eng_leave_master.FromDate, eng_leave_master.ToDate, out rangeErr))
+            {
+                return getFailedOperation(rangeErr);
+            }
 
             // Get current user ID from session
             var userid = AppSession.GetCurrentUserId();
@@ -4206,6 +4226,15 @@ namespace Eng360Web.Controllers
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
             var TM = supplierService.getTimeEntry(id ?? default(int));
+            if (TM == null)
+            {
+                return HttpNotFound();
+            }
+            var targetEmp = employeeService.getAllEmployees().FirstOrDefault(e => e.UserID == TM.EmpID);
+            if (!AuthorizationService.CanAccessEmployee(AuthorizationService.GetCurrentContext(), TM.EmpID, targetEmp != null ? targetEmp.Report_Manager : (int?)null))
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.Forbidden, "Access Denied");
+            }
 
             var tevm = new TimeEntryMasterViewModel();
             DateTime mont = Convert.ToDateTime(TM.Month);
@@ -6916,11 +6945,12 @@ namespace Eng360Web.Controllers
                 var prjname = supplierService.getAllProjects().Where(a => a.IsActive == 1).Select(a => a.ProjectName).Distinct().ToList();
                 prjname.Insert(0, "Select"); // Add default option
 
-                if (filter.ProjectName != "Select")
+                if (!string.IsNullOrWhiteSpace(filter.ProjectName) && filter.ProjectName != "Select")
                 {
                     // Filter projects by selected name
                     var project = supplierService.getAllProjects().Where(a => a.IsActive == 1 && a.ProjectName == filter.ProjectName).ToList();
                     fil.eng_project = project; // Assign filtered list
+                    fil.ProjectName = filter.ProjectName;
                     ViewBag.ProjectName = new SelectList(prjname, filter.ProjectName); // Maintain selected value in dropdown
                 }
                 else
@@ -7003,6 +7033,16 @@ namespace Eng360Web.Controllers
         [AccessDeniedAuthorize(SecurityRoles.SuperAdmin, SecurityRoles.Admin, SecurityRoles.HR, SecurityRoles.Director)]
         public ActionResult EmployeeSalaryCreate(PayrollViewModel eng_payroll)
         {
+            if (eng_payroll == null || !eng_payroll.EmpID.HasValue || eng_payroll.EmpID.Value <= 0 || eng_payroll.CurrencyType <= 0 || !ValidationHelper.IsNonEmpty(eng_payroll.MonthYear) || !ValidationHelper.IsNonEmpty(eng_payroll.PayDate))
+            {
+                return getFailedOperation("Employee, Currency, Month/Year, and Pay Date are required.");
+            }
+            decimal salNum;
+            string numErr;
+            if (!ValidationHelper.IsValidNonNegativeDecimal(eng_payroll.NetSalary, false, true, out salNum, out numErr))
+            {
+                return getFailedOperation("Net Salary: " + numErr);
+            }
             logger.Info("return 1");
 
             // Convert StartDate to MM/dd/yyyy format
@@ -8067,8 +8107,13 @@ namespace Eng360Web.Controllers
             // Check if model state is valid before proceeding
             if (ModelState.IsValid)
             {
-                // Initialize a new filter model to populate the view
-                var fil = new FilterViewModel();
+                // Initialize a new filter model to populate the view and preserve selected filter values
+                var fil = new FilterViewModel
+                {
+                    EmpID = filter.EmpID,
+                    Yearpayslip = filter.Yearpayslip,
+                    Monthpayslip = filter.Monthpayslip
+                };
 
                 // Fetch all active employees who are not part of excluded GroupIDs
                 var Employee = employeeService.getAllEmployees()
@@ -8078,118 +8123,27 @@ namespace Eng360Web.Controllers
                 // Insert default selection at the top of employee dropdown
                 Employee.Insert(0, new EmployeeViewModel() { UserID = 0, FullName = "--Select-" });
 
-                // If a specific employee is selected
-                if (filter.EmpID != 0)
-                {
-                    // If Month is not selected
-                    if (filter.Monthpayslip == null)
-                    {
-                        // If Year is also not selected, filter only by employee
-                        if (filter.Yearpayslip == null)
-                        {
-                            var payroll = supplierService.getAllPayrolls()
-                                .Where(a => a.IsActive == 1 && a.EmpID == filter.EmpID)
-                                .ToList();
-                            fil.eng_payroll = payroll;
-                        }
-                        // Filter by employee and year
-                        else
-                        {
-                            var payroll = supplierService.getAllPayrolls()
-                                .Where(a => a.IsActive == 1 &&
-                                            a.EmpID == filter.EmpID &&
-                                            Convert.ToDateTime(a.MonthYear).Year == Convert.ToInt32(filter.Yearpayslip))
-                                .ToList();
-                            fil.eng_payroll = payroll;
-                        }
-                    }
-                    // If Month is selected
-                    else
-                    {
-                        // Filter by employee and month
-                        if (filter.Yearpayslip == null)
-                        {
-                            var payroll = supplierService.getAllPayrolls()
-                                .Where(a => a.IsActive == 1 &&
-                                            a.EmpID == filter.EmpID &&
-                                            Convert.ToDateTime(a.MonthYear).Month == Convert.ToInt32(filter.Monthpayslip))
-                                .ToList();
-                            fil.eng_payroll = payroll;
-                        }
-                        // Filter by employee, year, and month
-                        else
-                        {
-                            var payroll = supplierService.getAllPayrolls()
-                                .Where(a => a.IsActive == 1 &&
-                                            a.EmpID == filter.EmpID &&
-                                            Convert.ToDateTime(a.MonthYear).Year == Convert.ToInt32(filter.Yearpayslip) &&
-                                            Convert.ToDateTime(a.MonthYear).Month == Convert.ToInt32(filter.Monthpayslip))
-                                .ToList();
-                            fil.eng_payroll = payroll;
-                        }
-                    }
+                int selYear = 0;
+                int selMonth = 0;
+                bool hasYear = int.TryParse(filter.Yearpayslip, out selYear) && selYear > 0;
+                bool hasMonth = int.TryParse(filter.Monthpayslip, out selMonth) && selMonth >= 1 && selMonth <= 12;
+                DateTime dtPay;
 
-                    // Set ViewBag with filtered employee selected
-                    ViewBag.EmpID = new SelectList(from s in Employee
-                                                   select new
-                                                   {
-                                                       UserID = s.UserID,
-                                                       FullName = s.FullName + "-" + s.EmpID
-                                                   }, "UserID", "FullName", filter.EmpID);
-                }
-                // If no employee is selected
-                else
-                {
-                    // Month and Year not selected: get all active payrolls
-                    if (filter.Monthpayslip == null)
-                    {
-                        if (filter.Yearpayslip == null)
-                        {
-                            var payroll = supplierService.getAllPayrolls()
-                                .Where(a => a.IsActive == 1)
-                                .ToList();
-                            fil.eng_payroll = payroll;
-                        }
-                        // Filter by year only
-                        else
-                        {
-                            var payroll = supplierService.getAllPayrolls()
-                                .Where(a => a.IsActive == 1 &&
-                                            Convert.ToDateTime(a.MonthYear).Year == Convert.ToInt32(filter.Yearpayslip))
-                                .ToList();
-                            fil.eng_payroll = payroll;
-                        }
-                    }
-                    // Filter by month or month + year
-                    else
-                    {
-                        if (filter.Yearpayslip == null)
-                        {
-                            var payroll = supplierService.getAllPayrolls()
-                                .Where(a => a.IsActive == 1 &&
-                                            Convert.ToDateTime(a.MonthYear).Month == Convert.ToInt32(filter.Monthpayslip))
-                                .ToList();
-                            fil.eng_payroll = payroll;
-                        }
-                        else
-                        {
-                            var payroll = supplierService.getAllPayrolls()
-                                .Where(a => a.IsActive == 1 &&
-                                            Convert.ToDateTime(a.MonthYear).Year == Convert.ToInt32(filter.Yearpayslip) &&
-                                            Convert.ToDateTime(a.MonthYear).Month == Convert.ToInt32(filter.Monthpayslip))
-                                .ToList();
-                            fil.eng_payroll = payroll;
-                        }
-                    }
+                var payroll = supplierService.getAllPayrolls()
+                    .Where(a => a.IsActive == 1
+                        && (filter.EmpID == 0 || a.EmpID == filter.EmpID)
+                        && (!hasYear || ((ValidationHelper.TryParseDate(a.MonthYear, out dtPay) || DateTime.TryParse(a.MonthYear, CultureInfo.CurrentCulture, DateTimeStyles.None, out dtPay) || DateTime.TryParse(a.MonthYear, CultureInfo.InvariantCulture, DateTimeStyles.None, out dtPay)) && dtPay.Year == selYear))
+                        && (!hasMonth || ((ValidationHelper.TryParseDate(a.MonthYear, out dtPay) || DateTime.TryParse(a.MonthYear, CultureInfo.CurrentCulture, DateTimeStyles.None, out dtPay) || DateTime.TryParse(a.MonthYear, CultureInfo.InvariantCulture, DateTimeStyles.None, out dtPay)) && dtPay.Month == selMonth)))
+                    .ToList();
 
-                    // Populate ViewBag with employee list without selection
-                    ViewBag.EmpID = new SelectList(from s in Employee
-                                                   select new
-                                                   {
-                                                       UserID = s.UserID,
-                                                       FullName = s.FullName + "-" + s.EmpID
-                                                   }, "UserID", "FullName");
-                }
+                fil.eng_payroll = payroll;
+
+                ViewBag.EmpID = new SelectList(from s in Employee
+                                               select new
+                                               {
+                                                   UserID = s.UserID,
+                                                   FullName = s.FullName + "-" + s.EmpID
+                                               }, "UserID", "FullName", filter.EmpID);
 
                 // Return filtered view
                 return View(fil);
@@ -8290,69 +8244,35 @@ namespace Eng360Web.Controllers
 
 
         [HttpPost]
-
         [ValidateAntiForgeryToken]
-
         public ActionResult ChangePassword(ChangePasswordViewModel model)
-
         {
-
             var sKey = ConfigurationManager.AppSettings["PtStK"];
-
-            SecurityController Scon = new SecurityController();
-
-            var encWord = Scon.Encrypt(sKey, model.OldPassword);
-
             var userid = AppSession.GetCurrentUserId();
-
             var emp = userServices.getAllUsers().Where(a => a.UserID == userid).FirstOrDefault();
-
             var actualempid = emp.EmpID;
-
             var Password = userServices.getAllUsers().Where(a => a.EmpID == actualempid).Select(a => a.Password).SingleOrDefault();
-
             var returnUser = userServices.getAllUsers().Where(a => a.EmpID == actualempid).SingleOrDefault();
 
-            if (Password == encWord)
-
+            bool needsRehash;
+            if (PasswordSecurityHelper.VerifyPassword(model.OldPassword, Password, sKey, out needsRehash))
             {
-
-                var encnewWord = Scon.Encrypt(sKey, model.NewPassword);
-
-                returnUser.Password = encnewWord;
-
+                returnUser.Password = PasswordSecurityHelper.HashPassword(model.NewPassword);
                 var result = userServices.SaveUser(returnUser);
-
                 if (result > 0)
-
                 {
-
                     return getSuccessfulOperation();
-
                 }
-
                 else
-
                 {
-
                     return getFailedOperation();
-
                 }
-
             }
 
             else
-
             {
-
-                ViewBag.Password = encWord;
-
-
-
+                ViewBag.Password = string.Empty;
                 return View();
-
-
-
             }
 
 
@@ -8466,7 +8386,7 @@ namespace Eng360Web.Controllers
             Currencytype.Insert(0, new CurrencyViewModel() { ID = 0, CurrencyCode = "-Select-" });
 
             // Populate currency dropdown in ViewBag
-            ViewBag.CurrencyType = new SelectList(Currencytype, "ID", "CurrencyCode", Currencytype);
+            ViewBag.CurrencyType = new SelectList(Currencytype, "ID", "CurrencyCode");
 
             // Fetch list of all countries
             var country_list = supplierService.getAllcountry().ToList();
@@ -8680,8 +8600,13 @@ namespace Eng360Web.Controllers
                             var billHalfPath = "";
                             var labelHalfPath = "";
 
-                            if (i < billFiles.Count && billFiles[i] != null)
+                            if (i < billFiles.Count && billFiles[i] != null && billFiles[i].ContentLength > 0)
                             {
+                                string billErr;
+                                if (!ValidationHelper.IsValidFileUpload(billFiles[i], ValidationHelper.ImageExtensions, 10 * 1024 * 1024, out billErr))
+                                {
+                                    return getFailedOperation(billErr);
+                                }
                                 billFilename = Path.GetFileName(billFiles[i].FileName);
                                 billFinalPath = path + billFilename;
                                 billHalfPath = halfPath + billFilename;
@@ -8691,8 +8616,13 @@ namespace Eng360Web.Controllers
                                 billFiles[i].SaveAs(billFinalPath);
                             }
 
-                            if (i < labelFiles.Count && labelFiles[i] != null)
+                            if (i < labelFiles.Count && labelFiles[i] != null && labelFiles[i].ContentLength > 0)
                             {
+                                string labelErr;
+                                if (!ValidationHelper.IsValidFileUpload(labelFiles[i], ValidationHelper.ImageExtensions, 10 * 1024 * 1024, out labelErr))
+                                {
+                                    return getFailedOperation(labelErr);
+                                }
                                 labelFilename = Path.GetFileName(labelFiles[i].FileName);
                                 labelFinalPath = path + labelFilename;
                                 labelHalfPath = halfPath + labelFilename;
@@ -9051,8 +8981,13 @@ namespace Eng360Web.Controllers
                     var labelFinalPath = "";
                     var billHalfPath = "";
                     var labelHalfPath = "";
-                    if (i < billFiles.Count && billFiles[i] != null)
+                    if (i < billFiles.Count && billFiles[i] != null && billFiles[i].ContentLength > 0)
                     {
+                        string billErr;
+                        if (!ValidationHelper.IsValidFileUpload(billFiles[i], ValidationHelper.ImageExtensions, 10 * 1024 * 1024, out billErr))
+                        {
+                            return getFailedOperation(billErr);
+                        }
                         billFilename = Path.GetFileName(billFiles[i].FileName);
                         billFinalPath = path + billFilename;
                         billHalfPath = halfPath + billFilename;
@@ -9074,8 +9009,13 @@ namespace Eng360Web.Controllers
                             supplierService.SaveAsset(eng_asset);
                         }
                     }
-                    if (i < labelFiles.Count && labelFiles[i] != null)
+                    if (i < labelFiles.Count && labelFiles[i] != null && labelFiles[i].ContentLength > 0)
                     {
+                        string labelErr;
+                        if (!ValidationHelper.IsValidFileUpload(labelFiles[i], ValidationHelper.ImageExtensions, 10 * 1024 * 1024, out labelErr))
+                        {
+                            return getFailedOperation(labelErr);
+                        }
                         labelFilename = Path.GetFileName(labelFiles[i].FileName);
                         labelFinalPath = path + labelFilename;
                         labelHalfPath = halfPath + labelFilename;
@@ -9386,73 +9326,19 @@ namespace Eng360Web.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult AssetInventoryReportIndex(FilterViewModel filter)
         {
-            // Initialize a list to store filtered asset IDs
-            var assetlist = new List<int>();
+            bool hasType = !string.IsNullOrWhiteSpace(filter.AssetType);
+            bool hasCountry = !string.IsNullOrWhiteSpace(filter.Asset_filter);
 
-            // Case 1: No AssetType selected
-            if (filter.AssetType == null)
-            {
-                // Filter: Only in-stock assets, no country filter
-                if (filter.Instock == true && filter.Asset_filter == null)
-                {
-                    assetlist = supplierService.getAllAssets()
-                                .Where(a => a.Stock == true)
-                                .Select(a => a.AssetID).ToList();
-                }
-                // Filter: Country filter applied, not in-stock
-                else if (filter.Asset_filter != null && (filter.Instock == false))
-                {
-                    assetlist = supplierService.getAllAssets()
-                                .Where(a => a.Country == filter.Asset_filter)
-                                .Select(a => a.AssetID).ToList();
-                }
-                // Filter: Both country and in-stock filters applied
-                else if (filter.Asset_filter != null && filter.Instock == true)
-                {
-                    assetlist = supplierService.getAllAssets()
-                                .Where(a => a.Country == filter.Asset_filter && a.Stock == true)
-                                .Select(a => a.AssetID).ToList();
-                }
-                // Default: No filters
-                else if (filter.Asset_filter == null || filter.Instock == false)
-                {
-                    assetlist = supplierService.getAllAssets().Select(a => a.AssetID).ToList();
-                }
-            }
-            // Case 2: AssetType selected
-            else
-            {
-                // Filter: AssetType only
-                if (filter.Instock == false && filter.Asset_filter == null)
-                {
-                    assetlist = supplierService.getAllAssets()
-                                .Where(a => a.AssetType == filter.AssetType)
-                                .Select(a => a.AssetID).ToList();
-                }
-                // Filter: AssetType + in-stock
-                else if (filter.Asset_filter == null && filter.Instock == true)
-                {
-                    assetlist = supplierService.getAllAssets()
-                                .Where(a => a.Stock == true && a.AssetType == filter.AssetType)
-                                .Select(a => a.AssetID).ToList();
-                }
-                // Filter: AssetType + country
-                else if (filter.Asset_filter != null && (filter.Instock == false))
-                {
-                    assetlist = supplierService.getAllAssets()
-                                .Where(a => a.Country == filter.Asset_filter && a.AssetType == filter.AssetType)
-                                .Select(a => a.AssetID).ToList();
-                }
-                // Filter: AssetType + country + in-stock
-                else if (filter.Asset_filter != null && filter.Instock == true)
-                {
-                    assetlist = supplierService.getAllAssets()
-                                .Where(a => a.Country == filter.Asset_filter && a.AssetType == filter.AssetType && a.Stock == true)
-                                .Select(a => a.AssetID).ToList();
-                }
-            }
+            // Filter assets safely across all filter combinations
+            var assetlist = supplierService.getAllAssets()
+                .Where(a => (!hasType || a.AssetType == filter.AssetType)
+                         && (!hasCountry || a.Country == filter.Asset_filter)
+                         && (!filter.Instock || a.Stock == true))
+                .Select(a => a.AssetID)
+                .ToList();
 
             // Initialize report model and total tracker
             var assetreport = new List<AssetInventoryViewModel>();
@@ -9495,17 +9381,17 @@ namespace Eng360Web.Controllers
                 i += 1; // Increment report index
             }
 
-            // Compute grand total of asset costs
+            // Compute grand total of asset costs safely
             foreach (AssetInventoryViewModel item in assetreport)
             {
-                if (Regex.IsMatch(item.CostOfPurchase, ".*?[a-zA-Z].*?"))
+                decimal costVal;
+                if (string.IsNullOrWhiteSpace(item.CostOfPurchase) || Regex.IsMatch(item.CostOfPurchase, ".*?[a-zA-Z].*?"))
                 {
-                    item.CostOfPurchase = "0"; // Sanitize invalid cost input
-                    GrandTotal += Convert.ToDecimal(item.CostOfPurchase);
+                    item.CostOfPurchase = "0";
                 }
-                else
+                else if (decimal.TryParse(item.CostOfPurchase, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out costVal))
                 {
-                    GrandTotal += Convert.ToDecimal(item.CostOfPurchase); // Add valid cost
+                    GrandTotal += costVal;
                 }
             }
 
@@ -9556,39 +9442,17 @@ namespace Eng360Web.Controllers
             // Insert a default "-Select-" option for the dropdown
             assetcode.Insert(0, new AssetInventoryViewModel() { AssetID = 0, AssetCode = "-Select-" });
 
-            // Pass the asset list to the view using ViewBag for dropdown rendering
-            ViewBag.AssetCode_filter = new SelectList(assetcode, "AssetID", "AssetCode");
+            // Pass the asset list to the view using ViewBag for dropdown rendering (preserve selected asset)
+            ViewBag.AssetCode_filter = new SelectList(assetcode, "AssetID", "AssetCode", filter.AssetCode_filter);
 
-            // Initialize the filtered asset history list
-            var assetlist = new List<AssetHistoryViewModel>();
+            bool hasAssetFilter = !string.IsNullOrWhiteSpace(filter.AssetCode_filter) && filter.AssetCode_filter != "0";
+            bool hasYearFilter = filter.SelectedYear > 0;
+            DateTime dtP;
 
-            // Case 1: No filters applied (all history records)
-            if (filter.AssetCode_filter == "0" && Convert.ToString(filter.SelectedYear) == "0")
-            {
-                assetlist = supplierService.getAllHistory().ToList();
-            }
-            // Case 2: Filtered by asset code only
-            else if (filter.AssetCode_filter != "0" && filter.SelectedYear == 0)
-            {
-                assetlist = supplierService.getAllHistory()
-                              .Where(a => Convert.ToString(a.AssetID) == filter.AssetCode_filter)
-                              .ToList();
-            }
-            // Case 3: Filtered by year only
-            else if (filter.AssetCode_filter == "0" && Convert.ToString(filter.SelectedYear) != "0")
-            {
-                assetlist = supplierService.getAllHistory()
-                              .Where(a => Convert.ToDateTime(a.DateOfPurchase).Year == filter.SelectedYear)
-                              .ToList();
-            }
-            // Case 4: Filtered by both asset code and year
-            else if (filter.AssetCode_filter != "0" && Convert.ToString(filter.SelectedYear) != "0")
-            {
-                assetlist = supplierService.getAllHistory()
-                              .Where(a => Convert.ToString(a.AssetID) == filter.AssetCode_filter &&
-                                          Convert.ToDateTime(a.DateOfPurchase).Year == filter.SelectedYear)
-                              .ToList();
-            }
+            var assetlist = supplierService.getAllHistory()
+                .Where(a => (!hasAssetFilter || Convert.ToString(a.AssetID) == filter.AssetCode_filter)
+                         && (!hasYearFilter || (ValidationHelper.TryParseDate(a.DateOfPurchase, out dtP) && dtP.Year == filter.SelectedYear)))
+                .ToList();
 
             // Bind the filtered list to the view model
             filter.eng_assethistory = assetlist;
@@ -10372,6 +10236,30 @@ namespace Eng360Web.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult CreateExpense(ExpenseViewModel eng_expense)
         {
+            if (eng_expense == null || !ValidationHelper.IsNonEmpty(eng_expense.Expense_type) || !ValidationHelper.IsNonEmpty(eng_expense.Expense_Date))
+            {
+                return getFailedOperation("Expense Type and Date are required.");
+            }
+            decimal expAmt;
+            string amtErr;
+            if (!ValidationHelper.IsValidNonNegativeDecimal(eng_expense.Expense_amount, true, false, out expAmt, out amtErr))
+            {
+                return getFailedOperation("Amount: " + amtErr);
+            }
+            if (eng_expense.files != null)
+            {
+                foreach (var f in eng_expense.files)
+                {
+                    if (f != null && f.ContentLength > 0)
+                    {
+                        string fErr;
+                        if (!ValidationHelper.IsValidFileUpload(f, ValidationHelper.DocumentExtensions, 10 * 1024 * 1024, out fErr))
+                        {
+                            return getFailedOperation(fErr);
+                        }
+                    }
+                }
+            }
             logger.Info("expense2");
 
             // Parse and reformat the expense date to MM/dd/yyyy
@@ -10502,6 +10390,30 @@ namespace Eng360Web.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult EditExpense(ExpenseViewModel eng_expense)
         {
+            if (eng_expense == null || eng_expense.ExpenseID <= 0 || !ValidationHelper.IsNonEmpty(eng_expense.Expense_type) || !ValidationHelper.IsNonEmpty(eng_expense.Expense_Date))
+            {
+                return getFailedOperation("Expense Type and Date are required.");
+            }
+            decimal expAmt;
+            string amtErr;
+            if (!ValidationHelper.IsValidNonNegativeDecimal(eng_expense.Expense_amount, true, false, out expAmt, out amtErr))
+            {
+                return getFailedOperation("Amount: " + amtErr);
+            }
+            if (eng_expense.files != null)
+            {
+                foreach (var f in eng_expense.files)
+                {
+                    if (f != null && f.ContentLength > 0)
+                    {
+                        string fErr;
+                        if (!ValidationHelper.IsValidFileUpload(f, ValidationHelper.DocumentExtensions, 10 * 1024 * 1024, out fErr))
+                        {
+                            return getFailedOperation(fErr);
+                        }
+                    }
+                }
+            }
             // Convert submitted date from "dd/MM/yyyy" to "MM/dd/yyyy" for DB compatibility
             if (!string.IsNullOrEmpty(eng_expense.Expense_Date))
                 eng_expense.Expense_Date = DateTime.ParseExact(eng_expense.Expense_Date, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("MM/dd/yyyy");
@@ -10688,46 +10600,33 @@ namespace Eng360Web.Controllers
             // Fetch all expense records
             var expense = supplierService.getAllExpenses().ToList();
 
-            // Initialize a new FilterViewModel to populate the filtered results
-            var fil = new FilterViewModel();
+            // Initialize a new FilterViewModel to populate the filtered results and preserve selected filters
+            var fil = new FilterViewModel
+            {
+                expMonth = filter.expMonth,
+                expYear = filter.expYear
+            };
+
+            DateTime dtExp;
 
             // If the user is not Director (1023) or HR (1030), show only their own expenses
             if (groupId != 1023 && groupId != 1030)
             {
-                if (filter.expMonth == 0 && filter.expYear == 0)
-                {
-                    // No filters applied, fetch all expenses of the employee
-                    expense = supplierService.getAllExpenses()
-                        .Where(a => a.CreatedBy == actualempid)
-                        .ToList();
-                }
-                else
-                {
-                    // Apply month and/or year filters on employee-specific data
-                    expense = supplierService.getAllExpenses()
-                        .Where(a => a.CreatedBy == actualempid &&
-                            (filter.expYear == 0 || Convert.ToDateTime(a.Expense_Date).Year == filter.expYear) &&
-                            (filter.expMonth == 0 || Convert.ToDateTime(a.Expense_Date).Month == filter.expMonth))
-                        .ToList();
-                }
+                expense = supplierService.getAllExpenses()
+                    .Where(a => a.CreatedBy == actualempid &&
+                        (filter.expYear == 0 || (ValidationHelper.TryParseDate(a.Expense_Date, out dtExp) && dtExp.Year == filter.expYear)) &&
+                        (filter.expMonth == 0 || (ValidationHelper.TryParseDate(a.Expense_Date, out dtExp) && dtExp.Month == filter.expMonth)))
+                    .ToList();
 
                 fil.eng_expense = expense;
             }
             else
             {
-                // For Director and HR, show all expenses or apply filters
-                if (filter.expMonth == 0 && filter.expYear == 0)
-                {
-                    expense = supplierService.getAllExpenses().ToList();
-                }
-                else
-                {
-                    expense = supplierService.getAllExpenses()
-                        .Where(a =>
-                            (filter.expYear == 0 || Convert.ToDateTime(a.Expense_Date).Year == filter.expYear) &&
-                            (filter.expMonth == 0 || Convert.ToDateTime(a.Expense_Date).Month == filter.expMonth))
-                        .ToList();
-                }
+                expense = supplierService.getAllExpenses()
+                    .Where(a =>
+                        (filter.expYear == 0 || (ValidationHelper.TryParseDate(a.Expense_Date, out dtExp) && dtExp.Year == filter.expYear)) &&
+                        (filter.expMonth == 0 || (ValidationHelper.TryParseDate(a.Expense_Date, out dtExp) && dtExp.Month == filter.expMonth)))
+                    .ToList();
 
                 fil.eng_expense = expense;
             }

@@ -114,9 +114,9 @@
                     <i class="fa fa-user"></i>
                 </div>
                 <div class="sts-pi-drop">
-                    @Html.TextBoxFor(model => model.profile, "", new { @type = "file", @multiple = "multiple", @accept = "image/png, image/jpeg, image/jpg", id = "Image" })
+                    @Html.TextBoxFor(model => model.profile, "", new { @type = "file", @multiple = "multiple", @accept = "image/png, image/jpeg, image/jpg, image/gif, image/webp", data_sts_ext = ".jpg,.jpeg,.png,.gif,.webp", data_sts_maxmb = "5", id = "Image" })
                 </div>
-                <div class="sts-pi-hint">Supported formats: PNG, JPG, JPEG.</div>
+                <div class="sts-pi-hint">Supported formats: PNG, JPG, JPEG, GIF, WEBP (max 5 MB).</div>
             </div>
         </div>
 

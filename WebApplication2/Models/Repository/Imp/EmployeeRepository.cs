@@ -384,35 +384,37 @@ namespace Eng360Web.Models.Repository.Interface
         public List<EmployeeViewModel> getFilterEmployees(FilterViewModel filter)
         {
             var sql = "select * from eng_employee_profile ";
-            var where = "";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
+
             if (filter.UserID > 0)
-                where = "UserID = " + filter.UserID;
+            {
+                conditions.Add("UserID = @userId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@userId", filter.UserID));
+            }
 
             if (filter.dateFrom != null)
-                if (where == "")
-                    where += " DoJ >='" + filter.dateFrom + "'";
-                else
-                    where += " and DoJ >='" + filter.dateFrom + "'";
+            {
+                conditions.Add("DoJ >= @dateFrom");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
+            }
 
             if (filter.dateTo != null)
-                if (where == "")
-                    where += " DoJ <='" + filter.dateTo + "'";
-                else
-                    where += " and DoJ <='" + filter.dateTo + "'";
+            {
+                conditions.Add("DoJ <= @dateTo");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
+            }
 
-            if (filter.OpBranch != "Select")
-                if (where == "")
-                    where += " OpBranch ='" + filter.OpBranch + "'";
-                else
-                    where += " and OpBranch ='" + filter.OpBranch + "'";
+            if (!string.IsNullOrEmpty(filter.OpBranch) && filter.OpBranch != "Select")
+            {
+                conditions.Add("OpBranch = @opBranch");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@opBranch", filter.OpBranch));
+            }
 
-            if (where != "")
-                sql = sql + "Where " + where;
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-
-
-            // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-            var data = Eng360DB.eng_employee_profile.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_employee_profile.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstEmployeeView = Mapper.Map<List<EmployeeViewModel>>(data);
             return lstEmployeeView;

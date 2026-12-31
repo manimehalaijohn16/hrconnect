@@ -899,6 +899,11 @@
             }
         });
 
+        $('#Company_Name').on('change', function () {
+            window.stsClientPendingExport = null;
+            $('#report-clientIndex-search').trigger('click');
+        });
+
         $('#stsClientGenerateToggle').on('click', function (e) {
             e.stopPropagation();
             var $menu = $('#stsClientGenerateMenu');

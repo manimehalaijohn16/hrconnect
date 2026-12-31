@@ -4830,7 +4830,7 @@
         </div>
     </div>
 </div>
-<div id="create-asset-dialog" data-backdrop="static" class="modal fade in" data-url='@Url.Action("AssetCreate", "Supplier")'>
+<div id="create-asset-dialog" data-backdrop="static" class="modal fade" data-url='@Url.Action("AssetCreate", "Supplier")'>
     <div class="modal-dialog" style="width: 68%; max-width: 960px;">
         <div class="modal-content" style="border-radius: 16px; border: none; overflow: hidden;">
             <div id="create-asset-dialog-container"></div>
@@ -10276,7 +10276,8 @@
             modValues.push($(this).val());
         });
 
-        $.post("User/CreateMenu", { groupid: groupid, moduleList: modValues }, function (data) {
+        var atoken = $('#menuForm input[name="__RequestVerificationToken"]').val() || $('input[name="__RequestVerificationToken"]').first().val();
+        $.post("User/CreateMenu", { groupid: groupid, moduleList: modValues, __RequestVerificationToken: atoken }, function (data) {
             if (data.value == "OK") {
                 alertDialog("Menu Mapping Saved Successfully! ")
                 ShowGroupMenu(groupid);
@@ -11152,17 +11153,8 @@ function SubmitLeave() {
 
     var selectedLeaveId = $("#LeaveId").val(); // Get the selected Leave ID
 
-    if (selectedLeaveId == "3") { // Check if Maternity Leave is selected
-        //var confirmLeave = confirm("Maternity Leave selected.\n- Ensure you meet eligibility criteria.\n- Attach required medical documents.\n- Maximum leave allowed: 180 days.\n\nDo you want to proceed?");
-
-        var confirmLeave = confirm("Maternity leave of 84 days must be taken continuously. If not, the remaining leave cannot be availed");
-
-        if (!confirmLeave) {
-            return; // Stop submission if user cancels
-        }
-    }
-
-$.post("Supplier/LeaveMasCreate", $('#leaveMasForm').serialize(), function (data) {
+    function doSubmitLeave() {
+        $.post("Supplier/LeaveMasCreate", $('#leaveMasForm').serialize(), function (data) {
 
 
 
@@ -11206,6 +11198,17 @@ else if (data.value == "MaternityLeaveAlreadyApplied") {
     alertDialog("Maternity Leave Already Applied!");
 }
 });
+    }
+
+    if (selectedLeaveId == "3") {
+        if (typeof confirmDialogYesorNo === 'function') {
+            confirmDialogYesorNo("Maternity leave of 84 days must be taken continuously. If not, the remaining leave cannot be availed.", doSubmitLeave, null);
+        } else {
+            doSubmitLeave();
+        }
+    } else {
+        doSubmitLeave();
+    }
 }
 
 
@@ -12278,7 +12281,7 @@ else if (data.value == "MaternityLimitExceeded") {
         if (dt1 > 12 || dt2 > 12 || dt3 > 12 || dt4 > 12 || dt5 > 12 || dt6 > 12 || dt7 > 12 || dt8 > 12 || dt9 > 12 || dt10 > 12
             || dt11 > 12 || dt12 > 12 || dt13 > 12 || dt14 > 12 || dt15 > 12 || dt16 > 12 || dt17 > 12 || dt18 > 12 || dt19 > 12 || dt20 > 12
             || dt21 > 12 || dt22 > 12 || dt23 > 12 || dt24 > 12 || dt25 > 12 || dt26 > 12 || dt27 > 12 || dt28 > 12 || dt29 > 12 || dt30 > 12 || dt31 > 12) {
-            alert("Total hour shoud be 12");
+            if (typeof alertDialog === 'function') { alertDialog("Total hour should be 12"); }
 
             return false;
         }
@@ -12752,7 +12755,7 @@ else if (data.value == "MaternityLimitExceeded") {
         if (dt1 > 12 || dt2 > 12 || dt3 > 12 || dt4 > 12 || dt5 > 12 || dt6 > 12 || dt7 > 12 || dt8 > 12 || dt9 > 12 || dt10 > 12
             || dt11 > 12 || dt12 > 12 || dt13 > 12 || dt14 > 12 || dt15 > 12 || dt16 > 12 || dt17 > 12 || dt18 > 12 || dt19 > 12 || dt20 > 12
             || dt21 > 12 || dt22 > 12 || dt23 > 12 || dt24 > 12 || dt25 > 12 || dt26 > 12 || dt27 > 12 || dt28 > 12 || dt29 > 12 || dt30 > 12 || dt31 > 12) {
-            alert("Total hour shoud be 12");
+            if (typeof alertDialog === 'function') { alertDialog("Total hour should be 12"); }
 
             return false;
         }
@@ -13229,7 +13232,7 @@ else if (data.value == "MaternityLimitExceeded") {
         if (dt1 > 12 || dt2 > 12 || dt3 > 12 || dt4 > 12 || dt5 > 12 || dt6 > 12 || dt7 > 12 || dt8 > 12 || dt9 > 12 || dt10 > 12
             || dt11 > 12 || dt12 > 12 || dt13 > 12 || dt14 > 12 || dt15 > 12 || dt16 > 12 || dt17 > 12 || dt18 > 12 || dt19 > 12 || dt20 > 12
             || dt21 > 12 || dt22 > 12 || dt23 > 12 || dt24 > 12 || dt25 > 12 || dt26 > 12 || dt27 > 12 || dt28 > 12 || dt29 > 12 || dt30 > 12 || dt31 > 12) {
-            alert("Total hour shoud be 12");
+            if (typeof alertDialog === 'function') { alertDialog("Total hour should be 12"); }
 
             return false;
         }
@@ -13558,18 +13561,20 @@ else if (data.value == "MaternityLimitExceeded") {
         }).always(function () { if (typeof hideLoading === 'function') hideLoading(); });
     });
     $(document).on("click", "#report-leavereport-search", function () {
-
-        $.post("Supplier/LeaveReportIndex", $('#leavereport').serialize(), function (data) {
+        if (typeof showLoading === 'function') showLoading();
+        $.post("/Supplier/LeaveReportIndex", $('#leavereport').serialize(), function (data) {
             $('#page-wrapper').html(data);
-
-        });
+        }).fail(function (xhr) {
+            if (typeof alertDialog === 'function') { alertDialog("Failed to generate Leave Report (HTTP " + xhr.status + ")."); }
+        }).always(function () { if (typeof hideLoading === 'function') hideLoading(); });
     });
     $(document).on("click", "#report-leavereportIndividual-search", function () {
-
-        $.post("Supplier/LeaveReportIndividual", $('#leavereport').serialize(), function (data) {
+        if (typeof showLoading === 'function') showLoading();
+        $.post("/Supplier/LeaveReportIndividual", $('#leavereport').serialize(), function (data) {
             $('#page-wrapper').html(data);
-
-        });
+        }).fail(function (xhr) {
+            if (typeof alertDialog === 'function') { alertDialog("Failed to filter Leave History (HTTP " + xhr.status + ")."); }
+        }).always(function () { if (typeof hideLoading === 'function') hideLoading(); });
     });
     //////////////////////////////////////////////Asset/////////////////////
 
@@ -13591,12 +13596,36 @@ else if (data.value == "MaternityLimitExceeded") {
 
     function CreateAsset() {
         var url = $('#create-asset-dialog').data('url') || '/Supplier/AssetCreate';
-        $.get(url, function (data) {
-            $('#create-asset-dialog-container').html(data);
-            $('#create-asset-dialog').modal('show');
-        }).fail(function (xhr) {
-            if (typeof alertDialog === 'function') { alertDialog("Failed to load Add Asset form (HTTP " + xhr.status + ")."); }
-        }).always(function () { if (typeof hideLoading === 'function') hideLoading(); });
+        if (typeof showLoading === 'function') showLoading();
+        $.ajax({
+            url: url,
+            type: 'GET',
+            cache: false,
+            timeout: 30000,
+            success: function (data) {
+                try {
+                    $('#create-asset-dialog-container').html(data);
+                    $('#create-asset-dialog').modal('show');
+                } catch (e) {
+                    if (window.console) console.error("Error rendering Add Asset modal:", e);
+                    if (typeof alertDialog === 'function') { alertDialog("Unable to display Add Asset form."); }
+                } finally {
+                    if (typeof hideLoading === 'function') hideLoading();
+                }
+            },
+            error: function (xhr, status) {
+                if (typeof hideLoading === 'function') hideLoading();
+                if (typeof alertDialog === 'function') {
+                    var msg = status === 'timeout'
+                        ? "Request timed out while loading Add Asset form."
+                        : "Failed to load Add Asset form (HTTP " + xhr.status + ").";
+                    alertDialog(msg);
+                }
+            },
+            complete: function () {
+                if (typeof hideLoading === 'function') hideLoading();
+            }
+        });
     }
 
     $(document).on("click", "#create-asset-dialog-save", function () {
@@ -14694,14 +14723,23 @@ $(document).on("click", ".Expense", function (e) {
 
     }
 
-    $(document).on("click", ".ExpenseReport", function () {
+    $(document).on("click", ".ExpenseReport", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (typeof showLoading === 'function') showLoading();
 
-        $.get("Supplier/ExpenseReportIndex", function (data) {
-
-            $('#page-wrapper').html(data);
-
-        });
-
+        $.get('@Url.Action("ExpenseReportIndex", "Supplier")')
+            .done(function (data) {
+                $('#page-wrapper').html(data);
+            })
+            .fail(function (xhr) {
+                console.error("Failed to load Supplier/ExpenseReportIndex:", xhr.status, xhr.responseText);
+                if (typeof alertDialog === 'function') {
+                    alertDialog("Failed to load Claim Reports (HTTP " + xhr.status + ").");
+                }
+            })
+            .always(function () {
+                if (typeof hideLoading === 'function') hideLoading();
+            });
     });
 
     $(document).on("click", "#report-expensereport-search", function () {
@@ -14711,7 +14749,7 @@ $(document).on("click", ".Expense", function (e) {
         $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> <span>Generating...</span>');
         if (typeof showLoading === 'function') showLoading();
 
-        $.post("Supplier/ExpenseReportIndex", $('#expensereport').serialize(), function (data) {
+        $.post('@Url.Action("ExpenseReportIndex", "Supplier")', $('#expensereport').serialize(), function (data) {
             $('#page-wrapper').html(data);
         }).fail(function () {
             if (typeof alertDialog === 'function') {

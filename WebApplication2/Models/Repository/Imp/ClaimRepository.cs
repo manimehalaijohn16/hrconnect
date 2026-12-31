@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eng360Web.Models.Domain;
 using Eng360Web.Models.Repository.Imp;
 using Eng360Web.Models.ViewModel;
@@ -355,79 +355,66 @@ namespace Eng360Web.Models.Repository.Interface
             var dCurrentDayofThisMonth = DateTime.Today.ToString("yyyy-MM-dd");
             var dFirstDayOfThisMonth = DateTime.Today.AddDays(-(DateTime.Today.Day - 1));
             var dLastDayOfLastMonth = dFirstDayOfThisMonth.AddDays(-1).ToString("yyyy-MM-dd");
-            var dFirstDayOfLastMonth = dFirstDayOfThisMonth.AddMonths(-1).ToString("yyyy-MM-dd"); ;
+            var dFirstDayOfLastMonth = dFirstDayOfThisMonth.AddMonths(-1).ToString("yyyy-MM-dd");
             var dFirstDayOfCurrentMonth = DateTime.Today.AddDays(-(DateTime.Today.Day - 1)).ToString("yyyy-MM-dd");
 
             var sql = "select * from eng_claim ";
-            var where = "";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
+
             if (filter.ProjectID != 0)
-                where = "ProjectID = " + filter.ProjectID;
+            {
+                conditions.Add("ProjectID = @projectId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@projectId", filter.ProjectID));
+            }
 
             if (filter.UserID > 0)
-                if (where == "")
-                    where += " UserID =" + filter.UserID;
-                else
-                    where += " and UserID =" + filter.UserID;
+            {
+                conditions.Add("UserID = @userId");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@userId", filter.UserID));
+            }
 
             if (filter.Month == 0)
             {
                 if (filter.dateFrom != null)
                 {
                     filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " SubmittedDate >='" + filter.dateFrom + "'";
-                    else
-                        where += " and SubmittedDate >='" + filter.dateFrom + "'";
+                    conditions.Add("SubmittedDate >= @dateFrom");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
                 }
                 if (filter.dateTo != null)
                 {
                     filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                    if (where == "")
-                        where += " SubmittedDate <='" + filter.dateTo + "'";
-                    else
-                        where += " and SubmittedDate <='" + filter.dateTo + "'";
+                    conditions.Add("SubmittedDate <= @dateTo");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
                 }
             }
 
             if (filter.Month == 1)
             {
-
-                if (where == "")
-                    where += " SubmittedDate >= '" + dFirstDayOfCurrentMonth + "' and SubmittedDate <= '" + dCurrentDayofThisMonth + "'";
-                else
-                    where += " and SubmittedDate >='" + dFirstDayOfCurrentMonth + "' and SubmittedDate <='" + dCurrentDayofThisMonth + "'";
-
+                conditions.Add("SubmittedDate >= @m1From and SubmittedDate <= @m1To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1From", dFirstDayOfCurrentMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m1To", dCurrentDayofThisMonth));
             }
 
             if (filter.Month == 2)
             {
-
-                if (where == "")
-                    where += " SubmittedDate >='" + dFirstDayOfLastMonth + "' and SubmittedDate <='" + dLastDayOfLastMonth + "'";
-                else
-                    where += " and SubmittedDate >='" + dFirstDayOfLastMonth + "' and SubmittedDate <='" + dLastDayOfLastMonth + "'";
-
+                conditions.Add("SubmittedDate >= @m2From and SubmittedDate <= @m2To");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2From", dFirstDayOfLastMonth));
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@m2To", dLastDayOfLastMonth));
             }
 
             if (filter.QuoteStatusID > 0)
-                if (where == "")
-                {
-                    var val = filter.QuoteStatusID - 1;
-                    where += " Status =" + val;
-                }
-                else
-                {
-                    var val = filter.QuoteStatusID - 1;
-                    where += " and Status =" + val;
-                }
+            {
+                var val = filter.QuoteStatusID - 1;
+                conditions.Add("Status = @status");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@status", val));
+            }
 
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-            if (where != "")
-                sql = sql + "Where " + where;
-
-
-            // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-            var data = Eng360DB.eng_claim.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_claim.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstClaimView = Mapper.Map<List<ClaimViewModel>>(data);
             return lstClaimView;

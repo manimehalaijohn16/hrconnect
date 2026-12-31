@@ -674,7 +674,7 @@
         });
         //obj[0].DateDone = $(v).val();
         if (totHr > 8) {
-            alert("Total hr shoud be 8");
+            if (typeof alertDialog === 'function') { alertDialog("Total hour should be 8"); }
             return false;
         }
         //return false
@@ -684,7 +684,7 @@
     function fnAllowNumeric() {
         if ((event.keyCode < 48 || event.keyCode > 57) && event.keyCode != 8) {
             event.keyCode = 0;
-            alert("Accept only Integer..!");
+            if (typeof alertDialog === 'function') { alertDialog("Accept only Integer..!"); }
             return false;
         }
 

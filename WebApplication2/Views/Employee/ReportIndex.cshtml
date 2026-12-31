@@ -902,6 +902,11 @@
             }
         });
 
+        $('#EmpID').on('change', function () {
+            window.stsEmpPendingExport = null;
+            $('#report-employeeIndex-search').trigger('click');
+        });
+
         $('#stsEmpGenerateToggle').on('click', function (e) {
             e.stopPropagation();
             var $menu = $('#stsEmpGenerateMenu');

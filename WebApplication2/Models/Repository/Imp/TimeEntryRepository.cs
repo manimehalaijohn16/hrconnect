@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eng360Web.Models.Domain;
 using Eng360Web.Models.Repository.Imp;
 using Eng360Web.Models.ViewModel;
@@ -179,75 +179,66 @@ namespace Eng360Web.Models.Repository.Interface
                 //var sql = "select EmpID, ProjectID, ReportDate, SubmittedBy, 0 as TEID, null as Work_Start_Time, null as Work_End_Time, null as Ot_Start_Time, null as Ot_End_Time, '' as Remarks, null as SubmittedDate, null as UpdatedDate, null as UpdatedBy, null as WEHflag, null as LBflag, null as Leave, sum(No_of_WorkHours) as No_of_WorkHours, sum(No_of_OtHours) as No_of_Othours from eng_time_entry ";
                 var sql = "select EmpID, ProjectID, ReportDate, SubmittedBy, 0 as TEID, null as Work_Start_Time, null as Work_End_Time, null as Ot_Start_Time, null as Ot_End_Time, '' as Remarks, null as SubmittedDate, null as UpdatedDate, null as UpdatedBy, null as WEHflag, null as LBflag, null as Leave, sum(No_of_WorkHours) as No_of_WorkHours, sum(No_of_OtHours) as No_of_Othours, null as ReportEndDate from eng_time_entry ";
 
-                var where = "";
+                var conditions = new List<string>();
+                var parameters = new List<System.Data.SqlClient.SqlParameter>();
                 var group = "";
+
                 if (filter.ProjectID != 0)
-                    where = "ProjectID = " + filter.ProjectID;
+                {
+                    conditions.Add("ProjectID = @projectId");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@projectId", filter.ProjectID));
+                }
 
                 if (filter.UserID > 0)
-                    if (where == "")
-                        where += " EmpID =" + filter.UserID;
-                    else
-                        where += " and EmpID =" + filter.UserID;
+                {
+                    conditions.Add("EmpID = @empId");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@empId", filter.UserID));
+                }
 
                 if (filter.CreatedBy > 0)
-                    if (where == "")
-                        where += " SubmittedBy =" + filter.CreatedBy;
-                    else
-                        where += " and SubmittedBy =" + filter.CreatedBy;
+                {
+                    conditions.Add("SubmittedBy = @submittedBy");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@submittedBy", filter.CreatedBy));
+                }
 
                 if (filter.Month == 0)
                 {
                     if (filter.dateFrom != null)
                     {
                         filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                        if (where == "")
-                            where += " ReportDate >='" + filter.dateFrom + "'";
-                        else
-                            where += " and ReportDate >='" + filter.dateFrom + "'";
+                        conditions.Add("ReportDate >= @dateFrom");
+                        parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
                     }
                     if (filter.dateTo != null)
                     {
                         filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                        if (where == "")
-                            where += " ReportDate <='" + filter.dateTo + "'";
-                        else
-                            where += " and ReportDate <='" + filter.dateTo + "'";
+                        conditions.Add("ReportDate <= @dateTo");
+                        parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
                     }
                 }
 
                 if (filter.Month == 1)
                 {
-
-                    if (where == "")
-                        where += " ReportDate >= '" + dFirstDayOfCurrentMonth + "' and ReportDate <= '" + dCurrentDayofThisMonth + "'";
-                    else
-                        where += " and ReportDate >='" + dFirstDayOfCurrentMonth + "' and ReportDate <='" + dCurrentDayofThisMonth + "'";
-
+                    conditions.Add("ReportDate >= @m1From and ReportDate <= @m1To");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@m1From", dFirstDayOfCurrentMonth));
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@m1To", dCurrentDayofThisMonth));
                 }
 
                 if (filter.Month == 2)
                 {
-
-                    if (where == "")
-                        where += " ReportDate >='" + dFirstDayOfLastMonth + "' and ReportDate <='" + dLastDayOfLastMonth + "'";
-                    else
-                        where += " and ReportDate >='" + dFirstDayOfLastMonth + "' and ReportDate <='" + dLastDayOfLastMonth + "'";
-
+                    conditions.Add("ReportDate >= @m2From and ReportDate <= @m2To");
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@m2From", dFirstDayOfLastMonth));
+                    parameters.Add(new System.Data.SqlClient.SqlParameter("@m2To", dLastDayOfLastMonth));
                 }
 
                 group = " group by EmpID, ProjectID, ReportDate, SubmittedBy;";
 
-                if (where != "")
-                    sql = sql + "Where " + where + group;
+                if (conditions.Count > 0)
+                    sql = sql + "Where " + string.Join(" and ", conditions) + group;
                 else
                     sql = sql + group;
 
-
-                // DbSqlQuery<eng_employee_profile> data = Eng360DB.eng_employee_profile.SqlQuery(sql);
-                //var data = Eng360DB.eng_time_entry.SqlQuery(sql).ToList();
-
-                var data1 = Eng360DB.Database.SqlQuery<eng_time_entry>(sql).ToList();
+                var data1 = Eng360DB.Database.SqlQuery<eng_time_entry>(sql, parameters.ToArray()).ToList();
 
                 foreach (var data in data1)
                 {

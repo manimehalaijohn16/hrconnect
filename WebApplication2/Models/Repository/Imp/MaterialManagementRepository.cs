@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eng360Web.Models.Domain;
 using Eng360Web.Models.Repository.Imp;
 using Eng360Web.Models.ViewModel;
@@ -372,29 +372,26 @@ namespace Eng360Web.Models.Repository.Interface
         public List<MMInwardViewModel> getFilterInwardReports(FilterViewModel filter)
         {
             var sql = "select * from eng_inward ";
-            var where = "";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
 
             if (filter.dateFrom != null)
             {
                 filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                if (where == "")
-                    where += " Received_Date >='" + filter.dateFrom + "'";
-                else
-                    where += " and Received_Date >='" + filter.dateFrom + "'";
+                conditions.Add("Received_Date >= @dateFrom");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
             }
             if (filter.dateTo != null)
             {
                 filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                if (where == "")
-                    where += " Received_Date <='" + filter.dateTo + "'";
-                else
-                    where += " and Received_Date <='" + filter.dateTo + "'";
+                conditions.Add("Received_Date <= @dateTo");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
             }
 
-            if (where != "")
-                sql = sql + "Where " + where;
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-            var data = Eng360DB.eng_inward.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_inward.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstprView = Mapper.Map<List<MMInwardViewModel>>(data);
             return lstprView;
@@ -404,29 +401,26 @@ namespace Eng360Web.Models.Repository.Interface
         public List<MMOutwardViewModel> getFilterOutwardReports(FilterViewModel filter)
         {
             var sql = "select * from eng_outward ";
-            var where = "";
+            var conditions = new List<string>();
+            var parameters = new List<System.Data.SqlClient.SqlParameter>();
 
             if (filter.dateFrom != null)
             {
                 filter.dateFrom = DateTime.ParseExact(filter.dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                if (where == "")
-                    where += " Delivery_Date >='" + filter.dateFrom + "'";
-                else
-                    where += " and Delivery_Date >='" + filter.dateFrom + "'";
+                conditions.Add("Delivery_Date >= @dateFrom");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@dateFrom", filter.dateFrom));
             }
             if (filter.dateTo != null)
             {
                 filter.dateTo = DateTime.ParseExact(filter.dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture).ToString("yyyy-MM-dd");
-                if (where == "")
-                    where += " Delivery_Date <='" + filter.dateTo + "'";
-                else
-                    where += " and Delivery_Date <='" + filter.dateTo + "'";
+                conditions.Add("Delivery_Date <= @dateTo");
+                parameters.Add(new System.Data.SqlClient.SqlParameter("@dateTo", filter.dateTo));
             }
 
-            if (where != "")
-                sql = sql + "Where " + where;
+            if (conditions.Count > 0)
+                sql = sql + "Where " + string.Join(" and ", conditions);
 
-            var data = Eng360DB.eng_outward.SqlQuery(sql).ToList();
+            var data = Eng360DB.eng_outward.SqlQuery(sql, parameters.ToArray()).ToList();
 
             var lstprView = Mapper.Map<List<MMOutwardViewModel>>(data);
             return lstprView;

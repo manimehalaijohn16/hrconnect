@@ -168,7 +168,7 @@
 </div>
 <script>
     $(document).ready(function () {
-        var halfday = "@Html.Raw(Model.HalfDay)" + "test";
+        var halfday = "@(Model.HalfDay == true ? "True" : "False")" + "test";
         if (halfday !== "Truetest") {
             const Target = document.getElementById("hidden");
             Target.style.display = "none";

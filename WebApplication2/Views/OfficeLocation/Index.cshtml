@@ -540,12 +540,9 @@
         }
 
         function renderActions(item) {
-            var toggleIcon = item.isActive === 1 ? 'fa-ban' : 'fa-check';
-            var toggleTitle = item.isActive === 1 ? 'Deactivate Location' : 'Activate Location';
             return '<div class="sts-loc-actions">' +
                 '<button type="button" class="sts-loc-icon-btn view-btn" title="View Details" onclick="ViewLocation(' + item.locationId + ')"><i class="fa fa-eye"></i></button>' +
                 '<button type="button" class="sts-loc-icon-btn edit-btn" title="Edit Location" onclick="EditLocation(' + item.locationId + ')"><i class="fa fa-pencil"></i></button>' +
-                '<button type="button" class="sts-loc-icon-btn toggle-btn" title="' + toggleTitle + '" onclick="ToggleLocationStatus(' + item.locationId + ', ' + item.isActive + ')"><i class="fa ' + toggleIcon + '"></i></button>' +
                 '<button type="button" class="sts-loc-icon-btn del-btn" title="Delete Location" onclick="DeleteLocation(' + item.locationId + ')"><i class="fa fa-trash-o"></i></button>' +
                 '</div>';
         }

@@ -74,6 +74,8 @@
     .sts-ltr-btn--primary:hover { background: #00245F; border-color: #00245F; }
     .sts-ltr-btn--outline { background: #FFFFFF; border-color: #CBD5E1; color: #00307B; }
     .sts-ltr-btn--outline:hover { background: #F1F5F9; border-color: #94A3B8; }
+    .sts-ltr-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sts-ltr-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
 
     @@media (max-width: 900px) { .sts-ltr-grid-3 { grid-template-columns: 1fr; } }
     @@media print {
@@ -90,7 +92,10 @@
             <div class="sts-ltr-title-box">
                 <div class="sts-ltr-ico"><i class="fa fa-file-text-o"></i></div>
                 <div>
-                    <h2 class="sts-ltr-title">Relieving Letter</h2>
+                    <div class="sts-ltr-title-row">
+                        <h2 class="sts-ltr-title">Relieving Letter</h2>
+                        <span class="sts-ltr-pill">@((ViewBag.EmployeeList as List<SelectListItem>) != null ? ((List<SelectListItem>)ViewBag.EmployeeList).Count : 0) Employees</span>
+                    </div>
                     <p class="sts-ltr-sub">Generate and preview employee relieving certificates.</p>
                 </div>
             </div>
@@ -230,7 +235,7 @@
         }
         if (typeof showLoading === 'function') showLoading();
 
-        $.post('@Url.Action("SendRelievingEmail", "RelievingLetter")', { empId: id, relievingDate: dt })
+        $.post('@Url.Action("SendRelievingEmail", "RelievingLetter")', { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(), empId: id, relievingDate: dt })
             .done(function (data) {
                 if (data && data.success) {
                     if (typeof alertDialog === 'function') { alertDialog(data.message || "Relieving letter email sent successfully!"); }

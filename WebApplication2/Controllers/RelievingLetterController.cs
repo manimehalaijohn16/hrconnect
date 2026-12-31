@@ -99,6 +99,7 @@ namespace Eng360Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult SendRelievingEmail(int empId, DateTime relievingDate)
         {
             try
